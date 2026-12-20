@@ -7,15 +7,25 @@ from .studscript import TOKEN, assign, header, scalar
 WIDTH = {"at": 3, "scale": 1, "rotate": 1}
 
 
-def instance(tokens):
+def instance(tokens, group=False):
     obj = {}
-    if tokens[0] == "repeat":
+    if tokens[0] in ("radial", "mirror") and len(tokens) > 1:
+        if len(tokens) < 3:
+            raise ValueError("expected pattern and model")
+        obj[tokens[0]] = scalar(tokens[1])
+        tokens = tokens[2:]
+    elif tokens[0] == "repeat":
         if len(tokens) < 7 or tokens[2] != "step":
             raise ValueError("expected repeat COUNT step X Y Z MODEL")
         obj.update(repeat=scalar(tokens[1]), step=list(map(scalar, tokens[3:6])))
         tokens = tokens[6:]
     start = next((i for i in range(1, len(tokens)) if tokens[i] in WIDTH), len(tokens))
-    obj.update(header(tokens[0], tokens[1:start]))
+    if group:
+        if tokens[0] != "group" or start != 1:
+            raise ValueError("expected group followed by optional transforms")
+        obj["parts"] = []
+    else:
+        obj.update(header(tokens[0], tokens[1:start]))
     while start < len(tokens):
         key = tokens[start]
         if key not in WIDTH or key in obj:
@@ -43,6 +53,7 @@ def requirement(args):
 def parse_block(text):
     spec = {}
     closed = False
+    stack = []
     for n, line in enumerate(text.splitlines(), 1):
         line = line.strip()
         if not line or line.startswith("#"):
@@ -61,9 +72,21 @@ def parse_block(text):
                     raise ValueError("expected building NAME {")
                 spec = {"name": args[0], "parts": []}
             elif line == "}":
+                if stack:
+                    if not stack.pop():
+                        raise ValueError("empty group")
+                    continue
                 if not spec["parts"]:
                     raise ValueError("empty scene")
                 closed = True
+            elif args and args[-1] == "{":
+                if len(stack) >= 8:
+                    raise ValueError("group nesting exceeds 8")
+                obj = instance([key, *args[:-1]], True)
+                (stack[-1] if stack else spec["parts"]).append(obj)
+                stack.append(obj["parts"])
+            elif stack and key in ("let", "detail", "require", "palette"):
+                raise ValueError("scene directives belong outside groups")
             elif key == "let":
                 if not args:
                     raise ValueError("expected let key=value")
@@ -92,7 +115,7 @@ def parse_block(text):
             elif "{" in args or key in ("{", "}"):
                 raise ValueError("unexpected brace")
             else:
-                spec["parts"].append(instance([key, *args]))
+                (stack[-1] if stack else spec["parts"]).append(instance([key, *args]))
         except ValueError as exc:
             raise ValueError(f"line {n}: {exc}") from None
     if not closed:
