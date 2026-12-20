@@ -9,6 +9,8 @@ TOKEN = re.compile(r'(?:[^\s"]|"(?:\\.|[^"\\])*")+')
 
 
 def scalar(raw):
+    if raw.startswith("$") and KEY.fullmatch(raw[1:]):
+        return raw
     if re.fullmatch(r"[a-zA-Z_][\w-]*", raw) and raw not in ("true", "false", "null"):
         if raw.lower() in ("nan", "infinity", "inf"):
             raise ValueError("nonfinite parameter")
@@ -49,7 +51,9 @@ def header(model, args):
             assign(params, token)
     if model == "arcade" and "bays" in params:
         bays = params["bays"]
-        if type(bays) is not int or not 1 <= bays <= 5:
+        if not (isinstance(bays, str) and bays.startswith("$")) and (
+            type(bays) is not int or not 1 <= bays <= 5
+        ):
             raise ValueError("arcade bays must be 1..5")
     if params:
         spec["params"] = params

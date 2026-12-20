@@ -14,6 +14,7 @@ from .constraints import inspect_mesh
 from .geometry import Build
 from .scene import compose
 from .studscript import parse
+from .variables import resolve
 
 COLORS = dict(
     slate="3e5265",
@@ -40,6 +41,8 @@ def block(b, detail):
 
 
 def build(spec, pack=None):
+    if "parts" in spec:
+        spec = resolve(spec)
     scene = "parts" in spec
     allowed = {"name", "detail", "palette"} | (
         {"parts", "require"} if scene else {"model", "params", "budget"}
