@@ -1,0 +1,12 @@
+building Cloister {
+  detail max
+  arcade 4 at 0 0 10
+  arcade 4 at 0 0 -10 rotate 180
+  arcade 4 at 10 0 0 rotate 90
+  arcade 4 at -10 0 0 rotate -90
+  repeat 4 step 4.6 0 0 window at -6.9 0 -10 scale 0.94
+  repeat 4 step 4.6 0 0 window at -6.9 0 10 scale 0.94
+  require triangles <= 24000
+  require materials <= 10
+  require no_degenerate_faces
+}
