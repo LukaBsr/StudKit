@@ -3,7 +3,7 @@
 [![CI](https://github.com/LukaBsr/StudKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LukaBsr/StudKit/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-385573)](LICENSE)
 
-Build modular low-poly scenery for Roblox from compact JSON recipes. Check the triangle count with Python, then generate an editable Blender scene and an FBX with a shared palette.
+Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check the triangle count with Python, then generate an editable Blender scene and an FBX with a shared palette.
 
 ![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
 
@@ -12,12 +12,24 @@ Build modular low-poly scenery for Roblox from compact JSON recipes. Check the t
 Use Python 3.10+ from the repository root. Geometry checks need no third-party packages.
 
 ```sh
+python -m studkit examples/arcade.stud
+# Equivalent JSON input
 python -m studkit examples/arcade.json
 # arcade 1620 triangles
 python -m studkit examples/arcade.json --mode all --blender "/path/to/blender"
 ```
 
 The second command requires Blender 5.3. Open `build/arcade/arcade.blend` to edit the result or import `arcade.fbx` in Roblox Studio. Inspect the preview PNG and verify scale, materials and collisions before shipping.
+
+## StudScript
+
+Save this as `gallery.stud` for five bays at maximum detail.
+
+```text
+arcade 5 max
+```
+
+Run `python -m studkit gallery.stud` to validate all 4,956 triangles. The JSON example below also names the output and changes the palette.
 
 ## Component catalogue
 
@@ -36,8 +48,9 @@ Counts are triangles. Each detail level is a separate build. Set `bays` from 1 t
 
 ## Project
 
+- [StudScript reference](docs/studscript.md) · [Token measurements](docs/tokens.md) · [Changelog](CHANGELOG.md)
 - [Recipes, private packs and export](docs/recipes.md)
-- [Open issues](https://github.com/LukaBsr/StudKit/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+- [Open issues](https://github.com/LukaBsr/StudKit/issues) Â· [Contributing](CONTRIBUTING.md) Â· [Security](SECURITY.md)
 - [MIT license](LICENSE)
 
 StudKit is in early development. Keep production art in separate packs. Only load Python packs you trust. No Roblox login or automatic publishing is involved.
