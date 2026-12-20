@@ -11,3 +11,5 @@ private/
 *.fbx
 *.rbxl*
 .env*
+*.log
+*.rbxm*
