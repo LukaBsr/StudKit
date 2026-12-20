@@ -61,3 +61,16 @@ Run `python -m benchmarks.families` from the repository root with the benchmark 
 The complete StudScript source takes 166 tokens versus 291 across four independent files (43.0% fewer). The same family takes 232 tokens in compact JSON versus 367 in separate JSON files. The base costs nine extra tokens. Bronze recovers that cost.
 
 Counts use o200k_base, LF, the checked-in StudScript layout and compact JSON. The CLI flags and shared generator code are excluded. The family total is counted as a single string. Before counting, the benchmark builds every member from the shared and independent inputs in both formats and checks exact output equality, including coordinates, faces, materials, palette and report. This measures recipe text length only. Savings depend on how much the variants share.
+
+## Complete hall in 0.5
+
+Run `python -m benchmarks.halls` with the benchmark extra installed. The [furnished study](../examples/halls/study.stud) uses a pitched roof with a spire and contains 4,008 triangles.
+
+| Description | o200k_base tokens |
+| --- | ---: |
+| StudScript with explicit budget | 20 |
+| Compact JSON with explicit budget | 31 |
+| Python call to the existing hall generator | 21 |
+| Python function assembling the same components | 72 |
+
+Both recipe formats go through identical validation. The Python snippets assume an existing builder, imports and a separate budget check. Before counting, the benchmark compares the JSON and StudScript results and the exact coordinates, polygons and paint assignments of both Python paths. Counts include the final LF and exclude the shared component implementation, tool calls, rendering and session overhead.
