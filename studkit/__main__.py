@@ -10,7 +10,9 @@ import subprocess
 from pathlib import Path
 
 from .architecture import MODELS
+from .constraints import inspect_mesh
 from .geometry import Build
+from .scene import compose
 from .studscript import parse
 
 COLORS = dict(
@@ -38,10 +40,14 @@ def block(b, detail):
 
 
 def build(spec, pack=None):
-    if set(spec) - {"name", "model", "detail", "budget", "params", "palette"}:
+    scene = "parts" in spec
+    allowed = {"name", "detail", "palette"} | (
+        {"parts", "require"} if scene else {"model", "params", "budget"}
+    )
+    if set(spec) - allowed:
         raise ValueError("Unknown recipe field")
-    model = spec["model"]
-    name = spec.get("name", model)
+    model = None if scene else spec["model"]
+    name = spec["name"] if scene else spec.get("name", model)
     if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
         raise ValueError("Invalid model name")
     colors = COLORS.copy()
@@ -55,18 +61,32 @@ def build(spec, pack=None):
         raise ValueError("Expected RGB hex")
     detail = ["low", "high", "max"].index(spec.get("detail", "high"))
     b = Build(name, GLOW)
-    if model not in registry:
-        raise ValueError(f"Unknown model {model}")
-    if type(spec.get("budget", 5000)) is not int:
-        raise ValueError("Budget must be an integer")
-    registry[model](b, detail, **spec.get("params", {}))
-    b.validate(colors, spec.get("budget", 5000))
+    report = {}
+    if scene:
+        req = spec.get("require", {})
+        if not isinstance(req, dict):
+            raise ValueError("expected requirements object")
+        budget = req.get("triangles", 5000)
+        if type(budget) is not int or budget < 1:
+            raise ValueError("invalid triangle budget")
+        instances = compose(
+            b, spec["parts"], registry, colors, budget, spec.get("detail", "high")
+        )
+        report["report"] = {**inspect_mesh(b, req), "instances": instances}
+    else:
+        if model not in registry:
+            raise ValueError(f"Unknown model {model}")
+        if type(spec.get("budget", 5000)) is not int:
+            raise ValueError("Budget must be an integer")
+        registry[model](b, detail, **spec.get("params", {}))
+        b.validate(colors, spec.get("budget", 5000))
     return dict(
         name=name,
         palette=colors,
         glow=sorted(GLOW),
         groups=b.groups,
         triangles=b.triangles(),
+        **report,
     )
 
 
@@ -93,6 +113,8 @@ def main():
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.error(f"{a.recipe}: {exc}")
     print(data["name"], data["triangles"], "triangles", flush=True)
+    if "report" in data:
+        print(json.dumps(data["report"], sort_keys=True))
     if a.mode == "check":
         return
     if not a.blender:

@@ -1,0 +1,95 @@
+"""Line-oriented scene syntax on top of the original model header."""
+
+import re
+
+from .studscript import TOKEN, assign, header, scalar
+
+WIDTH = {"at": 3, "scale": 1, "rotate": 1}
+
+
+def instance(tokens):
+    obj = {}
+    if tokens[0] == "repeat":
+        if len(tokens) < 7 or tokens[2] != "step":
+            raise ValueError("expected repeat COUNT step X Y Z MODEL")
+        obj.update(repeat=scalar(tokens[1]), step=list(map(scalar, tokens[3:6])))
+        tokens = tokens[6:]
+    start = next((i for i in range(1, len(tokens)) if tokens[i] in WIDTH), len(tokens))
+    obj.update(header(tokens[0], tokens[1:start]))
+    while start < len(tokens):
+        key = tokens[start]
+        if key not in WIDTH or key in obj:
+            raise ValueError(f"invalid or duplicate transform {key}")
+        end = start + 1 + WIDTH[key]
+        if end > len(tokens):
+            raise ValueError(f"missing coordinate for {key}")
+        values = list(map(scalar, tokens[start + 1 : end]))
+        obj[key] = values if WIDTH[key] == 3 else values[0]
+        start = end
+    return obj
+
+
+def requirement(args):
+    match args:
+        case ["triangles" | "materials", "<=", value]:
+            return args[0], scalar(value)
+        case ["symmetry", axis]:
+            return "symmetry", axis
+        case ["no_degenerate_faces"]:
+            return args[0], True
+    raise ValueError("invalid requirement")
+
+
+def parse_block(text):
+    spec = {}
+    closed = False
+    for n, line in enumerate(text.splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        try:
+            if closed or TOKEN.sub("", line).strip():
+                raise ValueError("unexpected input")
+            key, *args = TOKEN.findall(line)
+            if not spec:
+                if (
+                    key not in ("building", "scene")
+                    or len(args) != 2
+                    or args[1] != "{"
+                    or not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", args[0])
+                ):
+                    raise ValueError("expected building NAME {")
+                spec = {"name": args[0], "parts": []}
+            elif line == "}":
+                if not spec["parts"]:
+                    raise ValueError("empty scene")
+                closed = True
+            elif key == "require":
+                k, v = requirement(args)
+                req = spec.setdefault("require", {})
+                if k in req:
+                    raise ValueError(f"duplicate requirement {k}")
+                req[k] = v
+            elif key == "palette":
+                if key in spec or not args:
+                    raise ValueError("expected one palette line")
+                spec[key] = {}
+                for item in args:
+                    assign(spec[key], item, paint=True)
+            elif key == "detail":
+                if (
+                    key in spec
+                    or len(args) != 1
+                    or args[0] not in ("low", "high", "max")
+                ):
+                    raise ValueError("invalid scene detail")
+                spec[key] = args[0]
+            elif "{" in args or key in ("{", "}"):
+                raise ValueError("unexpected brace")
+            else:
+                spec["parts"].append(instance([key, *args]))
+        except ValueError as exc:
+            raise ValueError(f"line {n}: {exc}") from None
+    if not closed:
+        raise ValueError("missing closing brace")
+    return spec
