@@ -1,0 +1,16 @@
+name: Component proposal
+description: Suggest reusable geometry
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: Use case and example recipe
+    validations:
+      required: true
+  - type: textarea
+    id: target
+    attributes:
+      label: Parameters, triangle budget and acceptance criteria
+    validations:
+      required: true

@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible build or export problem
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal recipe and steps
+      description: Remove private paths, credentials and proprietary assets.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS, Python, Blender and StudKit versions
+    validations:
+      required: true
