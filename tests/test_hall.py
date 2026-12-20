@@ -1,6 +1,8 @@
 import unittest
 
 from studkit.__main__ import build
+from studkit.geometry import Build
+from studkit.hall import glass
 from studkit.studscript import parse
 
 
@@ -73,3 +75,23 @@ variant Wide extends Small {
         )
         with self.assertRaises(ValueError):
             build({"model": "hall", "budget": 12})
+
+    def test_interior_window_bars(self):
+        for level in range(3):
+            b = Build("test", {"amber"})
+            glass(b, level, 0, 6, 12, "amber")
+            pane = [v[2] for v in b.groups[1][0]]
+            points, faces, paints = b.groups[0]
+            bars = 0
+            for face, color in zip(faces, paints, strict=True):
+                x, y, z = zip(*(points[i] for i in face))
+                if (
+                    color == "iron"
+                    and min(x) < 0 < max(x)
+                    and min(y) > 2
+                    and max(y) < 11
+                    and min(z) < min(pane)
+                    and max(z) > max(pane)
+                ):
+                    bars += 1
+            self.assertGreaterEqual(bars, 2 * (level + 1))
