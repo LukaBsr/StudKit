@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — Unreleased
+## 0.2.0 â€” Unreleased
 
 - Added single-model StudScript recipes, parser diagnostics and named arguments for local packs.
 - Kept the JSON loader and shared validation, rendering and export behavior.
