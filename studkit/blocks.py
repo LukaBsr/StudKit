@@ -64,6 +64,11 @@ def parse_block(text):
                 if not spec["parts"]:
                     raise ValueError("empty scene")
                 closed = True
+            elif key == "let":
+                if not args:
+                    raise ValueError("expected let key=value")
+                for token in args:
+                    assign(spec.setdefault("let", {}), token)
             elif key == "require":
                 k, v = requirement(args)
                 req = spec.setdefault("require", {})
