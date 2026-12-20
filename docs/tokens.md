@@ -17,3 +17,20 @@ The first run may download a tokenizer vocabulary. The benchmark uses tiktoken 0
 Writing the reusable function and first recipe costs 444 source tokens, 42.3% more than the fixed assembly. Once the function exists, a complete recipe uses 95.8% fewer tokens than writing the fixed assembly again. An existing Python call is two tokens shorter than JSON. Changing only a number in either representation could be cheaper still.
 
 All paths assume the same pier, ring, trim and geometry helpers. Function counts include their definitions but exclude module imports. These figures exclude the CLI, shared implementation, prompts, tool calls, debugging and rendering. They measure text length. They cannot establish actual session cost or savings across unrelated objects.
+
+## StudScript 0.2
+
+Run `python -m benchmarks.formats` after installing the benchmark extra. Counts include the final LF. Each comparison checks complete JSON and StudScript build outputs and verifies Python mesh layers against them.
+
+| Model | Triangles | JSON | StudScript | Python call | Python with budget validation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Two bays, high | 1,620 | 13 | 5 | 8 | 17 |
+| Five bays, max | 4,956 | 17 | 6 | 8 | 17 |
+| Courtyard, four five-bay galleries at max | 19,824 | 21 | 11 | 7 | 16 |
+
+The compact Python call uses positional arguments, unlike the named call above. It assumes an existing builder and skips the explicit budget check. All three formats reuse the same generators. The courtyard is a benchmark pack with a 20,000-triangle allowance. The ordinary 5,000-triangle default is unchanged.
+
+    python -m studkit benchmarks/court.stud --pack benchmarks/courtyard.py
+    python -m studkit benchmarks/court.json --pack benchmarks/courtyard.py
+
+The two-line recipe saves 10 tokens per courtyard versus compact JSON (47.6%). If the courtyard function must also be written, its 118 tokens bring the illustrative first-use totals to 129 and 139 (7.2% saved). These figures assume the arcade already exists and exclude the shared imports, pack registration, runtime and session overhead. A larger mesh alone does not increase savings. A new component can dominate the cost until it is reused.
