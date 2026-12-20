@@ -1,0 +1,29 @@
+name: Token comparison
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'benchmarks/**'
+      - 'studkit/**'
+      - 'examples/arcade.json'
+      - 'docs/tokens.md'
+      - '.github/workflows/benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install ".[benchmark]"
+      - name: Check geometry and report source lengths
+        run: |
+          echo '### Source tokens (o200k_base)' >> "$GITHUB_STEP_SUMMARY"
+          python -m benchmarks.tokens | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
