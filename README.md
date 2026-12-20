@@ -1,7 +1,43 @@
 # StudKit
 
-Build modular low-poly scenery for Roblox from compact JSON recipes. Check triangle budgets locally with Python and export editable models with Blender.
+[![CI](https://github.com/LukaBsr/StudKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LukaBsr/StudKit/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-385573)](LICENSE)
 
-**Pre-release** · MIT · [Development roadmap](https://github.com/LukaBsr/StudKit/issues)
+Build modular low-poly scenery for Roblox from compact JSON recipes. Check the triangle count with Python, then generate an editable Blender scene and an FBX with a shared palette.
 
-Game-specific assets, private palettes and production recipes belong in separate local packs. Only original, redistributable examples belong here.
+![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
+
+## Build your first arcade
+
+Use Python 3.10+ from the repository root. Geometry checks need no third-party packages.
+
+```sh
+python -m studkit examples/arcade.json
+# arcade 1620 triangles
+python -m studkit examples/arcade.json --mode all --blender "/path/to/blender"
+```
+
+The second command requires Blender 5.3. Open `build/arcade/arcade.blend` to edit the result or import `arcade.fbx` in Roblox Studio. Inspect the preview PNG and verify scale, materials and collisions before shipping.
+
+## Component catalogue
+
+| Recipe | Low | High | Max |
+| --- | ---: | ---: | ---: |
+| [Column](examples/column.json) | 116 | 156 | 196 |
+| [Arch](examples/arch.json) | 400 | 708 | 932 |
+| [Window](examples/window.json) | 408 | 756 | 960 |
+| [Arcade, two bays](examples/arcade.json) | 876 | 1,620 | 2,136 |
+
+Counts are triangles. Each detail level is a separate build. Set `bays` from 1 to 5 to share piers across openings. Try this five-bay version with a warmer stone palette.
+
+```json
+{"model":"arcade","name":"Gallery","detail":"max","budget":5000,"params":{"bays":5},"palette":{"slate":"806954"}}
+```
+
+## Project
+
+- [Recipes, private packs and export](docs/recipes.md)
+- [Open issues](https://github.com/LukaBsr/StudKit/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+- [MIT license](LICENSE)
+
+StudKit is in early development. Keep production art in separate packs. Only load Python packs you trust. No Roblox login or automatic publishing is involved.

@@ -9,6 +9,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from .architecture import MODELS
 from .geometry import Build
 
 COLORS = dict(
@@ -43,7 +44,7 @@ def build(spec, pack=None):
     if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
         raise ValueError("Invalid model name")
     colors = COLORS.copy()
-    registry = {"block": block}
+    registry = {"block": block, **MODELS}
     if pack:
         plugin = runpy.run_path(str(pack))
         registry.update(plugin["MODELS"])
