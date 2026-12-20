@@ -1,4 +1,4 @@
-"""Translate a single StudScript model into a JSON-compatible recipe."""
+"""Translate StudScript into JSON-compatible recipes."""
 
 import json
 import math
@@ -67,6 +67,10 @@ def parse(text: str) -> dict:
                 raise ValueError("unclosed quote")
             key, *args = TOKEN.findall(line)
             if not spec:
+                if key in ("scene", "building") and "{" in args:
+                    from .blocks import parse_block
+
+                    return parse_block(text)
                 spec = header(key, args)
             elif key in spec:
                 raise ValueError(f"duplicate {key}")
