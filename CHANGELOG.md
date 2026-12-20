@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.2.0 â€” Unreleased
+## 0.4.0 — Unreleased
+
+- Added scalar bindings and in-document inheritance with CLI member selection.
+- Added nested transforms, radial repetition and mirrored geometry with reversed winding.
+- Added an equivalent-output benchmark for four pavilion variants.
+
+## 0.3.0 — Merged
+
+- Introduced scene composition, placement, linear repetition and global validation.
+- Added mesh measurements and the public cloister benchmark.
+
+## 0.2.0 — Merged
 
 - Added single-model StudScript recipes, parser diagnostics and named arguments for local packs.
 - Kept the JSON loader and shared validation, rendering and export behavior.
