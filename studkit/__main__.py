@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .architecture import MODELS
 from .geometry import Build
+from .studscript import parse
 
 COLORS = dict(
     slate="3e5265",
@@ -69,9 +70,15 @@ def build(spec, pack=None):
     )
 
 
+def load_recipe(path: Path):
+    """Preserve v0.1 JSON handling for every suffix except .stud."""
+    text = path.read_text(encoding="utf-8-sig")
+    return parse(text) if path.suffix.lower() == ".stud" else json.loads(text)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("recipe", type=Path)
+    parser.add_argument("recipe", type=Path, help="StudScript (.stud) or JSON recipe")
     parser.add_argument("--pack", type=Path, help="Local trusted Python plugin")
     parser.add_argument("--out", type=Path, default=Path("build"))
     parser.add_argument(
@@ -81,7 +88,10 @@ def main():
         "--mode", choices=["check", "render", "export", "all"], default="check"
     )
     a = parser.parse_args()
-    data = build(json.loads(a.recipe.read_text(encoding="utf-8-sig")), a.pack)
+    try:
+        data = build(load_recipe(a.recipe), a.pack)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        parser.error(f"{a.recipe}: {exc}")
     print(data["name"], data["triangles"], "triangles", flush=True)
     if a.mode == "check":
         return
