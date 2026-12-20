@@ -1,4 +1,4 @@
-# StudScript 0.2
+# Single-model StudScript
 
 StudScript describes a single model using the same build pipeline as JSON. The first instruction selects a model. Following lines can set its name, triangle budget and colors.
 
@@ -23,7 +23,7 @@ The check prints `Gallery 4956 triangles`. Render and export modes use the same 
 - For arcade, use a positional bay count from 1 to 5 or write `arcade bays=5 max`. Other arguments are named key=value pairs on the same line.
 - Use one directive per line. A name starts with an ASCII letter and contains up to 48 letters, digits or underscores. The budget is a positive integer, default 5000. Supply six-digit RGB values without a hash on a single palette line.
 - Blank lines and lines starting with # are ignored. Duplicate arguments and repeated directives are errors. Parser diagnostics include the input line.
-- A file describes one recipe. Loops, expressions, imports and scene composition are outside this version.
+- For multiple models, use a [scene block](scenes.md) introduced in 0.3.
 
 ## Compatibility
 

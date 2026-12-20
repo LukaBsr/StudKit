@@ -27,4 +27,5 @@ jobs:
           echo '### Source tokens (o200k_base)' >> "$GITHUB_STEP_SUMMARY"
           python -m benchmarks.tokens | tee -a "$GITHUB_STEP_SUMMARY"
           python -m benchmarks.formats | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m benchmarks.scenes | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

@@ -31,6 +31,10 @@ arcade 5 max
 
 Run `python -m studkit gallery.stud` to validate all 4,956 triangles. The JSON example below also names the output and changes the palette.
 
+## Compose a scene
+
+Place multiple models, repeat them in a line and enforce a global budget. A [12-instance cloister](examples/cloister.stud) demonstrates placement and rotation. See the [scene reference](docs/scenes.md) for the equivalent JSON fields, measurement units and validation limits.
+
 ## Component catalogue
 
 | Recipe | Low | High | Max |
@@ -48,9 +52,9 @@ Counts are triangles. Each detail level is a separate build. Set `bays` from 1 t
 
 ## Project
 
-- [StudScript reference](docs/studscript.md) · [Token measurements](docs/tokens.md) · [Changelog](CHANGELOG.md)
+- [StudScript reference](docs/studscript.md) Â· [Token measurements](docs/tokens.md) Â· [Changelog](CHANGELOG.md)
 - [Recipes, private packs and export](docs/recipes.md)
-- [Open issues](https://github.com/LukaBsr/StudKit/issues) Â· [Contributing](CONTRIBUTING.md) Â· [Security](SECURITY.md)
+- [Open issues](https://github.com/LukaBsr/StudKit/issues) Ã‚Â· [Contributing](CONTRIBUTING.md) Ã‚Â· [Security](SECURITY.md)
 - [MIT license](LICENSE)
 
 StudKit is in early development. Keep production art in separate packs. Only load Python packs you trust. No Roblox login or automatic publishing is involved.
