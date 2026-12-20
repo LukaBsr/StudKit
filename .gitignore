@@ -1,0 +1,13 @@
+__pycache__/
+*.blend1
+build/
+.venv/
+.ruff_cache/
+
+*.egg-info/
+dist/
+private/
+*.blend
+*.fbx
+*.rbxl*
+.env*
