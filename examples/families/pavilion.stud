@@ -1,0 +1,23 @@
+building Pavilion {
+  let span=5 size=1
+  radial 4 group {
+    arcade 2 at 0 0 $span scale $size
+  }
+  require triangles <= 16000
+  require materials <= 10
+  require no_degenerate_faces
+}
+variant Bronze extends Pavilion {
+  palette slate=724d39 edge=d29e69
+}
+variant Moon extends Pavilion {
+  let span=6 size=1.2
+  palette slate=354373 edge=8ec0e0
+  mirror x column at 2 0 8
+}
+variant Winter extends Moon {
+  palette slate=587889 edge=bce9f5
+  radial 4 group {
+    mirror x window at 2.76 0 6 scale 1.1
+  }
+}
