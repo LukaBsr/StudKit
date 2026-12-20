@@ -1,0 +1,111 @@
+"""Build, inspect, and export a recipe without modifying its source."""
+
+import argparse
+import json
+import os
+import re
+import runpy
+import shutil
+import subprocess
+from pathlib import Path
+
+from .geometry import Build
+
+COLORS = dict(
+    slate="3e5265",
+    edge="a1b5b6",
+    iron="263045",
+    ink="141526",
+    brass="a86138",
+    gold="f4c476",
+    light="fff1bb",
+    red="a32747",
+    tile="512735",
+    purple="604890",
+    amber="ffcb62",
+    ember="f46b45",
+    violet="b779ff",
+    frost="61dcea",
+    white="fffbe9",
+)
+GLOW = {"amber", "ember", "violet", "frost", "white"}
+
+
+def block(b, detail):
+    b.box("slate", (0, 1, 0), (2, 2, 2))
+
+
+def build(spec, pack=None):
+    if set(spec) - {"name", "model", "detail", "budget", "params", "palette"}:
+        raise ValueError("Unknown recipe field")
+    model = spec["model"]
+    name = spec.get("name", model)
+    if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
+        raise ValueError("Invalid model name")
+    colors = COLORS.copy()
+    registry = {"block": block}
+    if pack:
+        plugin = runpy.run_path(str(pack))
+        registry.update(plugin["MODELS"])
+        colors.update(plugin.get("COLORS", {}))
+    colors.update(spec.get("palette", {}))
+    if not all(re.fullmatch("[0-9a-fA-F]{6}", s) for s in colors.values()):
+        raise ValueError("Expected RGB hex")
+    detail = ["low", "high", "max"].index(spec.get("detail", "high"))
+    b = Build(name, GLOW)
+    if model not in registry:
+        raise ValueError(f"Unknown model {model}")
+    if type(spec.get("budget", 5000)) is not int:
+        raise ValueError("Budget must be an integer")
+    registry[model](b, detail, **spec.get("params", {}))
+    b.validate(colors, spec.get("budget", 5000))
+    return dict(
+        name=name,
+        palette=colors,
+        glow=sorted(GLOW),
+        groups=b.groups,
+        triangles=b.triangles(),
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("recipe", type=Path)
+    parser.add_argument("--pack", type=Path, help="Local trusted Python plugin")
+    parser.add_argument("--out", type=Path, default=Path("build"))
+    parser.add_argument(
+        "--blender", default=os.getenv("BLENDER") or shutil.which("blender")
+    )
+    parser.add_argument(
+        "--mode", choices=["check", "render", "export", "all"], default="check"
+    )
+    a = parser.parse_args()
+    data = build(json.loads(a.recipe.read_text(encoding="utf-8-sig")), a.pack)
+    print(data["name"], data["triangles"], "triangles", flush=True)
+    if a.mode == "check":
+        return
+    if not a.blender:
+        parser.error("Set BLENDER or --blender to the Blender executable")
+    target = (a.out / data["name"]).resolve()
+    target.mkdir(exist_ok=True, parents=True)
+    path = target / "mesh.json"
+    path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    subprocess.run(
+        [
+            a.blender,
+            "--background",
+            "--factory-startup",
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(Path(__file__).with_name("export.py")),
+            "--",
+            str(path),
+            a.mode,
+        ],
+        check=True,
+    )
+
+
+if __name__ == "__main__":
+    main()
