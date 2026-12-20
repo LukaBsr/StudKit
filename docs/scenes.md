@@ -29,7 +29,7 @@ Start each model line with its usual key, parameters and optional detail. Add an
 | at X Y Z | 0 0 0 | Position of the origin |
 | repeat N step X Y Z | 1 instance | Prefix before the model. Offset in scene axes per copy, starting at zero |
 
-Scenes support up to 256 total instances. Multiple copies need a nonzero step. The scene detail defaults to high. An individual model may override it. Use one palette line for the scene. Packs use the same trusted Python interface as 0.2. Each row generates its own child geometry once, then copies the transformed vertices. Nested scenes and arbitrary expressions are unsupported.
+Scenes support up to 256 total instances. Multiple copies need a nonzero step. The scene detail defaults to high. An individual model may override it. Use one palette line for the scene. Packs use the same trusted Python interface as 0.2. Each row generates its own child geometry once, then copies the transformed vertices. Use [nested groups](families.md) to compose placements. Arbitrary expressions are unsupported.
 
 ## Checks
 
