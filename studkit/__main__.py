@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .architecture import MODELS
 from .constraints import inspect_mesh
+from .families import select
 from .geometry import Build
 from .scene import compose
 from .studscript import parse
@@ -40,7 +41,8 @@ def block(b, detail):
     b.box("slate", (0, 1, 0), (2, 2, 2))
 
 
-def build(spec, pack=None):
+def build(spec, pack=None, *, variant=None):
+    spec = select(spec, variant)
     if "parts" in spec:
         spec = resolve(spec)
     scene = "parts" in spec
@@ -103,6 +105,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("recipe", type=Path, help="StudScript (.stud) or JSON recipe")
     parser.add_argument("--pack", type=Path, help="Local trusted Python plugin")
+    parser.add_argument("--variant", help="Named member of a building family")
     parser.add_argument("--out", type=Path, default=Path("build"))
     parser.add_argument(
         "--blender", default=os.getenv("BLENDER") or shutil.which("blender")
@@ -112,7 +115,7 @@ def main():
     )
     a = parser.parse_args()
     try:
-        data = build(load_recipe(a.recipe), a.pack)
+        data = build(load_recipe(a.recipe), a.pack, variant=a.variant)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.error(f"{a.recipe}: {exc}")
     print(data["name"], data["triangles"], "triangles", flush=True)

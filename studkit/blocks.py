@@ -51,6 +51,28 @@ def requirement(args):
 
 
 def parse_block(text):
+    lines = text.splitlines()
+    starts = [
+        i
+        for i, line in enumerate(lines)
+        if re.match(r"^\s*variant\s+\w+\s+extends\b", line)
+    ]
+    if not starts:
+        return _parse_one(text)
+    base = _parse_one("\n".join(lines[: starts[0]]))
+    children = []
+    for i, end in zip(starts, starts[1:] + [len(lines)], strict=True):
+        tokens = lines[i].split()
+        if len(tokens) != 5 or tokens[-1] != "{":
+            raise ValueError(f"line {i + 1}: expected variant NAME extends PARENT {{")
+        body = [""] * i + ["building " + tokens[1] + " {"] + lines[i + 1 : end]
+        child = _parse_one("\n".join(body), allow_empty=True)
+        child["extends"] = tokens[3]
+        children.append(child)
+    return {"base": base, "variants": children}
+
+
+def _parse_one(text, allow_empty=False):
     spec = {}
     closed = False
     stack = []
@@ -76,7 +98,7 @@ def parse_block(text):
                     if not stack.pop():
                         raise ValueError("empty group")
                     continue
-                if not spec["parts"]:
+                if not spec["parts"] and not allow_empty:
                     raise ValueError("empty scene")
                 closed = True
             elif args and args[-1] == "{":
