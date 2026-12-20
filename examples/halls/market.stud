@@ -1,0 +1,12 @@
+building Market {
+  let n=3
+  hall bays=$n depth=20 pitch=0.8 pane=amber
+  palette slate=84705e iron=352e35 tile=694951
+  require triangles <= 10000
+  require no_degenerate_faces
+}
+variant Library extends Market {
+  let n=5
+  palette iron=223552 slate=425675
+  mirror x column at 4 0 11
+}
