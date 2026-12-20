@@ -35,6 +35,14 @@ Run `python -m studkit gallery.stud` to validate all 4,956 triangles. The JSON e
 
 Place multiple models, repeat them in a line and enforce a global budget. A [12-instance cloister](examples/cloister.stud) demonstrates placement and rotation. See the [scene reference](docs/scenes.md) for the equivalent JSON fields, measurement units and validation limits.
 
+## Reuse a building design
+
+Build the base pavilion or select a named variation. Variables change placements inherited from the parent, and groups can be repeated around a center or reflected across an axis.
+
+    python -m studkit examples/families/pavilion.stud --variant Winter
+
+The [building family guide](docs/families.md) covers nested transforms and the matching JSON format. The [benchmark](docs/tokens.md) compares one shared design with four independent recipes.
+
 ## Component catalogue
 
 | Recipe | Low | High | Max |
@@ -52,9 +60,9 @@ Counts are triangles. Each detail level is a separate build. Set `bays` from 1 t
 
 ## Project
 
-- [StudScript reference](docs/studscript.md) Â· [Token measurements](docs/tokens.md) Â· [Changelog](CHANGELOG.md)
+- [StudScript reference](docs/studscript.md) Ã‚· [Token measurements](docs/tokens.md) Ã‚· [Changelog](CHANGELOG.md)
 - [Recipes, private packs and export](docs/recipes.md)
-- [Open issues](https://github.com/LukaBsr/StudKit/issues) Ã‚Â· [Contributing](CONTRIBUTING.md) Ã‚Â· [Security](SECURITY.md)
+- [Open issues](https://github.com/LukaBsr/StudKit/issues) Ãƒâ€šÃ‚· [Contributing](CONTRIBUTING.md) Ãƒâ€šÃ‚· [Security](SECURITY.md)
 - [MIT license](LICENSE)
 
 StudKit is in early development. Keep production art in separate packs. Only load Python packs you trust. No Roblox login or automatic publishing is involved.
