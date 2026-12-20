@@ -34,3 +34,15 @@ The compact Python call uses positional arguments, unlike the named call above. 
     python -m studkit benchmarks/court.json --pack benchmarks/courtyard.py
 
 The two-line recipe saves 10 tokens per courtyard versus compact JSON (47.6%). If the courtyard function must also be written, its 118 tokens bring the illustrative first-use totals to 129 and 139 (7.2% saved). These figures assume the arcade already exists and exclude the shared imports, pack registration, runtime and session overhead. A larger mesh alone does not increase savings. A new component can dominate the cost until it is reused.
+
+## Composition in 0.3
+
+Run `python -m benchmarks.scenes` to compare the same 12-instance cloister at 23,744 triangles. It verifies all geometry, materials and reported bounds before counting UTF-8 source with LF endings and o200k_base.
+
+| Source | Tokens |
+| --- | ---: |
+| StudScript with repetitions, as formatted | 146 |
+| Compact JSON with repetitions | 199 |
+| Compact JSON with individual placements | 319 |
+
+This example saves 26.6% against JSON using the same repetition feature and 54.2% against expanded placements. These are source lengths for an existing library. The explicit 24,000-triangle allowance is for a benchmark fixture, not a mobile performance recommendation.
