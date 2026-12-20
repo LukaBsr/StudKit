@@ -46,3 +46,18 @@ Run `python -m benchmarks.scenes` to compare the same 12-instance cloister at 23
 | Compact JSON with individual placements | 319 |
 
 This example saves 26.6% against JSON using the same repetition feature and 54.2% against expanded placements. These are source lengths for an existing library. The explicit 24,000-triangle allowance is for a benchmark fixture, not a mobile performance recommendation.
+
+## Building families in 0.4
+
+Run `python -m benchmarks.families` from the repository root with the benchmark extra installed. The [public fixture](../examples/families/pavilion.stud) uses one base and three variants, including a variant of another variant. Each standalone control retains the same group and pattern features. The comparison isolates sharing, rather than expanding every mesh.
+
+| Member | Triangles | StudScript block | Standalone StudScript | Standalone JSON |
+| --- | ---: | ---: | ---: | ---: |
+| Pavilion | 6,480 | 58 | 49 | 62 |
+| Bronze | 6,480 | 19 | 62 | 79 |
+| Moon | 6,792 | 43 | 77 | 96 |
+| Winter | 12,840 | 46 | 103 | 130 |
+
+The complete StudScript source takes 166 tokens versus 291 across four independent files (43.0% fewer). The same family takes 232 tokens in compact JSON versus 367 in separate JSON files. The base costs nine extra tokens. Bronze recovers that cost.
+
+Counts use o200k_base, LF, the checked-in StudScript layout and compact JSON. The CLI flags and shared generator code are excluded. The family total is counted as a single string. Before counting, the benchmark builds every member from the shared and independent inputs in both formats and checks exact output equality, including coordinates, faces, materials, palette and report. This measures recipe text length only. Savings depend on how much the variants share.
