@@ -31,6 +31,14 @@ arcade 5 max
 
 Run `python -m studkit gallery.stud` to validate all 4,956 triangles. The JSON example below also names the output and changes the palette.
 
+## Generate a complete hall
+
+![Five-bay library generated in Blender](docs/library.png)
+
+    python -m studkit examples/hall.stud
+
+A single `hall` recipe builds a floor, walls, a clear entrance, pointed windows and a pitched roof. Add furniture, a spire or a different footprint. See the [hall guide](docs/halls.md) for all parameters and collision setup.
+
 ## Compose a scene
 
 Place multiple models, repeat them in a line and enforce a global budget. A [12-instance cloister](examples/cloister.stud) demonstrates placement and rotation. See the [scene reference](docs/scenes.md) for the equivalent JSON fields, measurement units and validation limits.

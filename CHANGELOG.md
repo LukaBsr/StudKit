@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.4.0 — Unreleased
+## 0.5.0 — Unreleased
+
+- Added complete, parametric single-storey halls with fitted roofs, windows and optional interiors.
+- Verified entrance clearance and added a component assembly benchmark.
+
+## 0.4.0 — Merged
 
 - Added scalar bindings and in-document inheritance with CLI member selection.
 - Added nested transforms, radial repetition and mirrored geometry with reversed winding.

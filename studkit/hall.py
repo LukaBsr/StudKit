@@ -17,13 +17,14 @@ def glass(w, detail, x, width, h, pane):
         w.box("iron", (edge, mid, 0), (0.22, top - SILL, 0.46))
         if detail:
             w.rod("brass", (edge, top - 1.5, 0.12), (x, top, 0.12), 0.17, 0.2)
-    w.box("iron", (x, mid, -0.09), (0.16, top - SILL, 0.18))
+    # Carry the mullion and crossbars through the pane to the interior reveal.
+    w.box("iron", (x, mid, -0.21), (0.16, top - SILL, 0.42))
     w.box("edge", (x, SILL, 0.06), (half * 2 + 0.54, 0.26, 0.66))
     if detail:
-        w.box("iron", (x, mid + 0.45, 0), (half * 2, 0.17, 0.38))
+        w.box("iron", (x, mid + 0.45, -0.135), (half * 2, 0.17, 0.65))
     if detail == 2:
         w.box("brass", (x, SILL - 0.23, 0.02), (half * 2 + 0.25, 0.13, 0.54))
-        w.box("iron", (x, mid - 1.05, 0), (half * 2, 0.12, 0.38))
+        w.box("iron", (x, mid - 1.05, -0.135), (half * 2, 0.12, 0.65))
 
 
 def entrance(w, detail, h):
