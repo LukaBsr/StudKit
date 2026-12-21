@@ -7,6 +7,11 @@ Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check
 
 ![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
 
+## Design a market
+
+[Build a port](docs/markets.md) with a repeatable mix of inns, shops, forges and towers.
+Run `python -m studkit examples/markets/port.stud` to check the full scene.
+
 ## Generate a district
 
 Run `python -m studkit examples/districts/market.stud` to validate four halls, two sidewalks, lamps, benches and a square. See the [district guide](docs/districts.md) for sizing, budgets and source measurements.
