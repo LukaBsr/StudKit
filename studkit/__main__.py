@@ -90,11 +90,21 @@ def build(spec, pack=None, *, variant=None):
         )
         report["report"] = {**inspect_mesh(b, req), "instances": instances}
     else:
-        if model not in registry:
+        if model != "district" and model not in registry:
             raise ValueError(f"Unknown model {model}")
         if type(spec.get("budget", 5000)) is not int:
             raise ValueError("Budget must be an integer")
-        registry[model](b, detail, **spec.get("params", {}))
+        if model == "district":
+            compose(
+                b,
+                [dict(model=model, params=spec.get("params", {}))],
+                registry,
+                colors,
+                spec.get("budget", 5000),
+                spec.get("detail", "high"),
+            )
+        else:
+            registry[model](b, detail, **spec.get("params", {}))
         b.validate(colors, spec.get("budget", 5000))
     return dict(
         name=name,
