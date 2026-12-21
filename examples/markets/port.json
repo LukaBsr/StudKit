@@ -1,0 +1,1 @@
+{"name":"Port","parts":[{"model":"market","params":{"seed":17,"theme":"harbor","inn":1,"forge":1,"shop":3,"tower":1,"variation":"high"}}],"detail":"low","require":{"triangles":45000,"no_degenerate_faces":true}}

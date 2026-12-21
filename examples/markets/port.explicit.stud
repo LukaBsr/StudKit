@@ -1,0 +1,23 @@
+building Port {
+  road width=20 length=72
+  plaza width=56 depth=20 at 0 0 -46
+  road width=4 length=72 at -12 0 0
+  bench at -14 0 -46 rotate 90
+  shop accent=slate pane=frost awning=true timber=true at -22 0 -24 rotate 90
+  streetlamp pane=frost at -11.5 0 -34
+  forge accent=brass pitch=0.9 chimney=true at -22 0 0 rotate 90
+  streetlamp pane=frost at -11.5 0 -10
+  shop accent=iron pane=white pitch=0.9 awning=true timber=true at -22 0 24 rotate 90
+  streetlamp pane=frost at -11.5 0 14
+  road width=4 length=72 at 12 0 0
+  bench at 14 0 -46 rotate -90
+  tower accent=edge pane=frost pitch=0.8 at 22 0 -24 rotate -90
+  streetlamp pane=frost at 11.5 0 -34
+  inn accent=slate pitch=0.8 chimney=true timber=true at 22 0 0 rotate -90
+  streetlamp pane=frost at 11.5 0 -10
+  shop accent=brass pane=white pitch=1.1 awning=true at 22 0 24 rotate -90
+  streetlamp pane=frost at 11.5 0 14
+  detail low
+  require triangles <= 45000
+  require no_degenerate_faces
+}
