@@ -15,6 +15,7 @@ from .families import select
 from .geometry import Build
 from .hall import hall
 from .scene import compose
+from .street import bench, plaza, road, stairs, streetlamp
 from .studscript import parse
 from .variables import resolve
 
@@ -57,7 +58,16 @@ def build(spec, pack=None, *, variant=None):
     if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
         raise ValueError("Invalid model name")
     colors = COLORS.copy()
-    registry = {"block": block, "hall": hall, **MODELS}
+    registry = {
+        "block": block,
+        "hall": hall,
+        "road": road,
+        "plaza": plaza,
+        "stairs": stairs,
+        "bench": bench,
+        "streetlamp": streetlamp,
+        **MODELS,
+    }
     if pack:
         plugin = runpy.run_path(str(pack))
         registry.update(plugin["MODELS"])
