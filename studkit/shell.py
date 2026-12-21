@@ -17,10 +17,16 @@ class Plan:
     depth: float = 16
     eaves: float = 12
     pitch: float = 1
+    floors: int = 1
+    balcony: bool = False
 
     def __post_init__(self):
         if type(self.bays) is not int or self.bays not in (3, 5, 7):
             raise ValueError("bays must be 3, 5 or 7")
+        if type(self.floors) is not int or not 1 <= self.floors <= 3:
+            raise ValueError("floors must be in 1..3")
+        if type(self.balcony) is not bool:
+            raise ValueError("balcony must be a boolean")
         for key, lo, hi in (("depth", 12, 32), ("eaves", 10, 18), ("pitch", 0.6, 1.5)):
             value = getattr(self, key)
             if type(value) not in (int, float) or not lo <= value <= hi:
@@ -29,6 +35,13 @@ class Plan:
     @property
     def width(self):
         return 6 * self.bays
+
+    @property
+    def roof_base(self):
+        return self.eaves * self.floors
+
+    def has_door(self, level, side, x):
+        return side == 0 and x == 0 and (level == 0 or self.balcony)
 
     def walls(self):
         # Quarter turns, clear facade width, outer plane, number of bays.
@@ -44,7 +57,7 @@ class Plan:
                 yield side, self.width, self.depth / 2, self.bays
 
 
-def mount(target, wall, side, plane):
+def mount(target, wall, side, plane, elevation=0):
     """Orient an outward-facing wall with exact quarter turns."""
     for (points, faces, paint), (out, polys, materials) in zip(
         wall.groups, target.groups, strict=True
@@ -54,7 +67,7 @@ def mount(target, wall, side, plane):
             z += plane
             for _ in range(side):
                 x, z = z, -x
-            out.append((x, y, z))
+            out.append((x, y + elevation, z))
         polys.extend(tuple(offset + i for i in face) for face in faces)
         materials.extend(paint)
 
@@ -68,10 +81,19 @@ def wall_bays(span, count):
 def shell(b, plan):
     w, d, h = plan.width, plan.depth, plan.eaves
     b.box("iron", (0, FLOOR / 2, 0), (w + 0.6, FLOOR, d + 0.6))
+    for level in range(plan.floors):
+        elevation = level * h
+        if level:
+            b.box("tile", (0, elevation + FLOOR / 2, 0), (w - 0.5, FLOOR, d - 0.5))
+        story_walls(b, plan, level, elevation)
+
+
+def story_walls(b, plan, level, elevation):
+    h = plan.eaves
     for side, span, plane, count in plan.walls():
         wall = Build("wall")
         for x, stride in wall_bays(span, count):
-            door = side == 0 and x == 0
+            door = plan.has_door(level, side, x)
             bottom = FLOOR if door else SILL
             top = FLOOR + DOOR_HEIGHT if door else h - 1.6
             opening = DOOR_WIDTH if door else min(3, stride - 1.5)
@@ -87,4 +109,4 @@ def shell(b, plan):
                     (x + sign * (opening + jamb) / 2, (bottom + top) / 2, -0.25),
                     (jamb, top - bottom, 0.5),
                 )
-        mount(b, wall, side, plane)
+        mount(b, wall, side, plane, elevation)

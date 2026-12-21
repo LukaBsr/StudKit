@@ -44,12 +44,13 @@ def entrance(w, detail, h):
     w.gem("gold", (0, lintel + 0.92, 0.83), 0.54, 0.77)
 
 
-def facades(b, detail, plan, pane):
+def facades(b, detail, plan, pane, level=0):
     h = plan.eaves
+    elevation = level * h
     for side, span, plane, count in plan.walls():
         wall = Build("trim", b.glow)
         for x, stride in wall_bays(span, count):
-            if side == 0 and x == 0:
+            if plan.has_door(level, side, x):
                 entrance(wall, detail, h)
             else:
                 glass(wall, detail, x, stride, h, pane)
@@ -59,15 +60,39 @@ def facades(b, detail, plan, pane):
         wall.box("iron", (0, h - 0.42, 0), (span, 0.8, 0.9))
         if detail:
             wall.box("brass", (0, h - 0.8, 0.02), (span, 0.12, 0.95))
-        mount(b, wall, side, plane)
+        if side == 0 and level and plan.balcony:
+            front_balcony(wall, detail)
+        mount(b, wall, side, plane, elevation)
     for i in (-1, 1):
         for j in (-1, 1):
             x = i * (plan.width / 2 - 0.15)
             z = j * (plan.depth / 2 - 0.15)
-            b.box("iron", (x, h / 2, z), (1, h, 1))
+            b.box("iron", (x, elevation + h / 2, z), (1, h, 1))
             if detail:
                 for y in (0.95, h - 1.25):
-                    b.box("edge", (x, y, z), (1.32, 0.5, 1.32))
+                    b.box("edge", (x, elevation + y, z), (1.32, 0.5, 1.32))
+
+
+def front_balcony(wall, detail):
+    wall.box("tile", (0, FLOOR - 0.2, 1.5), (7.5, 0.4, 4))
+    edge_x, front_z, rear_z = 3.5, 3.25, 0.1
+    for sign in (-1, 1):
+        x = sign * edge_x
+        # Connect the landing to the wall with a pair of tapered corbels.
+        wall.box("iron", (x, -0.65, 0.35), (0.46, 1.3, 0.9))
+        wall.box("iron", (x, -0.22, 1.12), (0.46, 0.55, 1.6))
+        wall.box(
+            "iron",
+            (x, FLOOR + 2.85, (rear_z + front_z) / 2),
+            (0.27, 0.25, front_z - rear_z),
+        )
+        for z in (rear_z, 0.89, 1.68, 2.46, front_z):
+            wall.box("iron", (x, FLOOR + 1.425, z), (0.22, 2.85, 0.22))
+    wall.box("iron", (0, FLOOR + 2.85, front_z), (2 * edge_x + 0.27, 0.25, 0.27))
+    for x in (-2.625, -1.75, -0.875, 0, 0.875, 1.75, 2.625):
+        wall.box("iron", (x, FLOOR + 1.425, front_z), (0.18, 2.85, 0.18))
+    if detail:
+        wall.box("brass", (0, -0.04, 3.44), (7.55, 0.16, 0.15))
 
 
 def furnishings(b, detail, plan):
@@ -103,14 +128,17 @@ def hall(
     spire=False,
     furnished=False,
     pane="amber",
+    floors=1,
+    balcony=False,
 ):
-    plan = Plan(bays, depth, eaves, pitch)
+    plan = Plan(bays, depth, eaves, pitch, floors, balcony)
     if type(spire) is not bool or type(furnished) is not bool:
         raise ValueError("spire and furnished must be booleans")
     if pane not in b.glow:
         raise ValueError("pane must be a luminous palette key")
     shell(b, plan)
-    facades(b, detail, plan, pane)
-    roof(b, detail, plan.width, depth, eaves, pitch, spire)
+    for level in range(plan.floors):
+        facades(b, detail, plan, pane, level)
+    roof(b, detail, plan.width, depth, plan.roof_base, pitch, spire)
     if furnished:
         furnishings(b, detail, plan)
