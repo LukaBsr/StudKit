@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.6.0 — Unreleased
+## 0.7.0 — Unreleased
+
+- Generate inns, forges, shops and towers with optional storefront details.
+- Compose themed markets from seeded trade counts in JSON and StudScript.
+- Compare three equivalent port scenes before counting source tokens.
+
+## 0.6.0 — Merged
 
 - Stack up to three hall floors with optional balconies.
 - Compose streets, stairs and furniture or generate an entire two-sided avenue.
