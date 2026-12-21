@@ -1,0 +1,11 @@
+building Wayfarer {
+  inn low floors=2 pane=frost
+  interior tavern
+  furniture medieval
+  bedrooms 2
+  stairs automatic
+  collisions automatic
+  seed 17
+  require triangles <= 20000
+  require no_degenerate_faces
+}
