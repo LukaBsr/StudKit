@@ -30,4 +30,5 @@ jobs:
           python -m benchmarks.scenes | tee -a "$GITHUB_STEP_SUMMARY"
           python -m benchmarks.families | tee -a "$GITHUB_STEP_SUMMARY"
           python -m benchmarks.halls | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m benchmarks.districts | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
