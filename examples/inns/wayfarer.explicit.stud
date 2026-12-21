@@ -1,0 +1,25 @@
+building Wayfarer {
+  detail low
+  lodge bedrooms=2 pane=frost
+  counter accent=tile at 0 0.25 -6
+  shelf accent=slate at -3 0.25 -11.5
+  shelf accent=slate at 3 0.25 -11.5
+  barrel accent=purple at -12 0.25 -10
+  barrel accent=slate at -12 0.25 -7
+  table accent=tile at -8 0.25 -2
+  chair accent=tile at -8 0.25 -4.4
+  chair at -8 0.25 0.4 rotate 180
+  table at -8 0.25 6
+  chair accent=purple at -8 0.25 3.6
+  chair accent=tile at -8 0.25 8.4 rotate 180
+  table accent=purple at 5 0.25 6
+  chair accent=tile at 5 0.25 3.6
+  chair accent=purple at 5 0.25 8.4 rotate 180
+  bed accent=slate at -12.65 12.25 -9
+  chair accent=purple at -5.25 12.25 -10
+  bed at -2.15 12.25 -9
+  chair accent=slate at 5.25 12.25 -10
+  collisions automatic
+  require triangles <= 20000
+  require no_degenerate_faces
+}

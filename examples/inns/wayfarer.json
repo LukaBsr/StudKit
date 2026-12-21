@@ -1,0 +1,1 @@
+{"name":"Wayfarer","parts":[{"model":"inn","detail":"low","params":{"floors":2,"pane":"frost","interior":"tavern","furniture":"medieval","bedrooms":2,"stairs":"automatic","seed":17}}],"collisions":"automatic","require":{"triangles":20000,"no_degenerate_faces":true}}

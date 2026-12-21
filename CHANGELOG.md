@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.7.0 — Unreleased
+## 0.8.0 — Unreleased
+
+- Furnish trade interiors with six medieval furniture models and seeded layouts.
+- Generate two-storey taverns with guest rooms, stairs and optional collision boxes.
+- Compare complete inn recipes, triangle counts and packed geometry estimates.
+
+## 0.7.0 — Merged
 
 - Generate inns, forges, shops and towers with optional storefront details.
 - Compose themed markets from seeded trade counts in JSON and StudScript.
