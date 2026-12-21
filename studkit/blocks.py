@@ -137,6 +137,18 @@ def _parse_one(text, allow_empty=False):
                 stack.append(obj["parts"])
             elif stack and key in ("let", "detail", "require", "palette"):
                 raise ValueError("scene directives belong outside groups")
+            elif key in ("interior", "bedrooms", "furniture", "seed"):
+                if (
+                    stack
+                    or len(args) != 1
+                    or len(spec["parts"]) != 1
+                    or spec["parts"][0].get("model") != "inn"
+                ):
+                    raise ValueError("expected one inn before interior directives")
+                params = spec["parts"][0].setdefault("params", {})
+                if key in params:
+                    raise ValueError(f"duplicate {key}")
+                params[key] = scalar(args[0])
             elif key == "let":
                 if not args:
                     raise ValueError("expected let key=value")
@@ -170,6 +182,11 @@ def _parse_one(text, allow_empty=False):
             raise ValueError(f"line {n}: {exc}") from None
     if not closed:
         raise ValueError("missing closing brace")
+    if any(
+        p.get("model") == "inn" and "interior" in p.get("params", {})
+        for p in spec["parts"]
+    ):
+        spec.setdefault("require", {}).setdefault("triangles", 40000)
     if market_params is not None:
         spec.setdefault("require", {}).setdefault("triangles", 100000)
     return spec
