@@ -7,6 +7,11 @@ Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check
 
 ![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
 
+## Furnish a two-storey inn
+
+[Generate a tavern](docs/interiors.md) with a bar, seating, stairs, guest rooms and
+simple collision boxes. Validate with `python -m studkit examples/inns/wayfarer.stud`.
+
 ## Design a market
 
 [Build a port](docs/markets.md) with a repeatable mix of inns, shops, forges and towers.
