@@ -93,12 +93,13 @@ def build(spec, pack=None, *, variant=None):
         )
         report["report"] = {**inspect_mesh(b, req), "instances": instances}
     else:
-        if model != "district" and model not in registry:
+        if model not in ("district", "market") and model not in registry:
             raise ValueError(f"Unknown model {model}")
-        budget = spec.get("budget", 10000 if model in TRADES else 5000)
+        default_budget = 10000 if model in TRADES else 5000
+        budget = spec.get("budget", 100000 if model == "market" else default_budget)
         if type(budget) is not int:
             raise ValueError("Budget must be an integer")
-        if model == "district":
+        if model in ("district", "market"):
             compose(
                 b,
                 [dict(model=model, params=spec.get("params", {}))],

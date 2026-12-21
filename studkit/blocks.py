@@ -76,6 +76,7 @@ def _parse_one(text, allow_empty=False):
     spec = {}
     closed = False
     stack = []
+    market_params = None
     for n, line in enumerate(text.splitlines(), 1):
         line = line.strip()
         if not line or line.startswith("#"):
@@ -86,13 +87,16 @@ def _parse_one(text, allow_empty=False):
             key, *args = TOKEN.findall(line)
             if not spec:
                 if (
-                    key not in ("building", "scene")
+                    key not in ("building", "scene", "district")
                     or len(args) != 2
                     or args[1] != "{"
                     or not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", args[0])
                 ):
                     raise ValueError("expected building NAME {")
                 spec = {"name": args[0], "parts": []}
+                if key == "district":
+                    market_params = {}
+                    spec["parts"].append({"model": "market", "params": market_params})
             elif line == "}":
                 if stack:
                     if not stack.pop():
@@ -101,6 +105,30 @@ def _parse_one(text, allow_empty=False):
                 if not spec["parts"] and not allow_empty:
                     raise ValueError("empty scene")
                 closed = True
+            elif market_params is not None and key not in (
+                "detail",
+                "require",
+                "palette",
+                "let",
+            ):
+                if (
+                    key
+                    not in (
+                        "seed",
+                        "theme",
+                        "variation",
+                        "inn",
+                        "forge",
+                        "shop",
+                        "tower",
+                        "gap",
+                        "width",
+                    )
+                    or len(args) != 1
+                    or key in market_params
+                ):
+                    raise ValueError(f"invalid or duplicate district directive {key}")
+                market_params[key] = scalar(args[0])
             elif args and args[-1] == "{":
                 if len(stack) >= 8:
                     raise ValueError("group nesting exceeds 8")
@@ -142,4 +170,6 @@ def _parse_one(text, allow_empty=False):
             raise ValueError(f"line {n}: {exc}") from None
     if not closed:
         raise ValueError("missing closing brace")
+    if market_params is not None:
+        spec.setdefault("require", {}).setdefault("triangles", 100000)
     return spec
