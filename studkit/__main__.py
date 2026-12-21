@@ -17,6 +17,7 @@ from .hall import hall
 from .scene import compose
 from .street import bench, plaza, road, stairs, streetlamp
 from .studscript import parse
+from .trades import TRADES
 from .variables import resolve
 
 COLORS = dict(
@@ -67,6 +68,7 @@ def build(spec, pack=None, *, variant=None):
         "bench": bench,
         "streetlamp": streetlamp,
         **MODELS,
+        **TRADES,
     }
     if pack:
         plugin = runpy.run_path(str(pack))
@@ -92,7 +94,8 @@ def build(spec, pack=None, *, variant=None):
     else:
         if model != "district" and model not in registry:
             raise ValueError(f"Unknown model {model}")
-        if type(spec.get("budget", 5000)) is not int:
+        budget = spec.get("budget", 10000 if model in TRADES else 5000)
+        if type(budget) is not int:
             raise ValueError("Budget must be an integer")
         if model == "district":
             compose(
@@ -100,12 +103,12 @@ def build(spec, pack=None, *, variant=None):
                 [dict(model=model, params=spec.get("params", {}))],
                 registry,
                 colors,
-                spec.get("budget", 5000),
+                budget,
                 spec.get("detail", "high"),
             )
         else:
             registry[model](b, detail, **spec.get("params", {}))
-        b.validate(colors, spec.get("budget", 5000))
+        b.validate(colors, budget)
     return dict(
         name=name,
         palette=colors,
