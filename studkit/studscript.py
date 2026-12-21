@@ -71,7 +71,7 @@ def parse(text: str) -> dict:
                 raise ValueError("unclosed quote")
             key, *args = TOKEN.findall(line)
             if not spec:
-                if key in ("scene", "building") and "{" in args:
+                if key in ("scene", "building", "district") and "{" in args:
                     from .blocks import parse_block
 
                     return parse_block(text)
