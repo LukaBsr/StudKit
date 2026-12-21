@@ -2,6 +2,7 @@
 
 import math
 
+from .collisions import copy_boxes, proxies
 from .district import layout
 from .geometry import Build
 from .interior import furnish
@@ -62,6 +63,7 @@ def placements(part):
 
 
 def append_copy(target, child, transform):
+    copy_boxes(target.collisions, child.collisions, transform)
     dx, dy, dz, c, s, scale, cosine, sine, axis = transform
     for (points, faces, paint), (out, polys, materials) in zip(
         child.groups, target.groups, strict=True
@@ -90,6 +92,7 @@ def compose(
     budget=5000,
     default="high",
     *,
+    collisions=False,
     _depth=0,
     _limit=MAX_INSTANCES,
 ):
@@ -134,6 +137,7 @@ def compose(
                     colors,
                     budget,
                     part.get("detail", default),
+                    collisions=collisions,
                     _depth=_depth + 1,
                     _limit=(_limit - total) // count,
                 )
@@ -141,6 +145,10 @@ def compose(
                 detail = ["low", "high", "max"].index(part.get("detail", default))
                 registry[part["model"]](child, detail, **part.get("params", {}))
                 child.validate(colors, budget)
+                if collisions:
+                    child.collisions.extend(
+                        proxies(part["model"], part.get("params", {}))
+                    )
                 instances = 1
             triangles += child.triangles() * count
             if triangles > budget:
