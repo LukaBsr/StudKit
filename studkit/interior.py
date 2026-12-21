@@ -33,7 +33,19 @@ def lodge(b, detail, bedrooms=3, pane="amber", pitch=0.8):
 
 def structure(bedrooms):
     yield "floor", "iron", (0, 0.125, 0), (30.6, 0.25, 26.6)
-    yield "gallery", "tile", (0, 12.125, 0), (29, 0.25, 25)
+    # The 5 x 12 opening is exactly the footprint of the stair flight.
+    yield "gallery", "tile", (-3.25, 12.125, 0), (22.5, 0.25, 25)
+    yield "gallery", "tile", (13.75, 12.125, 0), (1.5, 0.25, 25)
+    yield "gallery", "tile", (10.5, 12.125, -8.75), (5, 0.25, 7.5)
+    yield "landing", "tile", (10.5, 12.125, 9.75), (5, 0.25, 5.5)
+    for i in range(16):
+        h = 0.75 * (i + 1)
+        yield "step", "slate", (10.5, 0.25 + h / 2, -4.625 + i * 0.75), (5, h, 0.75)
+    for x in (7.9, 13.1):
+        yield "balustrade", "tile", (x, 13.6, 1), (0.2, 2.7, 12)
+        yield "rail", "brass", (x, 15, 1), (0.26, 0.12, 12)
+    yield "balustrade", "tile", (10.5, 13.6, -5.1), (5, 2.7, 0.2)
+    yield "rail", "brass", (10.5, 15, -5.1), (5, 0.12, 0.26)
     width = 21 / bedrooms
     for i in range(bedrooms):
         left = -14.5 + i * width
@@ -50,6 +62,7 @@ def structure(bedrooms):
 def tavern(
     *,
     floors=2,
+    stairs="automatic",
     bedrooms=3,
     seed=0,
     interior="tavern",
@@ -57,6 +70,8 @@ def tavern(
     pane="amber",
     pitch=0.8,
 ):
+    if stairs != "automatic":
+        raise ValueError("expected automatic stairs")
     if (
         type(floors) is not int
         or floors != 2

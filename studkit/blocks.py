@@ -137,7 +137,13 @@ def _parse_one(text, allow_empty=False):
                 stack.append(obj["parts"])
             elif stack and key in ("let", "detail", "require", "palette"):
                 raise ValueError("scene directives belong outside groups")
-            elif key in ("interior", "bedrooms", "furniture", "seed"):
+            elif key == "collisions":
+                if stack or args != ["automatic"] or key in spec:
+                    raise ValueError(
+                        "expected one collisions automatic directive at scene level"
+                    )
+                spec[key] = "automatic"
+            elif key in ("interior", "bedrooms", "furniture", "seed", "stairs"):
                 if (
                     stack
                     or len(args) != 1

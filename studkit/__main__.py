@@ -53,7 +53,7 @@ def build(spec, pack=None, *, variant=None):
         spec = resolve(spec)
     scene = "parts" in spec
     allowed = {"name", "detail", "palette"} | (
-        {"parts", "require"} if scene else {"model", "params", "budget"}
+        {"parts", "require", "collisions"} if scene else {"model", "params", "budget"}
     )
     if set(spec) - allowed:
         raise ValueError("Unknown recipe field")
@@ -92,10 +92,23 @@ def build(spec, pack=None, *, variant=None):
         budget = req.get("triangles", 5000)
         if type(budget) is not int or budget < 1:
             raise ValueError("invalid triangle budget")
+        if "collisions" in spec and spec["collisions"] != "automatic":
+            raise ValueError("expected automatic collisions")
         instances = compose(
-            b, spec["parts"], registry, colors, budget, spec.get("detail", "high")
+            b,
+            spec["parts"],
+            registry,
+            colors,
+            budget,
+            spec.get("detail", "high"),
+            collisions="collisions" in spec,
         )
         report["report"] = {**inspect_mesh(b, req), "instances": instances}
+        if b.collisions:
+            report["collisions"] = [
+                dict(name=n, center=c, size=s) for n, c, s in b.collisions
+            ]
+            report["report"]["collision_boxes"] = len(b.collisions)
     else:
         if model not in ("district", "market") and model not in registry:
             raise ValueError(f"Unknown model {model}")
@@ -159,6 +172,10 @@ def main():
         parser.error("Set BLENDER or --blender to the Blender executable")
     target = (a.out / data["name"]).resolve()
     target.mkdir(exist_ok=True, parents=True)
+    if "collisions" in data:
+        (target / "Collisions.json").write_text(
+            json.dumps(data["collisions"], separators=(",", ":")), encoding="utf-8"
+        )
     path = target / "mesh.json"
     path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     subprocess.run(
