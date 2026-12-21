@@ -16,6 +16,7 @@ from .families import select
 from .furniture import FURNITURE
 from .geometry import Build
 from .hall import hall
+from .interior import lodge
 from .scene import compose
 from .street import bench, plaza, road, stairs, streetlamp
 from .studscript import parse
@@ -63,6 +64,7 @@ def build(spec, pack=None, *, variant=None):
     colors = COLORS.copy()
     registry = {
         "block": block,
+        "lodge": lodge,
         "hall": hall,
         "road": road,
         "plaza": plaza,
@@ -97,7 +99,9 @@ def build(spec, pack=None, *, variant=None):
     else:
         if model not in ("district", "market") and model not in registry:
             raise ValueError(f"Unknown model {model}")
-        default_budget = 10000 if model in TRADES else 5000
+        default_budget = (
+            40000 if model == "lodge" else (10000 if model in TRADES else 5000)
+        )
         budget = spec.get("budget", 100000 if model == "market" else default_budget)
         if type(budget) is not int:
             raise ValueError("Budget must be an integer")
