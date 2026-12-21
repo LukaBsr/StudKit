@@ -2,6 +2,7 @@
 
 import math
 
+from .district import layout
 from .geometry import Build
 
 MAX_INSTANCES = 256
@@ -110,14 +111,19 @@ def compose(
             if total + count > _limit:
                 raise ValueError("scene exceeds 256 instances")
             child = Build("group" if group else part["model"], target.glow)
+            if not group and part["model"] == "district":
+                parts_to_build = layout(**part.get("params", {}))
+                group = True
+            elif group:
+                parts_to_build = part["parts"]
             if group:
                 instances = compose(
                     child,
-                    part["parts"],
+                    parts_to_build,
                     registry,
                     colors,
                     budget,
-                    default,
+                    part.get("detail", default),
                     _depth=_depth + 1,
                     _limit=(_limit - total) // count,
                 )
