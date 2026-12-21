@@ -1,0 +1,1 @@
+{"name":"Market","parts":[{"model":"district","detail":"low","params":{"pairs":2,"gap":8,"width":16,"floors":3,"pane":"violet"}}],"require":{"triangles":30000,"no_degenerate_faces":true}}

@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.5.0 — Unreleased
+## 0.6.0 — Unreleased
+
+- Stack up to three hall floors with optional balconies.
+- Compose streets, stairs and furniture or generate an entire two-sided avenue.
+- Check district parity across three recipes and measure source length in CI.
+
+## 0.5.0 — Merged
 
 - Added complete, parametric single-storey halls with fitted roofs, windows and optional interiors.
 - Verified entrance clearance and added a component assembly benchmark.

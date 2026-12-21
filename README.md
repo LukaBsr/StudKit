@@ -7,6 +7,10 @@ Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check
 
 ![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
 
+## Generate a district
+
+Run `python -m studkit examples/districts/market.stud` to validate four halls, two sidewalks, lamps, benches and a square. See the [district guide](docs/districts.md) for sizing, budgets and source measurements.
+
 ## Build your first arcade
 
 Use Python 3.10+ from the repository root. Geometry checks need no third-party packages.
