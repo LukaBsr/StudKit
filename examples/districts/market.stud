@@ -1,0 +1,5 @@
+building Market {
+  district low pairs=2 gap=8 width=16 floors=3 pane=violet
+  require triangles <= 30000
+  require no_degenerate_faces
+}

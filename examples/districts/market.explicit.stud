@@ -1,0 +1,19 @@
+building Market {
+  detail low
+  road width=16 length=52
+  plaza width=52 depth=20 at 0 0 -36
+  road width=4 length=52 at -10 0 0
+  bench at -12 0 -36 rotate 90
+  hall floors=3 balcony=true pane=violet spire=true pitch=1.1 furnished=true at -20 0 -13 rotate 90
+  streetlamp at -9.5 0 -24
+  hall pitch=0.8 at -20 0 13 rotate 90
+  streetlamp at -9.5 0 2
+  road width=4 length=52 at 10 0 0
+  bench at 12 0 -36 rotate -90
+  hall spire=true pitch=0.8 furnished=true at 20 0 -13 rotate -90
+  streetlamp at 9.5 0 -24
+  hall floors=3 balcony=true pane=violet pitch=1.1 at 20 0 13 rotate -90
+  streetlamp at 9.5 0 2
+  require triangles <= 30000
+  require no_degenerate_faces
+}
