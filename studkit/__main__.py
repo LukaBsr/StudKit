@@ -13,6 +13,7 @@ from .architecture import MODELS
 from .constraints import inspect_mesh
 from .facade import decorated
 from .families import select
+from .furniture import FURNITURE
 from .geometry import Build
 from .hall import hall
 from .scene import compose
@@ -69,6 +70,7 @@ def build(spec, pack=None, *, variant=None):
         "bench": bench,
         "streetlamp": streetlamp,
         **MODELS,
+        **FURNITURE,
         **{key: decorated(key, fn) for key, fn in TRADES.items()},
     }
     if pack:
