@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .architecture import MODELS
 from .constraints import inspect_mesh
+from .facade import decorated
 from .families import select
 from .geometry import Build
 from .hall import hall
@@ -68,7 +69,7 @@ def build(spec, pack=None, *, variant=None):
         "bench": bench,
         "streetlamp": streetlamp,
         **MODELS,
-        **TRADES,
+        **{key: decorated(key, fn) for key, fn in TRADES.items()},
     }
     if pack:
         plugin = runpy.run_path(str(pack))
