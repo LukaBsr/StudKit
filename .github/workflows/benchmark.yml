@@ -34,4 +34,5 @@ jobs:
           python -m benchmarks.markets | tee -a "$GITHUB_STEP_SUMMARY"
           python -m benchmarks.inns | tee -a "$GITHUB_STEP_SUMMARY"
           python -m benchmarks.native | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m benchmarks.preview | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
