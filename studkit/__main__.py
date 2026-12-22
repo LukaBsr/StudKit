@@ -6,6 +6,7 @@ import os
 import re
 import runpy
 import shutil
+import struct
 import subprocess
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from .furniture import FURNITURE
 from .geometry import Build
 from .hall import hall
 from .interior import lodge
+from .native import artifacts
 from .scene import compose
 from .street import bench, plaza, road, stairs, streetlamp
 from .studscript import parse
@@ -152,11 +154,12 @@ def main():
     parser.add_argument("--pack", type=Path, help="Local trusted Python plugin")
     parser.add_argument("--variant", help="Named member of a building family")
     parser.add_argument("--out", type=Path, default=Path("build"))
+    parser.add_argument("--blender", default=os.getenv("BLENDER"))
     parser.add_argument(
-        "--blender", default=os.getenv("BLENDER") or shutil.which("blender")
-    )
-    parser.add_argument(
-        "--mode", choices=["check", "render", "export", "all"], default="check"
+        "--mode",
+        choices=["check", "native", "render", "export", "all"],
+        default="check",
+        help="native writes GLB, Shapes.json, palette and optional collisions without Blender",
     )
     a = parser.parse_args()
     try:
@@ -168,9 +171,20 @@ def main():
         print(json.dumps(data["report"], sort_keys=True))
     if a.mode == "check":
         return
+    target = (a.out / data["name"]).resolve()
+    if a.mode == "native":
+        try:
+            files = artifacts(data)
+            target.mkdir(exist_ok=True, parents=True)
+            for filename, content in files.items():
+                (target / filename).write_bytes(content)
+        except (ValueError, OSError, OverflowError, struct.error) as exc:
+            parser.error(f"{a.recipe}: {exc}")
+        return
+    if not a.blender:
+        a.blender = shutil.which("blender")
     if not a.blender:
         parser.error("Set BLENDER or --blender to the Blender executable")
-    target = (a.out / data["name"]).resolve()
     target.mkdir(exist_ok=True, parents=True)
     if "collisions" in data:
         (target / "Collisions.json").write_text(
