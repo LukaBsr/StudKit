@@ -9,6 +9,15 @@
         document.title = model.name + " · StudKit";
         const draw = makeRenderer(canvas, model);
         const options = { lighting: "studio", glow: true, collisions: false, grid: false, wire: false };
+        let pending = false;
+        const camera = makeCamera(canvas, model.bounds, () => {
+            if (pending) return;
+            pending = true;
+            requestAnimationFrame(() => { pending = false; render(); });
+        });
+        document.querySelectorAll("[data-view]").forEach(button => {
+            button.onclick = () => camera.preset(button.dataset.view);
+        });
         function render() {
             const w = Math.max(1, Math.round(canvas.clientWidth * devicePixelRatio));
             const h = Math.max(1, Math.round(canvas.clientHeight * devicePixelRatio));
@@ -16,16 +25,11 @@
                 canvas.width = w;
                 canvas.height = h;
             }
-            const [low, high] = model.bounds;
-            const center = low.map((x, i) => (x + high[i]) / 2);
-            const radius = Math.max(.001, ...high.map((x,i) => x-low[i])) * .56;
-            const y = Math.max(1, h/w) * radius, x = y*w/h;
-            draw(new Float32Array([1/x,0,0,0, 0,1/y,0,0, 0,0,-1/radius,0,
-                -center[0]/x,-center[1]/y,center[2]/radius,1]), options);
+            draw(camera.matrix(w/h), options);
         }
         render();
         new ResizeObserver(render).observe(canvas);
-        byId("status").textContent = "Front view";
+        byId("status").textContent = "Drag to orbit · Shift + drag to pan · Scroll to zoom";
         document.body.dataset.ready = "true";
     } catch (error) {
         byId("error").textContent = error.message;

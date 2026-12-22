@@ -15,7 +15,12 @@ def page(glb, boxes=()):
     template = (assets / "viewer.html").read_text(encoding="utf-8")
     scripts = "\n".join(
         (assets / name).read_text(encoding="utf-8")
-        for name in ("view_decode.js", "view_render.js", "view_app.js")
+        for name in (
+            "view_decode.js",
+            "view_render.js",
+            "view_camera.js",
+            "view_app.js",
+        )
     )
     payload = json.dumps(boxes, allow_nan=False).encode()
     return (
