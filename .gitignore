@@ -13,3 +13,4 @@ private/
 .env*
 *.log
 *.rbxm*
+rust/target/
