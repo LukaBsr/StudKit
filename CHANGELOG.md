@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.8.0 — Unreleased
+## 0.9.0 — Unreleased
+
+- Triangulate simple polygons and calculate flat normals in Python.
+- Add a Blender-free native mode for self-contained GLB, shape layers, PNG palettes and optional collision data.
+- Exercise public recipes and measure time, traced allocations and artifact sizes.
+
+## 0.8.0 — Merged
 
 - Furnish trade interiors with six medieval furniture models and seeded layouts.
 - Generate two-storey taverns with guest rooms, stairs and optional collision boxes.
