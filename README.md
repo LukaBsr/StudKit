@@ -3,7 +3,7 @@
 [![CI](https://github.com/LukaBsr/StudKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LukaBsr/StudKit/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-385573)](LICENSE)
 
-Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check the triangle count with Python, then generate an editable Blender scene and an FBX with a shared palette.
+Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check geometry and export GLB, shape data, a palette and optional collisions with Python alone. Blender remains an optional route for editable scenes, FBX and rendered previews.
 
 ![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
 
@@ -30,10 +30,11 @@ python -m studkit examples/arcade.stud
 # Equivalent JSON input
 python -m studkit examples/arcade.json
 # arcade 1620 triangles
-python -m studkit examples/arcade.json --mode all --blender "/path/to/blender"
+python -m studkit examples/arcade.stud --mode native
 ```
 
-The second command requires Blender 5.3. Open `build/arcade/arcade.blend` to edit the result or import `arcade.fbx` in Roblox Studio. Inspect the preview PNG and verify scale, materials and collisions before shipping.
+Open `build/arcade/arcade.glb` in a glTF viewer. The [native export guide](docs/native.md)
+covers scale, color, collision files, benchmarks and optional Blender workflows.
 
 ## StudScript
 
