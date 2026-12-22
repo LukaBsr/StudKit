@@ -34,3 +34,4 @@ jobs:
           python -m ruff format --check .
           python -m unittest discover -s tests -v
           studkit --help
+      - run: node --test tests/decode.cjs
