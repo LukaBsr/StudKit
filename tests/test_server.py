@@ -9,6 +9,18 @@ from studkit.server import Project
 
 
 class ProjectTests(unittest.TestCase):
+    def test_linked_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "other").mkdir()
+            try:
+                (root / "build").symlink_to(root / "other", target_is_directory=True)
+            except OSError:
+                self.skipTest("directory links unavailable")
+            with self.assertRaises(ValueError):
+                Project(root).save("block", {"Shapes.json": b"{}"})
+            self.assertFalse((root / "other/block").exists())
+
     def test_scope(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -47,6 +59,17 @@ class ServerTests(unittest.TestCase):
                 result = await client.call_tool("recipes", {})
                 self.assertFalse(result.isError)
                 self.assertIn("item.json", str(result.content))
+                args = {"recipe": "item.json"}
+                ok = await client.call_tool("validate", args)
+                self.assertIn("triangles", ok.content[0].text)
+                self.assertFalse((root / "build").exists())
+                denied = await client.call_tool("validate", {"recipe": "../item.json"})
+                self.assertTrue(denied.isError)
+                files = await client.call_tool("export_native", args)
+                self.assertFalse(files.isError)
+                self.assertEqual(
+                    (root / "build/block/block.glb").read_bytes()[:4], b"glTF"
+                )
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
