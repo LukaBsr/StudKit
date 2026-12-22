@@ -19,6 +19,7 @@ from .geometry import Build
 from .hall import hall
 from .interior import lodge
 from .native import artifacts
+from .preview import preview
 from .scene import compose
 from .street import bench, plaza, road, stairs, streetlamp
 from .studscript import parse
@@ -150,19 +151,37 @@ def load_recipe(path: Path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("recipe", type=Path, help="StudScript (.stud) or JSON recipe")
+    parser.add_argument(
+        "recipe",
+        type=Path,
+        help="StudScript or JSON recipe, or a StudKit GLB for preview",
+    )
+    parser.add_argument(
+        "--no-open", action="store_true", help="write preview without opening a browser"
+    )
     parser.add_argument("--pack", type=Path, help="Local trusted Python plugin")
     parser.add_argument("--variant", help="Named member of a building family")
     parser.add_argument("--out", type=Path, default=Path("build"))
     parser.add_argument("--blender", default=os.getenv("BLENDER"))
     parser.add_argument(
         "--mode",
-        choices=["check", "native", "render", "export", "all"],
+        choices=["check", "native", "preview", "render", "export", "all"],
         default="check",
         help="native writes GLB, Shapes.json, palette and optional collisions without Blender",
     )
     a = parser.parse_args()
+    if a.no_open and a.mode != "preview":
+        parser.error("--no-open requires --mode preview")
     try:
+        if a.mode == "preview":
+            if a.recipe.suffix.lower() == ".glb":
+                if a.pack or a.variant:
+                    parser.error("packs and variants require recipes")
+                source = a.recipe
+            else:
+                source = build(load_recipe(a.recipe), a.pack, variant=a.variant)
+            print(preview(source, a.out, open_browser=not a.no_open))
+            return
         data = build(load_recipe(a.recipe), a.pack, variant=a.variant)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.error(f"{a.recipe}: {exc}")
