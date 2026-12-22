@@ -1,0 +1,19 @@
+"""Regression coverage for every public StudScript fixture and variant."""
+
+import unittest
+from pathlib import Path
+
+from studkit.__main__ import build, load_recipe
+from studkit.native import artifacts
+
+
+class NativeExamples(unittest.TestCase):
+    def test_examples(self):
+        for path in sorted(Path("examples").rglob("*.stud")):
+            doc = load_recipe(path)
+            for key in [None] + [v["name"] for v in doc.get("variants", [])]:
+                with self.subTest(path=path, variant=key):
+                    data = build(doc, variant=key)
+                    files = artifacts(data)
+                    self.assertTrue(files[data["name"] + ".glb"].startswith(b"glTF"))
+                    self.assertEqual("Collisions.json" in files, "collisions" in data)
