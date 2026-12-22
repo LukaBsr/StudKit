@@ -67,6 +67,7 @@ class ServerTests(unittest.TestCase):
                 self.assertTrue(denied.isError)
                 files = await client.call_tool("export_native", args)
                 self.assertFalse(files.isError)
+                self.assertEqual(files.content[0].text, "build/block/block.glb")
                 info = await client.call_tool("inspect_model", args)
                 self.assertIn("bounds", info.content[0].text)
                 html = await client.call_tool("preview_model", args)
