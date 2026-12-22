@@ -1,14 +1,42 @@
 """Local MCP entry point. The operator chooses the project at startup."""
 
 import argparse
+import contextlib
+import sys
+import tempfile
 from pathlib import Path
+
+from .__main__ import build, load_recipe
+from .native import artifacts
 
 
 class Project:
-    def __init__(self, root):
+    def __init__(self, root, pack=None):
         self.root = Path(root).resolve(strict=True)
         if not self.root.is_dir():
             raise ValueError("Expected a project directory")
+
+        self.pack = self.source(pack, (".py",)) if pack else None
+
+    def model(self, recipe, variant):
+        with contextlib.redirect_stdout(sys.stderr):
+            return build(load_recipe(self.source(recipe)), self.pack, variant=variant)
+
+    def save(self, name, files):
+        folder = self.root / "build" / name
+        for path in (folder.parent, folder):
+            if path.resolve() != path:
+                raise ValueError("Linked output directory")
+            path.mkdir(exist_ok=True)
+        for filename, data in files.items():
+            dest = folder / filename
+            if dest.parent != folder or dest.resolve() != dest:
+                raise ValueError("Invalid output file")
+            with tempfile.TemporaryDirectory(dir=folder) as temp:
+                staged = Path(temp) / "asset"
+                staged.write_bytes(data)
+                staged.replace(dest)
+        return folder.relative_to(self.root).as_posix()
 
     def source(self, name, extensions=(".stud", ".json")):
         path = Path(name)
@@ -40,15 +68,30 @@ def create_server(project):
             and p.resolve().is_relative_to(project.root)
         )[:100]
 
+    @server.tool(structured_output=False)
+    def validate(recipe: str, variant: str | None = None) -> str:
+        """Check a project recipe and triangle budget."""
+        data = project.model(recipe, variant)
+        return f"{data['name']} {data['triangles']} triangles"
+
+    @server.tool(structured_output=False)
+    def export_native(recipe: str, variant: str | None = None) -> str:
+        """Write GLB, shapes, palette and available collisions."""
+        data = project.model(recipe, variant)
+        files = artifacts(data)
+        folder = project.save(data["name"], files)
+        return " ".join(f"{folder}/{file}" for file in files)
+
     return server
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--pack", help="Trusted Python pack relative to the project")
     args = parser.parse_args()
     try:
-        project = Project(args.root)
+        project = Project(args.root, args.pack)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     create_server(project).run(transport="stdio")
