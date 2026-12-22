@@ -30,7 +30,7 @@ def page(glb, boxes=()):
     )
 
 
-def preview(source, out, *, open_browser=True):
+def preview(source, out, *, open_browser=True, worker=None):
     if isinstance(source, Path):
         name = source.stem
         if name in (".", ".."):
@@ -39,7 +39,7 @@ def preview(source, out, *, open_browser=True):
         boxes = []
     else:
         name = source["name"]
-        glb = artifacts(source)[name + ".glb"]
+        glb = artifacts(source, worker=worker)[name + ".glb"]
         boxes = source.get("collisions", [])
     html = page(glb, boxes)
     target = out.resolve() / name / (name + ".html")

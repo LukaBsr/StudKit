@@ -169,10 +169,24 @@ def main():
         default="check",
         help="native writes GLB, Shapes.json, palette and optional collisions without Blender",
     )
+    parser.add_argument(
+        "--rust-worker",
+        type=Path,
+        help="Trusted experimental executable for recipe native or preview mode",
+    )
     a = parser.parse_args()
     if a.no_open and a.mode != "preview":
         parser.error("--no-open requires --mode preview")
     try:
+        worker = None
+        if a.rust_worker:
+            if a.mode not in ("native", "preview") or a.recipe.suffix.lower() == ".glb":
+                parser.error(
+                    "--rust-worker requires a recipe with native or preview mode"
+                )
+            from .worker import RustWorker
+
+            worker = RustWorker(a.rust_worker)
         if a.mode == "preview":
             if a.recipe.suffix.lower() == ".glb":
                 if a.pack or a.variant:
@@ -180,7 +194,7 @@ def main():
                 source = a.recipe
             else:
                 source = build(load_recipe(a.recipe), a.pack, variant=a.variant)
-            print(preview(source, a.out, open_browser=not a.no_open))
+            print(preview(source, a.out, open_browser=not a.no_open, worker=worker))
             return
         data = build(load_recipe(a.recipe), a.pack, variant=a.variant)
     except (OSError, ValueError, TypeError, KeyError) as exc:
@@ -193,7 +207,7 @@ def main():
     target = (a.out / data["name"]).resolve()
     if a.mode == "native":
         try:
-            files = artifacts(data)
+            files = artifacts(data, worker=worker)
             target.mkdir(exist_ok=True, parents=True)
             for filename, content in files.items():
                 (target / filename).write_bytes(content)
