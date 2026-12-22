@@ -40,10 +40,12 @@ def palette_png(colors):
     )
 
 
-def prepare(data):
+def prepare(data, *, worker=None):
     """Triangulate once for all output formats, retaining both layer slots."""
     from .triangulation import triangulate
 
+    if worker is not None:
+        triangulate = worker.triangulate
     palette = data["palette"]
     colors = [list(bytes.fromhex(rgb)) for rgb in palette.values()]
     indices = {key: i for i, key in enumerate(palette)}
@@ -76,10 +78,10 @@ def compact(value):
     return json.dumps(value, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
-def artifacts(data):
+def artifacts(data, *, worker=None):
     from .glb import glb_bytes
 
-    colors, layers = prepare(data)
+    colors, layers = prepare(data, worker=worker)
     files = {
         "Shapes.json": compact(shapes(data["name"], colors, layers)),
         "Palette.png": palette_png(colors),
