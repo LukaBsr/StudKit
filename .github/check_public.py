@@ -9,6 +9,7 @@ for name in filter(None, files):
     if "private" in path.parts or path.suffix in {
         ".blend",
         ".fbx",
+        ".glb",
         ".rbxl",
         ".rbxlx",
         ".rbxm",
