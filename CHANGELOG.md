@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.9.0 — Unreleased
+## 0.10.0 — Unreleased
+
+- Open recipes and native GLBs in a self-contained offline WebGL 2 viewer.
+- Orbit, pan, zoom and inspect lighting, wireframe, geometry and collision boxes.
+- Save 1600 × 1200 PNGs and benchmark offline packaging and browser startup.
+
+## 0.9.0
 
 - Triangulate simple polygons and calculate flat normals in Python.
 - Add a Blender-free native mode for self-contained GLB, shape layers, PNG palettes and optional collision data.

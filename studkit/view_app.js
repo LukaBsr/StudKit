@@ -45,6 +45,20 @@
             draw(camera.matrix(w/h), options);
         }
         render();
+        byId("png").onclick = () => {
+            try {
+                canvas.width = 1600;
+                canvas.height = 1200;
+                draw(camera.matrix(4/3), options);
+                const link = document.createElement("a");
+                link.download = model.name + ".png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            } finally {
+                render();
+            }
+        };
+        performance.mark("studkit-drawn");
         new ResizeObserver(render).observe(canvas);
         byId("status").textContent = "Drag to orbit · Shift + drag to pan · Scroll to zoom";
         document.body.dataset.ready = "true";
