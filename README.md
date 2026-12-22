@@ -7,6 +7,10 @@ Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check
 
 ![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
 
+## Use with Codex
+
+Install `.[mcp]` for the optional [local MCP server](docs/mcp.md). Discover recipes, validate and export models, inspect geometry and save offline previews. The [token benchmark](docs/mcp.md#token-comparison) compares equivalent CLI and MCP tasks.
+
 ## Preview offline
 
 ```sh

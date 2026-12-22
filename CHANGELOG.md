@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.10.0 — Unreleased
+## 0.11.0 — Unreleased
+
+- Add an optional local MCP server with a project root and operator-selected packs.
+- Discover, validate, export and inspect recipes. Save HTML previews and optional PNG captures.
+- Compare CLI and MCP text costs and check artifact parity on a public fixture.
+
+## 0.10.0
 
 - Open recipes and native GLBs in a self-contained offline WebGL 2 viewer.
 - Orbit, pan, zoom and inspect lighting, wireframe, geometry and collision boxes.

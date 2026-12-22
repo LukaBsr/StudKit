@@ -85,7 +85,7 @@ def create_server(project, browser=None):
         data = project.model(recipe, variant)
         files = artifacts(data)
         folder = project.save(data["name"], files)
-        return " ".join(f"{folder}/{file}" for file in files)
+        return f"{folder}/{data['name']}.glb"
 
     @server.tool(structured_output=False)
     def inspect_model(recipe: str, variant: str | None = None) -> str:
