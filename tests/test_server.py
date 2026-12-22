@@ -67,6 +67,15 @@ class ServerTests(unittest.TestCase):
                 self.assertTrue(denied.isError)
                 files = await client.call_tool("export_native", args)
                 self.assertFalse(files.isError)
+                info = await client.call_tool("inspect_model", args)
+                self.assertIn("bounds", info.content[0].text)
+                html = await client.call_tool("preview_model", args)
+                self.assertFalse(html.isError)
+                self.assertTrue((root / "build/block/block.html").is_file())
+                missing = await client.call_tool(
+                    "preview_model", dict(args, view="iso")
+                )
+                self.assertTrue(missing.isError)
                 self.assertEqual(
                     (root / "build/block/block.glb").read_bytes()[:4], b"glTF"
                 )
