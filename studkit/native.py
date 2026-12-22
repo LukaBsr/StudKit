@@ -77,11 +77,14 @@ def compact(value):
 
 
 def artifacts(data):
+    from .glb import glb_bytes
+
     colors, layers = prepare(data)
     files = {
         "Shapes.json": compact(shapes(data["name"], colors, layers)),
         "Palette.png": palette_png(colors),
     }
+    files[data["name"] + ".glb"] = glb_bytes(data["name"], layers, files["Palette.png"])
     if "collisions" in data:
         files["Collisions.json"] = compact(data["collisions"])
     return files
