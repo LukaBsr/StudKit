@@ -24,11 +24,25 @@ button:hover,select:hover{border-color:var(--mint)}
 button[aria-pressed=true],button.primary{color:#102821;background:var(--mint);border-color:transparent;font-weight:600}
 :focus-visible{outline:2px solid #fff}
 @media(max-width:700px){header,footer{padding:10px 12px;gap:8px}.brand{font-size:16px}button{padding:6px 8px}}
-nav{position:absolute;bottom:12px;width:100%;display:flex;justify-content:center;gap:4px}#error{pointer-events:none}</style></head>
+nav{position:absolute;bottom:12px;width:100%;display:flex;justify-content:center;gap:4px}#error{pointer-events:none}aside{width:222px;overflow:auto;background:#151d2b;padding:0 20px;border-left:1px solid var(--line)}
+h2{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mint);margin:24px 0 12px}
+#stats{white-space:pre-line;font-variant-numeric:tabular-nums;line-height:2;color:#cedced}
+label{display:block;margin:14px 0;cursor:pointer}input{accent-color:var(--mint)}label:has(:disabled){opacity:.5}
+select{width:100%}
+@media(max-width:760px){main{flex-direction:column}aside{width:100%;height:25%;border-top:1px solid var(--line)}label{display:inline-block;margin:8px}h2{margin:8px 0}#stats{white-space:normal}section{min-height:0}}
+</style></head>
 <body>
 <header><svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><path fill="#73e5cb" d="M13 0 26 7 13 14 0 7Z"/><path fill="#3ba895" d="M0 10 12 16V28L0 21Z"/><path fill="#b5f9e9" d="M14 16 26 10V21L14 28Z"/></svg>
 <span class="brand">StudKit</span><strong id="title">Loading…</strong><span class="spacer"></span></header>
-<main><section><canvas id="view" tabindex="0" aria-label="3D model"></canvas><div id="error" role="alert"></div><nav aria-label="View"><button data-view="iso">Iso</button><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="top">Top</button><button data-view="back">Back</button></nav></section></main>
+<main><section><canvas id="view" tabindex="0" aria-label="3D model"></canvas><div id="error" role="alert"></div><nav aria-label="View"><button data-view="iso">Iso</button><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="top">Top</button><button data-view="back">Back</button></nav></section><aside>
+<h2>Geometry</h2><div id="stats"></div>
+<h2>Display</h2>
+<select id="lighting" aria-label="Lighting"><option value="studio">Studio light</option><option value="daylight">Daylight</option><option value="unlit">Unlit</option></select>
+<label><input type="checkbox" id="glow" checked> Emission</label>
+<label><input type="checkbox" id="grid"> Ground grid</label>
+<label><input type="checkbox" id="wire"> Wireframe</label>
+<label><input type="checkbox" id="collisions"> Collision boxes</label>
+</aside></main>
 <footer><span id="status">Decoding model…</span><span class="spacer"></span>Offline · WebGL 2</footer>
 <script>
 /*SCRIPTS*/
