@@ -1,13 +1,18 @@
 """Local MCP entry point. The operator chooses the project at startup."""
 
 import argparse
+import asyncio
 import contextlib
+import json
 import sys
 import tempfile
 from pathlib import Path
+from typing import Literal
 
 from .__main__ import build, load_recipe
+from .capture import capture
 from .native import artifacts
+from .preview import preview
 
 
 class Project:
@@ -52,7 +57,7 @@ class Project:
         return resolved
 
 
-def create_server(project):
+def create_server(project, browser=None):
     from mcp.server.fastmcp import FastMCP
 
     server = FastMCP("StudKit", log_level="WARNING")
@@ -82,6 +87,48 @@ def create_server(project):
         folder = project.save(data["name"], files)
         return " ".join(f"{folder}/{file}" for file in files)
 
+    @server.tool(structured_output=False)
+    def inspect_model(recipe: str, variant: str | None = None) -> str:
+        """Report bounds, triangle count, materials and collision count."""
+        data = project.model(recipe, variant)
+        groups = data["groups"]
+        axes = list(zip(*(point for points, _, _ in groups for point in points)))
+        bounds = (
+            [[round(fn(axis), 4) for axis in axes] for fn in (min, max)]
+            if axes
+            else [[0, 0, 0]] * 2
+        )
+        return json.dumps(
+            dict(
+                bounds=bounds,
+                triangles=data["triangles"],
+                materials=sorted({m for _, _, paint in groups for m in paint}),
+                collisions=len(data.get("collisions", [])),
+            ),
+            separators=(",", ":"),
+        )
+
+    @server.tool(structured_output=False)
+    async def preview_model(
+        recipe: str,
+        variant: str | None = None,
+        view: Literal["iso", "front", "side", "top", "back"] | None = None,
+    ) -> str:
+        """Save offline HTML. Supply a view for PNG when Chromium is configured."""
+        if view and not browser:
+            raise ValueError("PNG requires --browser at server startup")
+        data = project.model(recipe, variant)
+        name = data["name"]
+        with tempfile.TemporaryDirectory() as temp:
+            path = preview(data, Path(temp), open_browser=False)
+            files = {path.name: path.read_bytes()}
+            if view:
+                files[f"{name}-{view}.png"] = await asyncio.to_thread(
+                    capture, path, browser, view
+                )
+        folder = project.save(name, files)
+        return " ".join(f"{folder}/{file}" for file in files)
+
     return server
 
 
@@ -89,12 +136,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--pack", help="Trusted Python pack relative to the project")
+    parser.add_argument(
+        "--browser", type=Path, help="Local Chromium executable for PNG capture"
+    )
     args = parser.parse_args()
     try:
         project = Project(args.root, args.pack)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    create_server(project).run(transport="stdio")
+    create_server(project, args.browser).run(transport="stdio")
 
 
 if __name__ == "__main__":
