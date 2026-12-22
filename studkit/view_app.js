@@ -9,6 +9,23 @@
         document.title = model.name + " · StudKit";
         const draw = makeRenderer(canvas, model);
         const options = { lighting: "studio", glow: true, collisions: false, grid: false, wire: false };
+        const triangles = model.layers.reduce((n, layer) => n + layer.positions.length / 9, 0);
+        const size = model.bounds[1].map((x,i) => +(x-model.bounds[0][i]).toFixed(2));
+        byId("stats").textContent = [
+            triangles.toLocaleString("en-US") + " triangles",
+            model.layers.length + " material layers",
+            model.boxes.length + " collision boxes",
+            size.join(" × ") + " studs",
+        ].join("\n");
+        byId("collisions").disabled = !model.boxes.length;
+        byId("glow").disabled = !model.layers.some(layer => layer.glow);
+        for (const key of Object.keys(options)) {
+            const input = byId(key);
+            input.onchange = () => {
+                options[key] = key === "lighting" ? input.value : input.checked;
+                render();
+            };
+        }
         let pending = false;
         const camera = makeCamera(canvas, model.bounds, () => {
             if (pending) return;
