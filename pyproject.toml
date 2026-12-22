@@ -14,10 +14,12 @@ license = "MIT"
 Repository = "https://github.com/LukaBsr/StudKit"
 
 [project.optional-dependencies]
+mcp = ["mcp>=1.26,<2"]
 dev = ["ruff==0.17.8"]
 benchmark = ["tiktoken==0.14.0"]
 
 [project.scripts]
+studkit-mcp = "studkit.server:main"
 studkit = "studkit.__main__:main"
 
 [tool.setuptools]
