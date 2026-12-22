@@ -7,6 +7,10 @@ Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check
 
 ![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
 
+## Try the Rust prototype
+
+The [optional Rust worker](docs/rust.md) accelerates mesh preparation for native exports and recipe previews. Python remains the default. The public benchmark checks artifact parity and includes a streamed 1,048,576-triangle workload.
+
 ## Use with Codex
 
 Install `.[mcp]` for the optional [local MCP server](docs/mcp.md). Discover recipes, validate and export models, inspect geometry and save offline previews. The [token benchmark](docs/mcp.md#token-comparison) compares equivalent CLI and MCP tasks.
