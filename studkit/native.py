@@ -165,3 +165,11 @@ def artifacts(data, *, worker=None):
     if data.get("collisions"):
         files[name + ".studio.luau"] = studio_script(data).encode("utf-8")
     return files
+
+
+def outdated(name, files):
+    """Name the optional files that an earlier export may have left behind.
+
+    Boxes of a previous version would no longer match the exported model.
+    """
+    return {"Collisions.json", name + ".studio.luau"} - set(files)

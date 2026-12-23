@@ -1,6 +1,8 @@
 import json
+import tempfile
 import unittest
 from collections import Counter
+from pathlib import Path
 
 from studkit.collisions import proxies
 from studkit.pipeline import build
@@ -380,6 +382,53 @@ class CollisionTests(unittest.TestCase):
             with self.subTest(model=model, params=params):
                 data = scene(dict(model=model, params=params))
                 self.assertEqual(data["report"]["collision_boxes"], count)
+
+    def test_replaced_model_has_no_built_in_boxes(self):
+        cases = (
+            ("hall", dict(model="hall")),
+            ("bench", dict(model="bench")),
+            ("table", dict(model="table")),
+            ("shop", dict(model="shop", params={"interior": "retail"})),
+            ("shelf", dict(model="shop", params={"interior": "retail"})),
+            ("shop", dict(model="market", params={"shop": 1})),
+            ("hall", dict(model="district", params={"pairs": 1})),
+            ("bench", dict(parts=[dict(model="hall"), dict(model="bench")])),
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            pack = Path(folder) / "pack.py"
+            for name, part in cases:
+                pack.write_text(
+                    "def cube(b, detail, **options):\n"
+                    "    b.box('slate', (0, 1, 0), (2, 2, 2))\n"
+                    f"MODELS = {{{name!r}: cube}}\n",
+                    encoding="utf-8",
+                )
+                spec = dict(name="Test", detail="low", parts=[part])
+                spec["require"] = {"triangles": 40000}
+                with self.subTest(name=name, part=part):
+                    self.assertNotIn("collisions", build(spec, pack))
+                    with self.assertRaisesRegex(
+                        ValueError, f"unavailable for {name} from a pack"
+                    ):
+                        build({**spec, "collisions": "automatic"}, pack)
+
+    def test_pack_keeps_boxes_of_built_in_models(self):
+        spec = dict(
+            name="Test",
+            detail="low",
+            collisions="automatic",
+            parts=[dict(model="hall"), dict(model="bench", at=[30, 0, 0])],
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            pack = Path(folder) / "pack.py"
+            pack.write_text(
+                "from studkit.hall import hall\n"
+                "def cube(b, detail):\n"
+                "    b.box('slate', (0, 1, 0), (2, 2, 2))\n"
+                "MODELS = {'cube': cube, 'hall': hall}\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(build(spec, pack), build(spec))
 
     def test_unsupported(self):
         for op in ("union", "difference"):
