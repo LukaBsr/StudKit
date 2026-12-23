@@ -37,6 +37,26 @@ def construct(model, detail=1, **params):
     return mesh, inspect_mesh(mesh, {"no_degenerate_faces": True})
 
 
+def ceiling(mesh, x, y, z):
+    """Return the height of the first face straight above a point."""
+    heights = []
+    for points, faces, _ in mesh.groups:
+        for face in faces:
+            a = points[face[0]]
+            for i in range(1, len(face) - 1):
+                b, c = points[face[i]], points[face[i + 1]]
+                area = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])
+                if abs(area) < 1e-9:
+                    continue
+                v = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / area
+                w = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / area
+                if min(v, w, 1 - v - w) >= 0:
+                    height = a[1] + v * (b[1] - a[1]) + w * (c[1] - a[1])
+                    if height > y:
+                        heights.append(height)
+    return min(heights)
+
+
 def crossing(mesh, lower, upper):
     """List faces whose bounding box enters the interior of a clear volume."""
     found = []
@@ -130,6 +150,20 @@ class DesertBuildings(unittest.TestCase):
                         (half, FLOOR + DOOR_HEIGHT, face + 2),
                     )
                     self.assertEqual(blocked, [])
+
+    def test_dome_is_open_to_its_vault(self):
+        spring = 11.5 + 2.9  # Roof and drum. The vault starts here.
+        for detail in range(3):
+            for params in ({}, {"rise": 0.6}, {"width": 28, "rise": 1.4}):
+                mesh, _ = construct(dome, detail, **params)
+                crown = 4.75 * params.get("rise", 1) * 0.9
+                with self.subTest(detail=detail, params=params):
+                    self.assertGreater(ceiling(mesh, 2.2, 6, 0.3), spring + 0.5)
+                    self.assertGreater(ceiling(mesh, 0.01, 6, 0.02), spring + crown)
+                    for step in range(40):
+                        angle = step * math.tau / 40 + 0.01
+                        x, z = 4.4 * math.cos(angle), 4.4 * math.sin(angle)
+                        self.assertGreater(ceiling(mesh, x, 6, z), spring)
 
     def test_stairs_reach_the_terrace(self):
         for storeys in (1, 2, 3):
