@@ -6,13 +6,19 @@ import contextlib
 import json
 import sys
 import tempfile
+from collections import deque
+from itertools import islice
 from pathlib import Path
 from typing import Literal
 
 from .capture import capture
+from .catalog import catalog as describe_models
 from .native import artifacts
-from .pipeline import build, load_recipe
+from .pipeline import build, load_recipe, sources
 from .preview import preview
+
+MAX_RECIPES = 100
+MAX_FOLDERS = 1000
 
 
 class Project:
@@ -26,6 +32,33 @@ class Project:
     def model(self, recipe, variant):
         with contextlib.redirect_stdout(sys.stderr):
             return build(load_recipe(self.source(recipe)), self.pack, variant=variant)
+
+    def catalog(self, model):
+        with contextlib.redirect_stdout(sys.stderr):
+            return describe_models(*sources(self.pack), model)
+
+    def recipes(self):
+        """Yield candidates level by level, without entering links or output."""
+        folders = deque([self.root])
+        for _ in range(MAX_FOLDERS):
+            if not folders:
+                return
+            folder = folders.popleft()
+            try:
+                for path in sorted(folder.iterdir(), key=lambda p: p.name):
+                    name = path.name.lower()
+                    if path.is_dir():
+                        hidden = name == "build" or name.startswith(".")
+                        if not hidden and path.resolve() == path:
+                            folders.append(path)
+                    elif (
+                        path.suffix.lower() in (".stud", ".json")
+                        and path.is_file()
+                        and path.resolve().is_relative_to(self.root)
+                    ):
+                        yield path.relative_to(self.root).as_posix()
+            except OSError:
+                continue
 
     def save(self, name, files):
         folder = self.root / "build" / name
@@ -64,14 +97,13 @@ def create_server(project, browser=None):
 
     @server.tool()
     def recipes() -> list[str]:
-        """List up to 100 top-level StudScript and JSON candidates."""
-        return sorted(
-            p.name
-            for p in project.root.iterdir()
-            if p.suffix.lower() in {".stud", ".json"}
-            and p.is_file()
-            and p.resolve().is_relative_to(project.root)
-        )[:100]
+        """List up to 100 StudScript and JSON candidates."""
+        return list(islice(project.recipes(), MAX_RECIPES))
+
+    @server.tool(structured_output=False)
+    def catalog(model: str | None = None) -> str:
+        """List models, or the parameters of one."""
+        return project.catalog(model)
 
     @server.tool(structured_output=False)
     def validate(recipe: str, variant: str | None = None) -> str:
