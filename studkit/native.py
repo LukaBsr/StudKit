@@ -5,6 +5,8 @@ import struct
 import zlib
 from itertools import islice
 
+from .hidden import trim
+
 
 def triangle_uv(index):
     """Corner UVs inside one palette tile, measured from the top left."""
@@ -143,14 +145,19 @@ def encode(data, meshes, png):
     return scene_bytes(data["name"], named, scene["instances"], png)
 
 
-def model_glb(data, *, worker=None):
+def model_glb(data, *, worker=None, trim_hidden=False):
     """Return only the GLB of a build result."""
     colors, meshes = prepare(data, worker=worker)
+    if trim_hidden:
+        meshes = trim(meshes)
     return encode(data, meshes, palette_png(colors))
 
 
-def artifacts(data, *, worker=None):
-    """Return every native file of a build result by name."""
+def artifacts(data, *, worker=None, trim_hidden=False):
+    """Return every native file of a build result by name.
+
+    trim_hidden drops enclosed triangles from the GLB and changes no other file.
+    """
     from .studio import studio_script
 
     name = data["name"]
@@ -159,6 +166,8 @@ def artifacts(data, *, worker=None):
         "Shapes.json": compact(shapes(name, colors, flatten(data, meshes))),
         "Palette.png": palette_png(colors),
     }
+    if trim_hidden:
+        meshes = trim(meshes)
     files[name + ".glb"] = encode(data, meshes, files["Palette.png"])
     if "collisions" in data:
         files["Collisions.json"] = compact(data["collisions"])

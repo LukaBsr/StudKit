@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from studkit.geometry import Build
-from studkit.native import artifacts
+from studkit.native import artifacts, model_glb
 from studkit.pipeline import build, load_recipe
 from studkit.scene import append_copy, placements
 from studkit.triangulation import triangulate
@@ -45,6 +45,9 @@ class WorkerTests(unittest.TestCase):
             self.assertEqual(a.keys(), b.keys())
             for key in a:
                 self.assertTrue(a[key] == b[key], key)
+            trimmed = model_glb(data, trim_hidden=True)
+            same = model_glb(data, worker=self.worker, trim_hidden=True)
+            self.assertTrue(trimmed == same, recipe)
 
     def test_placements(self):
         source = Build("example")

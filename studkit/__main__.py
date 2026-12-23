@@ -11,7 +11,7 @@ from pathlib import Path
 from .catalog import catalog
 from .geometry import Build as Build
 from .glb import mesh_summary
-from .native import artifacts, outdated
+from .native import artifacts, model_glb, outdated
 from .pipeline import build as build
 from .pipeline import load_recipe as load_recipe
 from .pipeline import sources
@@ -19,6 +19,11 @@ from .preview import preview
 from .registry import COLORS as COLORS
 from .registry import GLOW as GLOW
 from .registry import block as block
+
+
+def _trimmed(data, glb):
+    left, total = mesh_summary(glb)["triangles"], data["triangles"]
+    print(f"hidden faces removed, {left} of {total} triangles left")
 
 
 def main():
@@ -54,6 +59,11 @@ def main():
         type=Path,
         help="Trusted experimental executable for recipe native or preview mode",
     )
+    parser.add_argument(
+        "--trim-hidden",
+        action="store_true",
+        help="leave faces enclosed by other parts out of the GLB in native or preview mode",
+    )
     a = parser.parse_args()
     if a.models is not None:
         if a.recipe:
@@ -77,14 +87,23 @@ def main():
             from .worker import RustWorker
 
             worker = RustWorker(a.rust_worker)
+        if a.trim_hidden and (
+            a.mode not in ("native", "preview") or a.recipe.suffix.lower() == ".glb"
+        ):
+            parser.error("--trim-hidden requires a recipe with native or preview mode")
         if a.mode == "preview":
+            glb = None
             if a.recipe.suffix.lower() == ".glb":
                 if a.pack or a.variant:
                     parser.error("packs and variants require recipes")
                 source = a.recipe
             else:
                 source = build(load_recipe(a.recipe), a.pack, variant=a.variant)
-            print(preview(source, a.out, open_browser=not a.no_open, worker=worker))
+                if a.trim_hidden:
+                    glb = model_glb(source, worker=worker, trim_hidden=True)
+                    _trimmed(source, glb)
+            options = dict(open_browser=not a.no_open, worker=worker, glb=glb)
+            print(preview(source, a.out, **options))
             return
         data = build(load_recipe(a.recipe), a.pack, variant=a.variant)
     except (OSError, ValueError, TypeError, KeyError) as exc:
@@ -97,7 +116,7 @@ def main():
     target = (a.out / data["name"]).resolve()
     if a.mode == "native":
         try:
-            files = artifacts(data, worker=worker)
+            files = artifacts(data, worker=worker, trim_hidden=a.trim_hidden)
             target.mkdir(exist_ok=True, parents=True)
             for filename in outdated(data["name"], files):
                 (target / filename).unlink(missing_ok=True)
@@ -105,12 +124,15 @@ def main():
                 (target / filename).write_bytes(content)
         except (ValueError, OSError, OverflowError, struct.error) as exc:
             parser.error(f"{a.recipe}: {exc}")
-        summary = mesh_summary(files[data["name"] + ".glb"])
+        glb = files[data["name"] + ".glb"]
+        summary = mesh_summary(glb)
         if "scene" in data or summary["meshes"] > 2:
             print(
                 "{meshes} meshes placed {placed} times, "
                 "largest {largest} triangles".format(**summary)
             )
+        if a.trim_hidden:
+            _trimmed(data, glb)
         return
     # The Blender script joins everything and needs only the flat geometry.
     data.pop("scene", None)

@@ -83,6 +83,67 @@ Times are medians on a shared Linux machine with Python 3.13. They cover
 triangulation and encoding in memory, not building the recipe. Savings depend
 on repetition. The eight inns differ in paint or pitch, so few meshes repeat.
 
+## Leave out hidden faces
+
+Models are built from solid parts that overlap and touch. Many of their faces
+lie inside other parts. `--trim-hidden` leaves these out of the GLB:
+
+```sh
+python -m studkit examples/inns/wayfarer.stud --mode native --out build --trim-hidden
+```
+
+One extra line reports the result, here
+`hidden faces removed, 7914 of 10748 triangles left`. Preview mode accepts the
+flag too. In Python, pass `trim_hidden=True` to `artifacts` or `model_glb`. The
+MCP tools always export every face.
+
+A triangle goes only if convex solids cover all of it, alone or together.
+The test cuts the triangle along the planes of each solid and needs nothing to
+be left, within 1e-9 studs. It does not sample points.
+
+- Only closed, convex Stone parts hide anything. Walls cut from one piece with
+  openings, arches made as one part and open surfaces hide nothing. The desert
+  buildings use such walls and gain less.
+- Glow parts can be hidden but hide nothing, so making them transparent or
+  switching them off opens no hole.
+- Where two solids touch, the covered faces go on both sides. Faces that lie
+  in one plane and point the same way all stay.
+- Partly hidden triangles stay whole. Nothing is cut and no vertex moves.
+- Each unique mesh is trimmed alone. Its instances keep sharing it, and faces
+  covered by another instance stay. Splitting at the Roblox limit comes after.
+- Every mesh keeps its exact bounds. This can keep up to six hidden triangles
+  in a mesh, for example in a lamp enclosed by stone. The Studio script is the
+  same with and without the flag.
+
+Shapes.json, the recipe's triangle count and its budget still cover all faces.
+
+**Export without the flag if you will take the model apart.** The missing faces
+leave holes when you move, resize or delete parts, make stone transparent, or
+place the camera inside a wall. A closed part counts as solid, even if it was
+meant as a hollow room.
+
+| Example | Triangles | Trimmed | Removed | GLB bytes | Trimmed GLB | Export (ms) | Trimmed (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arcade | 1,620 | 1,141 | 30% | 157,040 | 111,056 | 13 | 51 |
+| Hall | 3,392 | 2,418 | 29% | 327,908 | 234,404 | 28 | 111 |
+| Wayfarer | 10,748 | 7,914 | 26% | 969,172 | 710,352 | 83 | 287 |
+| Port | 21,176 | 15,240 | 28% | 1,920,204 | 1,363,972 | 175 | 574 |
+| Cloister | 23,744 | 16,320 | 31% | 481,372 | 329,304 | 40 | 180 |
+| Adobe | 3,340 | 2,999 | 10% | 322,912 | 290,176 | 27 | 71 |
+| Bazaar | 14,436 | 12,506 | 13% | 1,303,840 | 1,128,916 | 112 | 276 |
+| Market, inn=8 | 65,452 | 47,734 | 27% | 6,059,228 | 4,390,724 | 607 | 2,252 |
+
+Triangles count every placed instance. Times are medians in memory on a shared
+Linux machine with Python 3.13 and are not comparable with the tables above.
+
+Ray casts from random points outside and between the parts never met a removed
+face first, in the examples and in 3,600 random arrangements of solids.
+Renders in the offline viewer are not pixel identical. In 1,304 views of all
+models and examples, up to 1.2% of the pixels in a view differ. They lie where
+a hidden face meets a visible edge, or lies closer behind one than the
+renderer can separate. Rays through a sample of these pixels also met a
+remaining face first. The result was not imported into Studio.
+
 ## Supported geometry
 
 Use simple, planar faces without holes. The triangulator projects a polygon

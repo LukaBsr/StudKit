@@ -14,7 +14,8 @@ from unittest.mock import patch
 
 from studkit import studio
 from studkit.__main__ import build, load_recipe
-from studkit.native import artifacts
+from studkit.glb import mesh_summary
+from studkit.native import artifacts, model_glb
 from studkit.studio import studio_script
 
 LUAU = os.getenv("STUDKIT_TEST_LUAU") or shutil.which("luau")
@@ -257,6 +258,38 @@ class LuauTests(unittest.TestCase):
                     self.assertEqual(line[4:8], ["true", "false", "false", "false"])
                     glow = "Neon" if line[1].endswith("Glow") else "Plastic"
                     self.assertEqual(line[9], "Material." + glow)
+
+    def test_trimmed_import(self):
+        """Hidden glow keeps its mesh and bounds, so the script stays the same."""
+        with tempfile.TemporaryDirectory() as folder:
+            pack = Path(folder) / "pack.py"
+            pack.write_text(
+                "def niche(b, detail):\n"
+                "    b.box('slate', (0, 2, 0), (6, 4, 5))\n"
+                "    b.lathe('amber', (1, 1, -1), [(0, 0.5), (2, 1)], 16)\n"
+                "MODELS = {'niche': niche}\n",
+                encoding="utf-8",
+            )
+            parts = [
+                {"model": "niche", "rotate": 90},
+                {"model": "bed", "at": [9, 0, 0]},
+            ]
+            room = build(dict(name="Room", parts=parts), pack)
+        room["collisions"] = small()["collisions"]
+        for data in (room, build(load_recipe(WAYFARER))):
+            files = artifacts(data, trim_hidden=True)
+            glb = files[data["name"] + ".glb"]
+            self.assertLess(mesh_summary(glb)["triangles"], data["triangles"])
+            meshes = glb_meshes(glb)
+            self.assertEqual(meshes, glb_meshes(model_glb(data)))
+            script = files[data["name"] + ".studio.luau"].decode("utf-8")
+            self.assertEqual(script, studio_script(data))
+            frame = rotation((1, 2, -0.5), 37)
+            boxes, _, messages = self.run_script(
+                script, imported(meshes, frame, (3, 4, 5))
+            )
+            self.check(data, boxes, frame, (3, 4, 5))
+            self.assertNotIn("warn", [m[0] for m in messages])
 
     def test_scene_that_starts_with_a_turned_mesh(self):
         table = {"model": "table", "params": {"accent": "gold"}}
