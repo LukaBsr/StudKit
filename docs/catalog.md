@@ -23,7 +23,7 @@ With `--pack pack.py` the listing includes the models and colors of a trusted pa
 
 Names, defaults and order are read from the generator signatures, and descriptions from the first docstring line. The ranges and choices are the values that the generators check, so an undeclared limit is left out rather than repeated by hand. Arcade bays (1 to 5) and solid dimensions, bevels and segments have limits that the listing does not show. Limits that combine several parameters, such as 1 to 8 trades in a market, appear in the description only.
 
-A pack function needs no extra code. It is called with a Build instance and a detail index, and its other arguments are listed. Arguments without a default are marked as required.
+A pack function needs no extra code. It is called with a Build instance and a detail index, and its other arguments are listed. Arguments without a default are marked as required. A pack model that replaces a trade receives its own `interior` argument in a single-model recipe. In a scene, `interior` still furnishes the trade.
 
 ## Mistakes in a recipe
 
