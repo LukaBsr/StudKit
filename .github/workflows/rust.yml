@@ -28,3 +28,9 @@ jobs:
         env:
           STUDKIT_TEST_WORKER: rust/target/release/studkit-worker${{ runner.os == 'Windows' && '.exe' || '' }}
         run: python -m unittest discover -s tests -p test_worker.py -v
+      - name: Check public benchmark parity
+        if: runner.os == 'Linux'
+        run: python -m benchmarks.backends --worker rust/target/release/studkit-worker
+      - name: Stream a million triangles
+        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
+        run: python -m benchmarks.backends --worker rust/target/release/studkit-worker --stress

@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.11.0 — Unreleased
+## 0.12.0 — Unreleased
+
+- Add an optional standalone Rust worker for mesh triangulation, winding, normals and batched point transforms.
+- Select the worker explicitly for recipe exports and previews. Preserve the Python default.
+- Compare native output, startup, throughput, sampled Linux RSS and executable size. Include a tiled stress workload.
+
+## 0.11.0
 
 - Add an optional local MCP server with a project root and operator-selected packs.
 - Discover, validate, export and inspect recipes. Save HTML previews and optional PNG captures.
