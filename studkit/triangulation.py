@@ -2,12 +2,17 @@
 
 import math
 from collections import defaultdict
+from itertools import chain
 
 _AREA_TOLERANCE = 1e-12
+# Far above both the tolerance and the rounding of coordinates scaled to 1.
+_CONVEX_MARGIN = 1e-9
 
 
 def _subtract(p, origin):
-    return tuple(a - b for a, b in zip(p, origin))
+    x, y, z = p
+    u, v, w = origin
+    return x - u, y - v, z - w
 
 
 def _cross(a, b):
@@ -17,20 +22,22 @@ def _cross(a, b):
 
 
 def _dot(a, b):
-    return sum(x * y for x, y in zip(a, b))
+    x, y, z = a
+    u, v, w = b
+    return sum((x * u, y * v, z * w))
 
 
 def _local_points(points):
     """Translate to the first point and scale to keep geometric tests relative."""
     origin = points[0]
     relative = [_subtract(point, origin) for point in points]
-    extent = max(abs(value) for point in relative for value in point)
+    extent = max(map(abs, chain.from_iterable(relative)))
     if not math.isfinite(extent):
         # Opposite coordinates close to the largest float can overflow subtraction.
         return _local_points([tuple(value / 2 for value in point) for point in points])
     if not extent:
         return relative
-    return [tuple(value / extent for value in point) for point in relative]
+    return [(x / extent, y / extent, z / extent) for x, y, z in relative]
 
 
 def _turn(a, b, c):
@@ -65,12 +72,19 @@ def _intersects(a, b, c, d):
     )
 
 
+def _dominant_axis(normal):
+    x, y, z = map(abs, normal)
+    if x >= y and x >= z:
+        return 0
+    return 1 if y >= z else 2
+
+
 def _project(local, label):
     # The sum of the signed fan areas gives the polygon normal, including for
     # concave polygons. Project along its dominant axis to preserve winding.
     area_vectors = [_cross(a, b) for a, b in zip(local[1:], local[2:])]
     normal = tuple(math.fsum(axis) for axis in zip(*area_vectors))
-    drop = max(range(3), key=lambda axis: abs(normal[axis]))
+    drop = _dominant_axis(normal)
     if abs(normal[drop]) <= _AREA_TOLERANCE:
         raise ValueError(f"{label} is degenerate")
     axes = ((drop + 1) % 3, (drop + 2) % 3)
@@ -115,22 +129,46 @@ def _ear_clip(projected, winding, label):
     yield tuple(corners)
 
 
-def _face_triangles(points, face, label):
-    local = _local_points([points[index] for index in face])
-    if len(face) == 3:
+def _convex_quad(local):
+    """Return the ears of a clearly convex quad with their normals, or None.
+
+    The components of a corner's cross product are its turns in the three axis
+    projections. Four turns of one sign, beyond the margin, along the axis that
+    _project would drop rule out crossing edges and coincident or straight
+    corners. _ear_clip would then cut the first corner and keep the rest.
+    """
+    a, b, c, d = local
+    at_b, at_d = _cross(b, c), _cross(c, d)  # The first point is the origin.
+    at_a = _cross(_subtract(a, d), _subtract(b, d))
+    at_c = _cross(_subtract(c, b), _subtract(d, b))
+    axis = _dominant_axis([x + y for x, y in zip(at_b, at_d)])
+    turns = at_a[axis], at_b[axis], at_c[axis], at_d[axis]
+    if min(turns) > _CONVEX_MARGIN or max(turns) < -_CONVEX_MARGIN:
+        return ((3, 0, 1), at_a), ((1, 2, 3), at_c)
+    return None
+
+
+def _general_triangles(local, label):
+    if len(local) == 3:
         triangles = [(0, 1, 2)]
     else:
         projected, winding = _project(local, label)
         triangles = _ear_clip(projected, winding, label)
-    result = []
     for a, b, c in triangles:
         normal = _cross(_subtract(local[b], local[a]), _subtract(local[c], local[a]))
-        length = math.hypot(*normal)
+        yield (a, b, c), normal
+
+
+def _face_triangles(points, face, label):
+    local = _local_points([points[index] for index in face])
+    triangles = _convex_quad(local) if len(face) == 4 else None
+    result = []
+    for (a, b, c), normal in triangles or _general_triangles(local, label):
+        x, y, z = normal
+        length = math.hypot(x, y, z)
         if length <= _AREA_TOLERANCE:
             raise ValueError(f"{label} contains a degenerate triangle")
-        result.append(
-            (face[a], face[b], face[c], tuple(value / length for value in normal))
-        )
+        result.append((face[a], face[b], face[c], (x / length, y / length, z / length)))
     return result
 
 
@@ -205,7 +243,7 @@ def triangulate(points, faces, paint):
         raise ValueError("Expected one material per face")
     points = [tuple(point) for point in points]
     for point in points:
-        if len(point) != 3 or not all(math.isfinite(value) for value in point):
+        if len(point) != 3 or not all(map(math.isfinite, point)):
             raise ValueError("Expected finite XYZ points")
     faces = [tuple(face) for face in faces]
     triangles = []
@@ -229,6 +267,7 @@ def triangulate(points, faces, paint):
         for a, b, c, normal in face:
             if winding < 0:
                 b, c = c, b
-                normal = tuple(-value for value in normal)
+                x, y, z = normal
+                normal = -x, -y, -z
             result.append((a, b, c, material, normal))
     return result

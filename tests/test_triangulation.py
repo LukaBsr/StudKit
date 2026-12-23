@@ -1,5 +1,7 @@
 import math
+import random
 import unittest
+from unittest.mock import patch
 
 from studkit.geometry import Build
 from studkit.triangulation import triangulate
@@ -30,6 +32,87 @@ class TriangulationTests(unittest.TestCase):
                 cx, cy = (x + u + s) / 3, (y + v + t) / 3
                 self.assertFalse(1 < cx < 2 and cy > 1)
             self.assertEqual(double_area, 14)
+
+    def test_convex_quads_match_the_general_path(self):
+        rng = random.Random(4)
+
+        def flat(*corners):
+            return [(*corner, 0.0) for corner in corners]
+
+        def wedge():
+            # The third corner moves from the diagonal by up to a tenth.
+            t = 0.5 + rng.choice((-1, 1)) * 10 ** rng.uniform(-16, -1)
+            return flat((0, 0), (1, 0), (t, t), (0, 1))
+
+        def sliver():
+            width, height = (10 ** rng.uniform(-13, 0) for _ in range(2))
+            return flat((0, 0), (width, 0), (width, height), (0, height))
+
+        shapes = {
+            "box": lambda: flat((0, 0), (3, 0), (3, 2), (0, 2)),
+            "tied axes": lambda: [(0, 0, 0), (1, 0, 1), (1, 1, 1), (0, 1, 0)],
+            "bent": lambda: [
+                (x, y, rng.gauss(0, 0.3)) for x, y in ((0, 0), (1, 0), (1, 1), (0, 1))
+            ],
+            "random": lambda: flat(*((rng.random(), rng.random()) for _ in range(4))),
+            "grid": lambda: [
+                tuple(rng.randint(-1, 1) for _ in range(3)) for _ in range(4)
+            ],
+            "wedge": wedge,
+            "sliver": sliver,
+        }
+        for name, shape in shapes.items():
+            for _ in range(300):
+                quad = shape()
+                start = rng.randrange(4)
+                quad = (quad[start:] + quad[:start])[:: rng.choice((-1, 1))]
+                angle = rng.choice((0, math.pi / 4, rng.uniform(0, 6)))
+                size = rng.choice((1, 1, 1e-300, 1e-6, 1e6, 1.2e308))
+                shift = rng.choice((0, 0, 1000 * size if size < 1e300 else 0))
+                cos, sin = math.cos(angle), math.sin(angle)
+                points = [
+                    (
+                        (cos * x - sin * z) * size + shift,
+                        y * size - shift,
+                        (sin * x + cos * z) * size,
+                    )
+                    for x, y, z in quad
+                ]
+                if not all(math.isfinite(value) for p in points for value in p):
+                    continue
+                with self.subTest(shape=name, points=points):
+                    actual = self.outcome(points)
+                    with patch("studkit.triangulation._convex_quad", return_value=None):
+                        self.assertEqual(actual, self.outcome(points))
+
+    def outcome(self, points):
+        # repr keeps every digit and the sign of zero.
+        try:
+            return repr(triangulate(points, [(0, 1, 2, 3)], ["stone"]))
+        except ValueError as error:
+            return str(error)
+
+    def test_only_clearly_convex_quads_skip_ear_clipping(self):
+        square = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]
+        for name, points, general in [
+            ("square", square, False),
+            ("reversed", square[::-1], False),
+            ("bent", [*square[:3], (0, 1, 0.2)], False),
+            ("concave", [*square[:2], (0.2, 0.2, 0), square[3]], True),
+            ("straight corner", [*square[:2], (0.5, 0.5, 0), square[3]], True),
+            ("bow-tie", [square[i] for i in (0, 1, 3, 2)], True),
+            ("repeated point", [*square[:3], square[0]], True),
+            ("sliver", [(x, y * 1e-10, z) for x, y, z in square], True),
+        ]:
+            with (
+                self.subTest(name),
+                patch(
+                    "studkit.triangulation._project",
+                    side_effect=ValueError("general path"),
+                ) as project,
+            ):
+                self.assertEqual(self.outcome(points) == "general path", general)
+                self.assertEqual(project.called, general)
 
     def test_collinear_boundary_vertices_survive(self):
         points = [(0, 0, 0), (0, 0, 1), (0, 0, 2), (0, 2, 2), (0, 2, 0)]
