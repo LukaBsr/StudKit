@@ -74,6 +74,14 @@ The Port recipe yields 116 boxes when the directive is added.
 The tests walk a 2 by 5 by 2 stud volume through every trade entrance, up the
 inn stairs and onto its balcony. Test stairs and clearances again in Studio.
 
+## Exported meshes
+
+Each building, road and lamp is a separate node in the native GLB. Lots share a
+mesh only when trade, pitch, trim and paint all match. Eight inns store 22
+meshes in 6.1 MB with `variation high` and 8 meshes in 0.9 MB with
+`variation low`. The largest has 7,164 triangles, below the
+[Roblox limit](native.md#scenes-and-the-roblox-mesh-limit) of 20,000.
+
 ## Source length
 
 Install the benchmark extra and run `python -m benchmarks.markets`. The three

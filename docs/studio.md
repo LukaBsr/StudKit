@@ -1,16 +1,16 @@
 # Attach collisions in Studio
 
-A GLB holds visual meshes only. This command writes a Luau script that adds
-the collision boxes of the same recipe to the imported model.
+A GLB holds visual meshes only. Native exports of recipes with
+`collisions automatic` also write a Luau script that adds the collision boxes
+to the imported model.
 
 ```sh
 python -m studkit examples/inns/wayfarer.stud --mode native --out build
-python -m studkit.studio examples/inns/wayfarer.stud --out build
 ```
 
-The second command writes `build/Wayfarer/Wayfarer.studio.luau`. The recipe
-needs `collisions automatic`. Pass the same `--pack` and `--variant` to both
-commands.
+The script is `build/Wayfarer/Wayfarer.studio.luau`. The MCP export writes it
+too. To write only the script, run `python -m studkit.studio` with the recipe
+and the same `--out`, `--pack` and `--variant`.
 
 **This script has not been run in Roblox Studio.** Its calculations run in the
 Luau command-line runtime against small stand-ins for the Studio API. Work
@@ -50,7 +50,9 @@ script says so and relies on the Command Bar for Undo.
 ## Alignment
 
 The script measures each MeshPart from its CFrame and Size, in the axes of the
-first mesh. It merges the bounds of all meshes ending in Stone and all meshes
+model. A [scene](native.md#scenes-and-the-roblox-mesh-limit) contains turned
+meshes, so the script embeds the name and turn of one instance to find those
+axes. If that name is gone, it uses the axes of the first mesh. It merges the bounds of all meshes ending in Stone and all meshes
 ending in Glow. Several meshes per layer are fine. It then looks for one
 uniform scale and one offset that match the exported bounds of both layers.
 
@@ -72,8 +74,8 @@ unnoticed. Boxes outside the 0.001 to 2048 stud Part range are refused.
 
 ## Glow
 
-Neon applies to a whole mesh. Glow colors share one mesh layer, so they all
-glow together and strength cannot be set per color. The script keeps
+Neon applies to a whole mesh. The glow colors of one model instance share a
+mesh, so they glow together and strength cannot be set per color. The script keeps
 TextureID, Color and any SurfaceAppearance, so the palette stays assigned.
 The Roblox material and mesh guides do not say how Neon displays a textured
 mesh, and this is untested here. The script does not add lights.
@@ -87,8 +89,9 @@ It needs an uploaded grayscale image, which StudKit does not generate.
 
 Use the Wayfarer example and record your Studio version.
 
-1. Import with the settings above. Note whether MeshParts are nested in Models
-   and what their names end in.
+1. Import with the settings above. Expect 20 MeshParts for 19 instances. Note
+   whether they are nested in Models such as `Table_1`, what their names end in
+   and whether the eight chairs share MeshIds by color.
 2. Run the script. Expect 59 boxes, scale 1 and no warning.
 3. Set the boxes to Transparency 0.5. The entrance gap must face the visible
    door, and the 16 steps must follow the visible stairs.
