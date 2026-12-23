@@ -13,7 +13,7 @@ from typing import Literal
 
 from .capture import capture
 from .catalog import catalog as describe_models
-from .native import artifacts
+from .native import artifacts, outdated
 from .pipeline import build, load_recipe, sources
 from .preview import preview
 
@@ -60,12 +60,14 @@ class Project:
             except OSError:
                 continue
 
-    def save(self, name, files):
+    def save(self, name, files, remove=()):
         folder = self.root / "build" / name
         for path in (folder.parent, folder):
             if path.resolve() != path:
                 raise ValueError("Linked output directory")
             path.mkdir(exist_ok=True)
+        for filename in remove:
+            (folder / filename).unlink(missing_ok=True)
         for filename, data in files.items():
             dest = folder / filename
             if dest.parent != folder or dest.resolve() != dest:
@@ -116,8 +118,9 @@ def create_server(project, browser=None):
         """Write GLB, shapes, palette and available collision files."""
         data = project.model(recipe, variant)
         files = artifacts(data)
-        folder = project.save(data["name"], files)
-        return f"{folder}/{data['name']}.glb"
+        name = data["name"]
+        folder = project.save(name, files, outdated(name, files))
+        return f"{folder}/{name}.glb"
 
     @server.tool(structured_output=False)
     def inspect_model(recipe: str, variant: str | None = None) -> str:
