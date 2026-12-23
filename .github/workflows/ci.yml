@@ -29,7 +29,7 @@ jobs:
         run: python .github/check_public.py
       - if: hashFiles('pyproject.toml') != ''
         run: |
-          python -m pip install ".[dev,mcp]"
+          python -m pip install ".[dev,mcp,solids]"
           python -m ruff check .
           python -m ruff format --check .
           python -m unittest discover -s tests -v
