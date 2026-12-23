@@ -115,7 +115,7 @@ The second line registers it with Codex. In other clients, use `studkit-mcp` wit
 - The preview needs a browser with WebGL 2. Blender 5.3 is only needed for editable scenes, FBX and rendered images.
 - Boolean operations need the `solids` extra. The Rust worker is optional, and Python remains the default.
 - A recipe may use 5,000 triangles unless it sets its own limit. Some buildings have a higher default. Check performance on your target devices.
-- Desert buildings and models from your own packs have no automatic collisions yet.
+- Models from your own packs have no automatic collisions.
 - StudKit makes scenery, not scripts, NPCs or working seats.
 - Python packs run as code on your machine, even during a check. Only load packs you trust, and keep production art in separate packs.
 

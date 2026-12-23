@@ -1,6 +1,6 @@
 """Sun-baked buildings with battered walls, flat parapet roofs and domes."""
 
-from math import acos, cos, pi, sin, tau
+from math import acos, asin, cos, pi, sin, tau
 from typing import NamedTuple
 
 from .geometry import Build
@@ -9,9 +9,11 @@ from .shell import DOOR_HEIGHT, DOOR_WIDTH, FLOOR, mount
 
 DEPTH = 16
 WALL = 1
+STAIR = 4  # Width taken from the house by the outside flight.
 PARAPET = 1.5
 BATTER = 0.045  # Horizontal studs lost per stud of height on every face.
 RISER = 0.75
+VENT = 6.5  # Height of the open slots of the wind tower.
 WALLS = ["gold", "light", "brass"]
 ACCENTS = ["purple", "red", "slate", "edge", "iron", "tile"]
 
@@ -23,6 +25,24 @@ class Opening(NamedTuple):
     bottom: float
     top: float
     kind: str = "window"
+
+
+class Block(NamedTuple):
+    """One enterable volume, in the argument order of _volume."""
+
+    at: tuple
+    size: tuple
+    roof: float
+    openings: list
+    floor: float = 0
+
+
+class Awning(NamedTuple):
+    at: tuple
+    width: float
+    depth: float
+    back: float = 9
+    posts: tuple = (-1, 1)
 
 
 class Paint(NamedTuple):
@@ -58,7 +78,7 @@ def _emit(b, points, painted):
         paint.append(material)
 
 
-def _runs(span, cuts):
+def runs(span, cuts):
     """Yield the center and length of each wall stretch between the cuts."""
     left = -span / 2
     for x, width in [*sorted(cuts), (span / 2, 0)]:
@@ -83,7 +103,7 @@ def _windows(side, span, bottom, cuts=()):
     """Center one small window on every stretch that leaves solid masonry."""
     # Stretches beside a door reach the building corner and need a wider pier.
     least = 3.9 if cuts else 3.2
-    for x, length in _runs(span, cuts):
+    for x, length in runs(span, cuts):
         count = int(length // 5.5) or int(length >= least)
         for i in range(count):
             center = x + (i - (count - 1) / 2) * length / count
@@ -217,13 +237,13 @@ def _volume(b, detail, paint, at, size, roof, openings, floor=0, slab=True, horn
         _masonry(wall, detail, paint, depth if side % 2 else width, floor, top, holes)
         overhang = -0.3 if side % 2 else 0.3
         gaps = [(o.x, o.width) for o in holes if o.kind == "gap"]
-        for x, length in _runs(span + overhang, gaps):
+        for x, length in runs(span + overhang, gaps):
             wall.box(paint.trim, (x, top + 0.17, -WALL / 2), (length, 0.34, WALL + 0.3))
         if floor:
             doors = [
                 (o.x, o.width + 1.6) for o in holes if o.kind in ("door", "passage")
             ]
-            for x, length in _runs(span + (2.2 if side % 2 else 0.24), doors):
+            for x, length in runs(span + (2.2 if side % 2 else 0.24), doors):
                 wall.box(paint.base, (x, 0.8, -0.04), (length, 1.1, 0.32))
         mount(part, wall, side, plane)
     if slab:
@@ -267,7 +287,7 @@ def _beams(b, detail, at, size, roof):
         b.poly("tile", outline, z, length)
 
 
-def _cloth(b, detail, accent, x, width, line):
+def cloth(b, detail, accent, x, width, line):
     """Hang one striped sheet. The line holds (y, z) points from back to front."""
     stripes = (5, 7, 9)[detail]
     profile = [*line, *((y - 0.13, z) for y, z in reversed(line))]
@@ -322,21 +342,23 @@ def _jar(b, detail, material, at, size):
     )
 
 
-def _outside_stair(b, paint, left, right, rise):
-    """Climb from the front to a rear landing level with the terrace."""
+def outside_stair(left, right, rise):
+    """Climb from the front to a rear landing level with the terrace.
+
+    Return the boxes of the steps and those of the guard on the right.
+    """
     count = round(rise / RISER)
     landing = 4.4
     tread = (DEPTH - landing) / (count - 1)
     guard = 0.6
     walk = right - guard - left
+    steps, guards = [], []
     for step in range(count):
         front = DEPTH / 2 - step * tread
         deep = landing if step == count - 1 else tread
         height = (step + 1) * RISER
-        b.box(
-            paint.wall,
-            (left + walk / 2, height / 2, front - deep / 2),
-            (walk, height, deep),
+        steps.append(
+            ((left + walk / 2, height / 2, front - deep / 2), (walk, height, deep))
         )
     # Each guard block spans two treads and stands clear of the higher one.
     for step in range(0, count, 2):
@@ -345,16 +367,19 @@ def _outside_stair(b, paint, left, right, rise):
         if step + 2 >= count:
             deep = front + DEPTH / 2
         height = (min(step + 2, count)) * RISER + 1.9
-        b.box(
-            paint.wall,
-            (right - guard / 2, height / 2, front - deep / 2),
-            (guard, height, deep),
+        guards.append(
+            ((right - guard / 2, height / 2, front - deep / 2), (guard, height, deep))
         )
-        b.box(
-            paint.trim,
-            (right - guard / 2, height + 0.12, front - deep / 2),
-            (guard + 0.2, 0.24, deep),
-        )
+    return steps, guards
+
+
+def _outside_stair(b, paint, *run):
+    steps, guards = outside_stair(*run)
+    for center, size in steps:
+        b.box(paint.wall, center, size)
+    for (x, y, z), (width, height, deep) in guards:
+        b.box(paint.wall, (x, y, z), (width, height, deep))
+        b.box(paint.trim, (x, height + 0.12, z), (width + 0.2, 0.24, deep))
 
 
 def _ladder(b, detail, x, y, z, rise):
@@ -379,16 +404,76 @@ def _ladder(b, detail, x, y, z, rise):
         )
 
 
+def divan(b, x, width, base="brass", accent="purple"):
+    rear = -DEPTH / 2 + WALL
+    b.box(base, (x, 1, rear + 1), (width - 2 * WALL - 0.3, 1.5, 1.9))
+    b.box(accent, (x, 1.9, rear + 1.05), (width - 2 * WALL - 1.4, 0.32, 1.5))
+
+
 def _hearthside(b, detail, paint, x, width):
     """Furnish the ground room along its rear wall."""
-    rear = -DEPTH / 2 + WALL
-    b.box(paint.base, (x, 1, rear + 1), (width - 2 * WALL - 0.3, 1.5, 1.9))
-    b.box(paint.accent, (x, 1.9, rear + 1.05), (width - 2 * WALL - 1.4, 0.32, 1.5))
+    divan(b, x, width, paint.base, paint.accent)
     if detail:
         b.box(paint.accent, (x, FLOOR + 0.03, 0.5), (6, 0.08, 4.6))
         b.box(paint.trim, (x, FLOOR + 0.06, 0.5), (4.9, 0.08, 3.5))
         for dx, size in ((-1, 1.5), (0.35, 1.1)):
             _jar(b, detail, "tile", (x - width / 2 + 2.9 + dx, FLOOR, 4.7), size)
+
+
+def adobe_blocks(storeys, width, stairs):
+    """Lay out the stepped volumes from the ground up."""
+    roof = 14 * RISER
+    run = STAIR if stairs else 0
+    size = (width - run, DEPTH)
+    center = -run / 2
+    door = _doorway(-center, FLOOR, size[0])
+    openings = [
+        door,
+        *_windows(0, size[0], 4.2, [(door.x, door.width + 1.6)]),
+        *_windows(2, size[0], 4.6),
+        *_windows(3, DEPTH - 2 * WALL, 4.6),
+    ]
+    if stairs:
+        # The rear end of the right-hand parapet opens onto the landing.
+        openings.append(Opening(1, 5.2, 3.2, roof, roof + PARAPET, "gap"))
+    else:
+        openings.extend(_windows(1, DEPTH - 2 * WALL, 4.6))
+    blocks = [Block((center, 0, 0), size, roof, openings, FLOOR)]
+    # Upper blocks share a rear left corner, stepped in from the one below.
+    left, rear = center - size[0] / 2, -DEPTH / 2
+    base = roof
+    for level in range(1, storeys):
+        left, rear = left + 0.9, rear + 0.9
+        if level == 1:
+            size, roof = (0.6 * size[0], 11), 9.5
+        else:
+            size = (max(7.8, 0.7 * size[0]), 5.5)
+        at = (left + size[0] / 2, base, rear + size[1] / 2)
+        door = _doorway(0, 0, size[0])
+        openings = [door, *_windows(0, size[0], 3.6, [(door.x, door.width + 1.6)])]
+        for side in (1, 2, 3):
+            span = size[0] if side == 2 else size[1] - 2 * WALL
+            openings.extend(_windows(side, span, 3.8))
+        if level == 1 and storeys == 3:
+            # Leave the parapet open where the ladder reaches the next terrace.
+            openings.append(Opening(1, -2.8, 2, roof, roof + PARAPET, "gap"))
+        blocks.append(Block(at, size, roof, openings))
+        base += roof
+    return blocks
+
+
+def adobe_stair(width, block):
+    """Place the flight between the leaning wall and the edge of the lot."""
+    return block.at[0] + block.size[0] / 2 - 0.8, width / 2, block.roof
+
+
+def adobe_shade(blocks):
+    ground, *upper = blocks
+    if not upper:
+        return Awning((ground.at[0] - 1, ground.roof, -1.5), ground.size[0] - 5, 7)
+    # The rear edge rests in the leaning wall above the upper door.
+    (x, y, z), (_, depth), *_ = upper[0]
+    return Awning((x, y, z + depth / 2 + 1), 7.4, 3, 8.35, (1,))
 
 
 @limits(storeys=range(1, 4), width=(18, 26), wall=WALLS, accent=ACCENTS, pane=LUMINOUS)
@@ -411,83 +496,46 @@ def adobe(
         raise ValueError("three storeys with stairs need a width of at least 20")
     _switch("shade", shade)
     paint = _paint(wall, accent, pane)
-    roof = 14 * RISER
-    run = 4 if stairs else 0
-    size = (width - run, DEPTH)
-    center = -run / 2
-    door = _doorway(-center, FLOOR, size[0])
-    openings = [
-        door,
-        *_windows(0, size[0], 4.2, [(door.x, door.width + 1.6)]),
-        *_windows(2, size[0], 4.6),
-        *_windows(3, DEPTH - 2 * WALL, 4.6),
-    ]
-    if stairs:
-        # The rear end of the right-hand parapet opens onto the landing.
-        openings.append(Opening(1, 5.2, 3.2, roof, roof + PARAPET, "gap"))
-    else:
-        openings.extend(_windows(1, DEPTH - 2 * WALL, 4.6))
-    at = (center, 0, 0)
-    _volume(b, detail, paint, at, size, roof, openings, FLOOR)
-    _beams(b, detail, at, size, roof)
-    _hearthside(b, detail, paint, center, size[0])
-    if stairs:
-        _outside_stair(b, paint, center + size[0] / 2 - 0.8, width / 2, roof)
-    # Upper blocks share a rear left corner, stepped in from the one below.
-    left, rear = center - size[0] / 2, -DEPTH / 2
-    base = roof
-    for level in range(1, storeys):
-        left, rear = left + 0.9, rear + 0.9
-        if level == 1:
-            size, roof = (0.6 * size[0], 11), 9.5
-        else:
-            size = (max(7.8, 0.7 * size[0]), 5.5)
-        at = (left + size[0] / 2, base, rear + size[1] / 2)
-        door = _doorway(0, 0, size[0])
-        openings = [door, *_windows(0, size[0], 3.6, [(door.x, door.width + 1.6)])]
-        for side in (1, 2, 3):
-            span = size[0] if side == 2 else size[1] - 2 * WALL
-            openings.extend(_windows(side, span, 3.8))
-        if level == 1 and storeys == 3:
-            # Leave the parapet open where the ladder reaches the next terrace.
-            openings.append(Opening(1, -2.8, 2, roof, roof + PARAPET, "gap"))
-        _volume(b, detail, paint, at, size, roof, openings)
-        _beams(b, detail, at, size, roof)
-        if level == 1:
-            shaded = (at[0], base, rear + size[1])
-            if storeys == 3:
-                edge = left + size[0] - BATTER * roof
-                _ladder(b, detail, edge, base, rear + 8.3, roof)
-        base += roof
-    if shade and storeys == 1:
-        _awning(b, detail, paint, (center - 1, base, -1.5), size[0] - 5, 7)
-    elif shade:
-        # The rear edge rests in the leaning wall above the upper door.
-        x, y, z = shaded
-        _awning(b, detail, paint, (x, y, z + 1), 7.4, 3, 8.35, (1,))
+    blocks = adobe_blocks(storeys, width, stairs)
+    for level, block in enumerate(blocks):
+        (x, y, z), size, roof, *_ = block
+        _volume(b, detail, paint, *block)
+        _beams(b, detail, block.at, size, roof)
+        if level == 0:
+            _hearthside(b, detail, paint, x, size[0])
+            if stairs:
+                _outside_stair(b, paint, *adobe_stair(width, block))
+        elif level == 1 and storeys == 3:
+            edge = x + size[0] / 2 - BATTER * roof
+            _ladder(b, detail, edge, y, z - size[1] / 2 + 8.3, roof)
+    if shade:
+        _awning(b, detail, paint, adobe_shade(blocks))
 
 
-def _awning(b, detail, paint, at, width, depth, back=9, posts=(-1, 1)):
-    """Raise a cloth sheet above a terrace, on posts at the rear and front."""
-    x, y, z = at
-    line = list(
-        _sag(
-            detail,
-            (y + back, z - depth / 2),
-            (y + back - 0.7, z + depth / 2),
-            depth / 20,
-        )
-    )
-    for side in posts:
-        post = z + side * (depth / 2 - 0.3)
+def awning_line(detail, awning):
+    """Return the hanging (y, z) curve of a cloth from back to front."""
+    _, y, z = awning.at
+    half = awning.depth / 2
+    back = y + awning.back
+    return list(_sag(detail, (back, z - half), (back - 0.7, z + half), half / 10))
+
+
+def awning_posts(awning, line):
+    x, y, z = awning.at
+    for side in awning.posts:
+        post = z + side * (awning.depth / 2 - 0.3)
         height = _under(line, post) - y
         for dx in (-1, 1):
-            b.box(
-                "tile",
-                (x + dx * (width / 2 - 0.3), y + height / 2, post),
-                (0.28, height, 0.28),
-            )
-    _cloth(b, detail, paint.accent, x, width, line)
+            center = (x + dx * (awning.width / 2 - 0.3), y + height / 2, post)
+            yield center, (0.28, height, 0.28)
+
+
+def _awning(b, detail, paint, awning):
+    """Raise a cloth sheet above a terrace, on posts at the rear and front."""
+    line = awning_line(detail, awning)
+    for center, size in awning_posts(awning, line):
+        b.box("tile", center, size)
+    cloth(b, detail, paint.accent, awning.at[0], awning.width, line)
 
 
 def _pierced_slab(b, material, size, radius, top):
@@ -540,9 +588,18 @@ def _vault(b, outer, inner, n, paints, y):
     _emit(b, points, faces)
 
 
-def _dome_profile(radius, rise, steps):
+SHIFT = 0.22  # Moves the arc centers past the axis, which points the dome.
+
+
+def dome_radius(radius, rise, height):
+    """Return the radius of the same curve at a height above its spring."""
+    reach = 1 + SHIFT
+    return radius * (reach * cos(asin(height / (radius * rise * reach))) - SHIFT)
+
+
+def dome_profile(radius, rise, steps):
     """Sample a pointed arch with a small flat crown."""
-    shift = 0.22
+    shift = SHIFT
     reach = 1 + shift
     limit = 0.965 * acos(shift / reach)
     return [
@@ -607,11 +664,17 @@ def _drum(b, detail, paint, y, height, outer, inner):
             target[2].extend(materials)
 
 
+# Half width, half opening, top, rear and front of the panel around the entrance.
+PORTAL = (4.3, 2.75, 15.4, DEPTH / 2 - 0.85, DEPTH / 2 + 0.9)
+# Height, outer and inner radius of the ring between the roof and the dome.
+DRUM = (2.9, 5.7, 4.8)
+SHELL = (5.45, 4.75)  # Outer and inner radius of the dome at its spring.
+
+
 def _portal(b, detail, paint):
     """Frame the entrance in a tall panel with a blind pointed arch."""
-    half, inner, top = 4.3, 2.75, 15.4
+    half, inner, top, back, front = PORTAL
     spring, crown = 8.1, 12
-    back, front = DEPTH / 2 - 0.85, DEPTH / 2 + 0.9
     z, deep = (back + front) / 2, front - back
     for sign in (-1, 1):
         x = sign * (half + inner) / 2
@@ -640,41 +703,40 @@ def _portal(b, detail, paint):
         _frustum(b, paint.wall, (x, top + 0.35, z), 0.56, 0.38, 1)
 
 
+def dome_block(width):
+    door = _doorway(0, FLOOR, width)._replace(kind="passage")
+    openings = [door, *_windows(0, width, 4.2, [(0, 8.8)])]
+    for side in (1, 2, 3):
+        span = width if side == 2 else DEPTH - 2 * WALL
+        openings.extend(_windows(side, span, 4.6))
+    return Block((0, 0, 0), (width, DEPTH), 11.5, openings, FLOOR)
+
+
+def fountain(b, base="brass", trim="light", pane="amber"):
+    b.lathe(base, (0, FLOOR, 0), [(0, 1.9), (0.5, 1.9)], 8)
+    b.lathe(trim, (0, FLOOR + 0.5, 0), [(0, 0.8), (1.9, 0.55), (2.3, 1.1)], 8)
+    b.gem(pane, (0, 3.75, 0), 0.6, 0.75)
+
+
 @limits(width=(18, 28), rise=(0.6, 1.4), wall=WALLS, accent=ACCENTS, pane=LUMINOUS)
 def dome(b, detail, width=18, rise=1, wall="light", accent="purple", pane="amber"):
     """A square hall that opens upward into a hollow pointed dome."""
     within(dome, width=width, rise=rise, wall=wall, accent=accent)
     luminous(b, pane)
     paint = _paint(wall, accent, pane)
-    roof = 11.5
-    size = (width, DEPTH)
-    door = _doorway(0, FLOOR, width)._replace(kind="passage")
-    openings = [door, *_windows(0, width, 4.2, [(0, 8.8)])]
-    for side in (1, 2, 3):
-        span = width if side == 2 else DEPTH - 2 * WALL
-        openings.extend(_windows(side, span, 4.6))
-    _volume(
-        b,
-        detail,
-        paint,
-        (0, 0, 0),
-        size,
-        roof,
-        openings,
-        FLOOR,
-        slab=False,
-        horns=False,
-    )
+    block = dome_block(width)
+    size, roof = block.size, block.roof
+    _volume(b, detail, paint, *block, slab=False, horns=False)
     _portal(b, detail, paint)
     lean = 2 * BATTER * roof
     room = [(s - 2 * WALL) * (1 - lean / s) + 0.1 for s in size]
     _pierced_slab(b, "edge", room, 4.6, roof)
-    drum = 2.9
-    _drum(b, detail, paint, roof, drum, 5.7, 4.8)
+    drum = DRUM[0]
+    _drum(b, detail, paint, roof, *DRUM)
     n, steps = ((12, 4), (20, 6), (28, 8))[detail]
     y = roof + drum
-    shell = _dome_profile(5.45, rise, steps)
-    _vault(b, shell, _dome_profile(4.75, rise, steps), n, (accent, paint.trim), y)
+    shell, lining = (dome_profile(radius, rise, steps) for radius in SHELL)
+    _vault(b, shell, lining, n, (accent, paint.trim), y)
     # The inner edge stays buried in the drum and the vault, clear of the opening.
     _octagon(b, paint.trim, y - 0.2, 0.45, 5.95 * cos(pi / 8), 4.83)
     tip = y + shell[-1][0]
@@ -690,12 +752,26 @@ def dome(b, detail, width=18, rise=1, wall="light", accent="purple", pane="amber
             b.lathe(
                 accent,
                 (at[0], at[1] + 1.4, at[2]),
-                _dome_profile(0.8, rise, (2, 3, 4)[detail]),
+                dome_profile(0.8, rise, (2, 3, 4)[detail]),
                 (6, 8, 10)[detail],
             )
-    b.lathe(paint.base, (0, FLOOR, 0), [(0, 1.9), (0.5, 1.9)], 8)
-    b.lathe(paint.trim, (0, FLOOR + 0.5, 0), [(0, 0.8), (1.9, 0.55), (2.3, 1.1)], 8)
-    b.gem(pane, (0, 3.75, 0), 0.6, 0.75)
+    fountain(b, paint.base, paint.trim, pane)
+
+
+def tower_block():
+    size = (11, 11)
+    openings = [_doorway(0, FLOOR, size[0])]
+    for side in (1, 2, 3):
+        span = size[0] if side == 2 else size[0] - 2 * WALL
+        openings.extend(_windows(side, span, 4.6))
+    return Block((0, 0, 0), size, 10.5, openings, FLOOR)
+
+
+def tower_shaft(height, roof):
+    """Return the top of the shaft and its half width at both ends."""
+    neck = height - VENT - 2.7
+    half = 3.6
+    return neck, half, half - 0.025 * (neck - roof)
 
 
 @limits(height=(24, 44), wall=WALLS, accent=ACCENTS, pane=LUMINOUS)
@@ -704,17 +780,11 @@ def windtower(b, detail, height=32, wall="gold", accent="purple", pane="amber"):
     within(windtower, height=height, wall=wall, accent=accent)
     luminous(b, pane)
     paint = _paint(wall, accent, pane)
-    size, roof = (11, 11), 10.5
-    openings = [_doorway(0, FLOOR, size[0])]
-    for side in (1, 2, 3):
-        span = size[0] if side == 2 else size[0] - 2 * WALL
-        openings.extend(_windows(side, span, 4.6))
-    _volume(b, detail, paint, (0, 0, 0), size, roof, openings, FLOOR)
-    _beams(b, detail, (0, 0, 0), size, roof)
-    vent = 6.5
-    neck = height - vent - 2.7
-    half = 3.6
-    top = half - 0.025 * (neck - roof)
+    block = tower_block()
+    roof = block.roof
+    _volume(b, detail, paint, *block)
+    _beams(b, detail, block.at, block.size, roof)
+    neck, half, top = tower_shaft(height, roof)
     _frustum(b, wall, (0, roof, 0), half, top, neck - roof)
     clear = roof + PARAPET + 1
     rows = int((neck - clear) // 4.5)
@@ -730,14 +800,14 @@ def windtower(b, detail, height=32, wall="gold", accent="purple", pane="amber"):
                     slit.box("tile", (x, y + 1.6, 0.3), (0.32, 0.32, 1.5))
                 slit.box(paint.trim, (0, y - 2.45, -0.1), (1.5, 0.26, 0.7))
             mount(b, slit, side, face)
-    _vents(b, detail, paint, neck, vent, top)
+    vents(b, detail, paint, neck, top)
 
 
-def _vents(b, detail, paint, base, height, half):
+def vents(b, detail, paint, base, half):
     outer = half + 0.35
     b.box(paint.accent, (0, base + 0.35, 0), (2 * outer + 0.1, 0.9, 2 * outer + 0.1))
     b.box(paint.trim, (0, base + 0.95, 0), (2 * outer + 0.6, 0.35, 2 * outer + 0.6))
-    low, high = base + 1.1, base + height
+    low, high = base + 1.1, base + VENT
     middle, tall = (low + high) / 2, high - low
     b.box("ink", (0, middle, 0), (2 * outer - 1.8, tall, 2 * outer - 1.8))
     for x in (-1, 1):
@@ -766,6 +836,27 @@ def _vents(b, detail, paint, base, height, half):
                 _frustum(b, paint.wall, at, 0.5, 0.3, 1)
 
 
+def stall_line(detail):
+    return [*_sag(detail, (9.1, -2.95), (7.75, 2.9), 0.55), (7.05, 3.2)]
+
+
+def stall_frame(width, line):
+    """Return the boxes of the four posts and of the two side rails."""
+    edge = width / 2 - 0.35
+    posts, rails = [], []
+    for x in (-edge, edge):
+        for z in (-2.35, 2.35):
+            height = _under(line, z)
+            posts.append(((x, height / 2, z), (0.32, height, 0.32)))
+        rails.append(((x, 1.5, 0.3), (0.22, 0.24, 3.9)))
+    return posts, rails
+
+
+def stall_counter(b, width, base="brass", trim="light"):
+    b.box(base, (0, 1.475, 1.45), (width - 1.1, 2.95, 1.5))
+    b.box(trim, (0, 3.07, 1.45), (width - 0.8, 0.26, 2))
+
+
 @limits(width=(6, 14), accent=ACCENTS, pane=LUMINOUS)
 def stall(b, detail, width=8, accent="purple", pane="amber"):
     """A market counter under a sagging striped cloth, open at the rear."""
@@ -773,17 +864,16 @@ def stall(b, detail, width=8, accent="purple", pane="amber"):
     luminous(b, pane)
     paint = _paint("gold", accent, pane)
     edge = width / 2 - 0.35
-    line = [*_sag(detail, (9.1, -2.95), (7.75, 2.9), 0.55), (7.05, 3.2)]
-    for x in (-edge, edge):
-        for z in (-2.35, 2.35):
-            height = _under(line, z)
-            b.box("tile", (x, height / 2, z), (0.32, height, 0.32))
-            if detail:
-                b.box("brass", (x, 0.25, z), (0.6, 0.5, 0.6))
-        b.box("tile", (x, 1.5, 0.3), (0.22, 0.24, 3.9))
-    _cloth(b, detail, accent, 0, width, line)
-    b.box(paint.base, (0, 1.475, 1.45), (width - 1.1, 2.95, 1.5))
-    b.box(paint.trim, (0, 3.07, 1.45), (width - 0.8, 0.26, 2))
+    line = stall_line(detail)
+    posts, rails = stall_frame(width, line)
+    for i, (center, size) in enumerate(posts):
+        b.box("tile", center, size)
+        if detail:
+            b.box("brass", (center[0], 0.25, center[2]), (0.6, 0.5, 0.6))
+        if i % 2:
+            b.box("tile", *rails[i // 2])
+    cloth(b, detail, accent, 0, width, line)
+    stall_counter(b, width, paint.base, paint.trim)
     panels = max(3, int(width // 2))
     stride = (width - 1.4) / panels
     for i in range(panels):

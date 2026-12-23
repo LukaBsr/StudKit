@@ -54,6 +54,7 @@ boxes. Use a separate output directory per recipe to avoid stale exports.
 | tavern, lodge | Walls, floors, stairs, rails and partitions |
 | stairs | One box per step |
 | arch, arcade | One box per pier and one beam above the openings |
+| adobe, dome, windtower, stall | Walls, openings, terraces and outside steps. See the [desert guide](desert.md#collisions) |
 | road, plaza, bench, streetlamp, column, window, block, solid | One bounding box |
 | the six furnishings | One bounding box |
 | district, market | The boxes of every expanded component |

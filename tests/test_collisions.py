@@ -306,6 +306,11 @@ class CollisionTests(unittest.TestCase):
                 ("arch", {}),
                 ("arcade", dict(bays=3)),
                 ("market", dict(inn=1, forge=1, shop=1, tower=1)),
+                ("adobe", dict(storeys=3, width=20, shade=True)),
+                ("adobe", dict(storeys=1, stairs=False, shade=True)),
+                *(("dome", dict(rise=rise)) for rise in (0.6, 1, 1.4)),
+                *(("windtower", dict(height=height)) for height in (24, 44)),
+                *(("stall", dict(width=width)) for width in (6, 14)),
             ):
                 data = scene(dict(model=model, params=params, rotate=90), detail=detail)
                 low, high = data["report"]["bounds"]
@@ -378,6 +383,11 @@ class CollisionTests(unittest.TestCase):
             ("shop", {}, 13),
             ("tower", {}, 12),
             ("shop", dict(awning=True, chimney=True), 15),
+            ("adobe", {}, 45),
+            ("adobe", dict(storeys=3, width=20, shade=True), 58),
+            ("dome", {}, 31),
+            ("windtower", {}, 13),
+            ("stall", {}, 8),
         ):
             with self.subTest(model=model, params=params):
                 data = scene(dict(model=model, params=params))
@@ -429,6 +439,111 @@ class CollisionTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(build(spec, pack), build(spec))
+
+    def test_desert_entrances(self):
+        cases = [
+            *(
+                ("adobe", dict(storeys=n, width=w, stairs=s), 8)
+                for n in (1, 2, 3)
+                for w in range(18, 27)
+                for s in (True, False)
+                if n < 3 or w >= 20 or not s
+            ),
+            *(("dome", dict(width=w), 8) for w in range(18, 29)),
+            *(("windtower", dict(height=h), 5.5) for h in (24, 32, 44)),
+        ]
+        for model, params, front in cases:
+            with self.subTest(model=model, params=params):
+                data = scene(dict(model=model, params=params))
+                for x in (-1.49, 0, 1.49):
+                    path = [(x, front + 4), (x, front - 4.5)]
+                    self.assertEqual(walk(data, *path), (0.25, set()))
+                blocked = walk(data, (3.6, front + 4), (3.6, front - 2))[1]
+                self.assertTrue(blocked & {"facade", "portal"}, blocked)
+                # The room reaches every wall and has the head room of a hall.
+                self.assertEqual(hits(data, (-2, 0.25, 0.5), (2, 7.75, 3))[1:], [])
+
+    def test_adobe_route(self):
+        """Climb outside, cross the terrace and enter the upper room."""
+        for storeys in (1, 2, 3):
+            for width in range(20 if storeys == 3 else 18, 27):
+                for shade in (False, True):
+                    params = dict(storeys=storeys, width=width, shade=shade)
+                    with self.subTest(params):
+                        data = scene(dict(model="adobe", params=params))
+                        self.assertEqual(names(data)["step"], 14)
+                        run = width / 2 - 2.3
+                        edge = width / 2 - 6.6
+                        route = [(run, 11), (run, -5), (edge, -5)]
+                        self.assertEqual(walk(data, *route), (10.5, set()))
+                        path = [(run, 11), (run, 0), (width / 2 + 2, 0)]
+                        self.assertIn("balustrade", walk(data, *path)[1])
+                        # The parapet closes the rest of that side.
+                        path = [(edge, 0), (width / 2 - 2, 0)]
+                        found = walk(data, *path, feet=10.5)[1]
+                        self.assertIn("parapet", found)
+                        if storeys == 1:
+                            continue
+                        size = 0.6 * (width - 4)
+                        door = -width / 2 + 0.9 + size / 2
+                        route = [(edge, -5), (edge, 5.4), (door, 5.4), (door, 0)]
+                        self.assertEqual(walk(data, *route, feet=10.5), (10.5, set()))
+
+    def test_upper_adobe_doors(self):
+        for stairs in (True, False):
+            for width in range(20, 27):
+                params = dict(storeys=3, width=width, stairs=stairs, shade=True)
+                data = scene(dict(model="adobe", params=params))
+                left = -width / 2 + 1.8
+                size = max(7.8, 0.42 * (width - 4 * stairs))
+                door = left + size / 2
+                path = [(door, 1.3), (door, -3)]
+                with self.subTest(params):
+                    self.assertEqual(walk(data, *path, feet=20), (20, set()))
+
+    def test_dome_stays_open(self):
+        for width in (18, 23, 28):
+            for rise in (0.6, 1, 1.4):
+                with self.subTest(width=width, rise=rise):
+                    params = dict(width=width, rise=rise)
+                    data = scene(dict(model="dome", params=params))
+                    self.assertEqual(
+                        hits(data, (-3, 4.5, -3), (3, 14.4, 3)), [], params
+                    )
+                    top = max(spans(b)[1][1] for b in data["collisions"])
+                    self.assertIn(
+                        "dome", hits(data, (-0.1, top - 0.1, -0.1), (0.1, top, 0.1))
+                    )
+                    # The fountain leaves a way around it.
+                    route = [(0, 4), (4, 4), (4, -4), (-4, -4), (-4, 4)]
+                    self.assertEqual(walk(data, *route, feet=0.25), (0.25, set()))
+
+    def test_stall_keeper(self):
+        for width in range(6, 15):
+            with self.subTest(width=width):
+                data = scene(dict(model="stall", params=dict(width=width)))
+                side = width / 2 - 1.6
+                route = [(0, -6), (0, -0.6), (side, -0.6), (-side, -0.6)]
+                self.assertEqual(walk(data, *route), (0, set()))
+                self.assertIn("counter", walk(data, (0, 6), (0, 0))[1])
+                self.assertIn("rail", walk(data, (0, -0.6), (width, -0.6))[1])
+
+    def test_bazaar_entrances(self):
+        with Path("examples/desert/bazaar.stud").open(encoding="utf-8") as file:
+            data = build(parse(file.read()))
+        for path in (
+            [(0, -14), (0, -24)],
+            [(-12, -14), (-12, -22.8), (-20, -22.8), (-20, -30)],
+            [(12, -14), (12, -17.5), (21, -17.5), (21, -25)],
+            [(-12.5, -11), (-23, -11)],
+            [(-12.5, 10), (-23, 10)],
+            [(12.5, -7), (23, -7)],
+            [(12.5, 12), (23, 12)],
+        ):
+            with self.subTest(path=path):
+                feet, blocked = walk(data, *path)
+                self.assertFalse(blocked)
+                self.assertLess(feet, 0.6)
 
     def test_unsupported(self):
         for op in ("union", "difference"):
