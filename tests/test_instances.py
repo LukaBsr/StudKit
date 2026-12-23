@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
 from studkit.geometry import Build
 from studkit.glb import MESH_TRIANGLES, glb_bytes, mesh_summary, split_mesh
@@ -229,6 +230,16 @@ class InstanceTests(unittest.TestCase):
         data["scene"]["meshes"][0]["groups"] = build({"model": "bench"})["groups"]
         with self.assertRaisesRegex(ValueError, "instances differ"):
             artifacts(data)
+
+    def test_collision_files_follow_available_boxes(self):
+        parts = [{"model": "table"}]
+        data = build({"name": "Room", "collisions": "automatic", "parts": parts})
+        self.assertIn("Room.studio.luau", artifacts(data))
+        with patch("studkit.studio.studio_script", side_effect=AssertionError):
+            model_glb(data)
+            files = artifacts({**data, "collisions": []})
+        self.assertEqual(files["Collisions.json"], b"[]")
+        self.assertNotIn("Room.studio.luau", files)
 
 
 class SplitTests(unittest.TestCase):

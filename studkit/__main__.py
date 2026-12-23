@@ -37,7 +37,7 @@ def main():
         "--mode",
         choices=["check", "native", "preview", "render", "export", "all"],
         default="check",
-        help="native writes GLB, Shapes.json, palette and optional collisions without Blender",
+        help="native writes GLB, Shapes.json, palette and optional collision files without Blender",
     )
     parser.add_argument(
         "--rust-worker",

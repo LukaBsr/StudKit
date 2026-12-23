@@ -151,6 +151,8 @@ def model_glb(data, *, worker=None):
 
 def artifacts(data, *, worker=None):
     """Return every native file of a build result by name."""
+    from .studio import studio_script
+
     name = data["name"]
     colors, meshes = prepare(data, worker=worker)
     files = {
@@ -160,4 +162,6 @@ def artifacts(data, *, worker=None):
     files[name + ".glb"] = encode(data, meshes, files["Palette.png"])
     if "collisions" in data:
         files["Collisions.json"] = compact(data["collisions"])
+    if data.get("collisions"):
+        files[name + ".studio.luau"] = studio_script(data).encode("utf-8")
     return files

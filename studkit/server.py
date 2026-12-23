@@ -81,7 +81,7 @@ def create_server(project, browser=None):
 
     @server.tool(structured_output=False)
     def export_native(recipe: str, variant: str | None = None) -> str:
-        """Write GLB, shapes, palette and available collisions."""
+        """Write GLB, shapes, palette and available collision files."""
         data = project.model(recipe, variant)
         files = artifacts(data)
         folder = project.save(data["name"], files)

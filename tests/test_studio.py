@@ -237,7 +237,8 @@ class LuauTests(unittest.TestCase):
         files = artifacts(data)
         meshes = glb_meshes(files["Wayfarer.glb"])
         self.assertEqual(len({name for name, *_ in meshes}), 20)
-        script = studio_script(data)
+        script = files["Wayfarer.studio.luau"].decode("utf-8")
+        self.assertEqual(script, studio_script(data))
         for frame, position, scale in (
             (IDENTITY, (0, 0, 0), 1),
             (IDENTITY, (120, -7.5, 33), 1),
@@ -256,6 +257,25 @@ class LuauTests(unittest.TestCase):
                     self.assertEqual(line[4:8], ["true", "false", "false", "false"])
                     glow = "Neon" if line[1].endswith("Glow") else "Plastic"
                     self.assertEqual(line[9], "Material." + glow)
+
+    def test_scene_that_starts_with_a_turned_mesh(self):
+        table = {"model": "table", "params": {"accent": "gold"}}
+        scenes = [
+            [dict(table, at=[6, 0, 1], rotate=90), dict(model="bed", at=[0, 1, -9])],
+            [dict(table, rotate=90, repeat=3, step=[5, 0, 0]), dict(table, rotate=90)],
+            [dict(table, mirror="x", at=[9, 0, 2], rotate=270, scale=1.5)],
+        ]
+        for parts in scenes:
+            data = build(dict(name="Room", collisions="automatic", parts=parts))
+            files = artifacts(data)
+            meshes = glb_meshes(files["Room.glb"])
+            script = files["Room.studio.luau"].decode("utf-8")
+            for frame in (IDENTITY, rotation((1, 2, -0.5), 37)):
+                boxes, _, messages = self.run_script(
+                    script, imported(meshes, frame, (3, 4, 5))
+                )
+                self.check(data, boxes, frame, (3, 4, 5))
+                self.assertNotIn("turned by the import", str(messages))
 
     def test_split_meshes(self):
         data = small()

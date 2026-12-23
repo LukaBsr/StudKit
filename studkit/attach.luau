@@ -201,9 +201,28 @@ local function components(cframe)
 	return { x, y, z }, { a, b, c, d, e, f, g, h, i }
 end
 
---[[ Measure in the axes of the first mesh so that a moved or turned model fits. ]]
-local function measure(visuals)
+--[[ Return the axes of the model. Scenes contain turned meshes, so look for the
+instance whose exported turn is known. Otherwise use the axes of the first mesh. ]]
+local function model_axes(visuals, root)
+	local known = DATA.reference
+	for _, visual in visuals do
+		local item = visual.mesh
+		while known and item and item ~= root do
+			local rest = string.sub(item.Name, #known[1] + 1)
+			if string.sub(item.Name, 1, #known[1]) == known[1] and not string.match(rest, "^%d") then
+				local _, frame = components(visual.mesh.CFrame)
+				return multiply(frame, transpose(turns(known[2])[1]))
+			end
+			item = item.Parent
+		end
+	end
 	local _, frame = components(visuals[1].mesh.CFrame)
+	return frame
+end
+
+--[[ Measure in the axes of the model so that a moved or turned one fits. ]]
+local function measure(visuals, root)
+	local frame = model_axes(visuals, root)
 	local inverse = transpose(frame)
 	local layers = {}
 	for _, visual in visuals do
@@ -279,7 +298,7 @@ local function main()
 	if #visuals == 0 then
 		return complain("no MeshPart in the selected Model. Import the GLB again without Merge Meshes.")
 	end
-	local measured, frame = measure(visuals)
+	local measured, frame = measure(visuals, root)
 	local layers = if named then DATA.layers else { All = merged_layers(DATA.layers) }
 	for _, name in { "Stone", "Glow" } do
 		if named and (layers[name] == nil) ~= (measured[name] == nil) then

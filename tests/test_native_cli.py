@@ -35,6 +35,7 @@ class NativeCLI(unittest.TestCase):
                     "Shapes.json",
                     "Palette.png",
                     "Collisions.json",
+                    "Wayfarer.studio.luau",
                 },
             )
             lines = output.getvalue().splitlines()
