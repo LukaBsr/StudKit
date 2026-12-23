@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - run: python -m pip install ".[benchmark,mcp]"
+      - run: python -m pip install ".[benchmark,mcp,solids]"
       - name: Check geometry and report source lengths
         run: |
           echo '### Source tokens (o200k_base)' >> "$GITHUB_STEP_SUMMARY"
@@ -36,4 +36,5 @@ jobs:
           python -m benchmarks.native | tee -a "$GITHUB_STEP_SUMMARY"
           python -m benchmarks.preview | tee -a "$GITHUB_STEP_SUMMARY"
           python -m benchmarks.mcp_cost | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m benchmarks.solids | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.12.0 — Unreleased
+## 0.13.0 — Unreleased
+
+- Add chamfered and rounded boxes with shared vertices and bounded segment counts.
+- Support optional material-aware union, difference and intersection through Manifold.
+- Check closed edges, winding and triangle budgets before emitting solids.
+- Benchmark paired examples, compare token costs and exercise Python and Rust exports.
+
+## 0.12.0
 
 - Add an optional standalone Rust worker for mesh triangulation, winding, normals and batched point transforms.
 - Select the worker explicitly for recipe exports and previews. Preserve the Python default.
