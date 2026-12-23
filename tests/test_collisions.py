@@ -1,3 +1,4 @@
+import json
 import unittest
 from collections import Counter
 
@@ -326,6 +327,32 @@ class CollisionTests(unittest.TestCase):
                     a["center"] + a["size"], b["center"] + b["size"], strict=True
                 ):
                     self.assertAlmostEqual(x, y)
+
+    def test_district_blocks(self):
+        text = """district Port {
+  seed 17
+  inn 1
+  forge 1
+  shop 3
+  tower 1
+  detail low
+  collisions automatic
+}"""
+        spec = parse(text)
+        data = build(spec)
+        self.assertEqual(data, build(json.loads(json.dumps(spec))))
+        self.assertEqual(data["report"]["collision_boxes"], 116)
+        found = names(data)
+        self.assertEqual(found["floor"], 6)
+        self.assertEqual(found["lintel"], 7)
+        self.assertEqual(found["road"], 3)
+        self.assertEqual(found["streetlamp"], 6)
+        plain = build(parse(text.replace("  collisions automatic\n", "")))
+        self.assertNotIn("collisions", plain)
+        self.assertEqual(plain["groups"], data["groups"])
+        for line in ("collisions sometimes", "collisions automatic"):
+            with self.assertRaisesRegex(ValueError, "line 9: expected one collisions"):
+                parse(text[:-1] + line + "\n}")
 
     def test_district_lots_open_onto_the_road(self):
         data = scene(dict(model="district", params=dict(pairs=2)))
