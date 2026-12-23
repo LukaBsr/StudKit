@@ -29,7 +29,7 @@ class RecipeMessages(unittest.TestCase):
                 ({}, "expected a model or parts"),
                 ({"model": 3}, "model must be a string, got 3"),
                 ({"model": "archs"}, "Unknown model 'archs'; did you mean 'arch'?"),
-                ({"model": "xyz"}, "Unknown model 'xyz'; expected arcade, arch, "),
+                ({"model": "xyz"}, "Unknown model 'xyz'; expected adobe, arcade, "),
                 ({"modle": "arch"}, "Unknown recipe field 'modle'; did you mean 'mo"),
                 ({"name": "A", "part": []}, "Unknown recipe field 'part'; did you"),
                 ({"model": "arch", "detail": "ultra"}, "Unknown detail 'ultra'; exp"),
