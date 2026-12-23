@@ -52,6 +52,18 @@ def instance(tokens, group=False):
     return obj
 
 
+def directive(key, args, parts):
+    """Tell an interior directive from a component. Both can start with stairs."""
+    if key != "stairs":
+        return key in ("interior", "bedrooms", "furniture", "seed")
+    if not args and len(parts) == 1 and parts[0].get("model") == "inn":
+        raise ValueError(
+            "write stairs automatic for the inn or place the component"
+            " with stairs at X Y Z"
+        )
+    return len(args) == 1 and "=" not in args[0] and args[0] not in DETAILS
+
+
 def requirement(args):
     match args:
         case ["triangles" | "materials", "<=", value]:
@@ -139,7 +151,7 @@ def _parse_one(text, allow_empty=False):
                         "expected one collisions automatic directive at scene level"
                     )
                 spec[key] = "automatic"
-            elif key in ("interior", "bedrooms", "furniture", "seed", "stairs"):
+            elif directive(key, args, () if stack else spec["parts"]):
                 if (
                     stack
                     or len(args) != 1
