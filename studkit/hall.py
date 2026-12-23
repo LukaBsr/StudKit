@@ -1,6 +1,7 @@
 """A complete, parameterized hall assembled from a single floor plan."""
 
 from .geometry import Build
+from .parameters import LUMINOUS, limits, luminous
 from .roof import roof
 from .shell import DOOR_HEIGHT, FLOOR, SILL, Plan, mount, shell, wall_bays
 
@@ -138,6 +139,7 @@ def furnishings(b, detail, plan):
         side_bench(b, detail, plan, sign)
 
 
+@limits(**Plan.limits, pane=LUMINOUS)
 def hall(
     b,
     detail,
@@ -151,11 +153,11 @@ def hall(
     floors=1,
     balcony=False,
 ):
+    """A hall with a door, windows, a pitched roof and optional furniture."""
     plan = Plan(bays, depth, eaves, pitch, floors, balcony)
     if type(spire) is not bool or type(furnished) is not bool:
         raise ValueError("spire and furnished must be booleans")
-    if pane not in b.glow:
-        raise ValueError("pane must be a luminous palette key")
+    luminous(b, pane)
     shell(b, plan)
     for level in range(plan.floors):
         facades(b, detail, plan, pane, level)

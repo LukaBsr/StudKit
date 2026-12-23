@@ -1,5 +1,7 @@
 """Grounded medieval furnishings in studs, with the fronts along +Z."""
 
+from .parameters import MATERIAL, limits
+
 SIZES = {
     "table": (4, 2.6, 2.5),
     "chair": (1.6, 3, 1.6),
@@ -10,6 +12,7 @@ SIZES = {
 }
 
 
+@limits(accent=MATERIAL)
 def table(b, detail, accent="red"):
     """A refectory table with a braced underframe and central runner."""
     for x in (-1.6, 1.6):
@@ -37,6 +40,7 @@ def table(b, detail, accent="red"):
                 b.lathe("iron", (x, 2.589, z), [(0, 0.037), (0.01, 0.029)], n=6)
 
 
+@limits(accent=MATERIAL)
 def chair(b, detail, accent="red"):
     """A tall-backed chair with an upholstered seat and inset back."""
     for x in (-0.61, 0.61):
@@ -57,6 +61,7 @@ def chair(b, detail, accent="red"):
             b.box("gold", (x, 2.7, -0.445), (0.08, 0.075, 0.04))
 
 
+@limits(accent=MATERIAL)
 def shelf(b, detail, accent="red"):
     """A cabinetmaker's open shelving with a framed back and stepped cornice."""
     b.box("tile", (0, 2.52, -0.49), (3.65, 4.68, 0.18))
@@ -77,6 +82,7 @@ def shelf(b, detail, accent="red"):
                 b.box("gold", (x, y, 0.561), (0.076, 0.076, 0.04))
 
 
+@limits(accent=MATERIAL)
 def bed(b, detail, accent="red"):
     """A timber bed with a tall headboard and a tucked blanket."""
     for x in (-1.31, 1.31):
@@ -102,6 +108,7 @@ def bed(b, detail, accent="red"):
             b.box("tile", (x, 1.34, 0.64), (0.045, 0.023, 3.52))
 
 
+@limits(accent=MATERIAL)
 def barrel(b, detail, accent="red"):
     """A bulged cask with iron hoops and a sealed lid."""
     sides = (8, 12, 16)[detail]
@@ -135,6 +142,7 @@ def barrel(b, detail, accent="red"):
                 b.box("gold", (x, y, z), (0.064, 0.063, 0.054))
 
 
+@limits(accent=MATERIAL)
 def counter(b, detail, accent="red"):
     """A paneled trade counter with a deep top and visible customer-facing trim."""
     b.box("tile", (0, 1.69, 0.21), (6.63, 2.97, 0.64))

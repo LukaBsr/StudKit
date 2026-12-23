@@ -1,8 +1,10 @@
 """Indexed solids in stud space with one material name per polygon."""
 
+import inspect
 from dataclasses import dataclass
 
 from .bevel import beveled_box
+from .parameters import MATERIAL, limits, within
 from .triangulation import triangulate
 
 
@@ -58,6 +60,10 @@ def emit(b, solid, *, budget=None):
             paint.append(material)
 
 
+OPERATIONS = ["union", "difference", "intersection"]
+
+
+@limits(op=OPERATIONS, material=MATERIAL, tool_material=MATERIAL)
 def solid_model(
     b,
     detail,
@@ -74,6 +80,7 @@ def solid_model(
     op=None,
     **tool,
 ):
+    """A box with optional bevels, combined with a tool box when op is set."""
     base = box((x, y, z), (w, h, d), material, bevel, segments)
     if op is not None:
         cutter = tool_box(**tool)
@@ -104,10 +111,18 @@ def tool_box(
     )
 
 
+def _with_tool(model):
+    """Publish the tool parameters in place of the catch-all argument."""
+    *own, _ = inspect.signature(model).parameters.values()
+    return inspect.Signature([*own, *inspect.signature(tool_box).parameters.values()])
+
+
+solid_model.__signature__ = _with_tool(solid_model)
+
+
 def boolean(op, left, right):
     """Combine closed inputs, tagging new cut surfaces with the cutter material."""
-    if op not in ("union", "difference", "intersection"):
-        raise ValueError("Expected union, difference or intersection")
+    within(solid_model, op=op)
     try:
         import manifold3d as md
         import numpy as np

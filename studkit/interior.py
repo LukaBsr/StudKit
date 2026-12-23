@@ -1,17 +1,36 @@
 """Expand a furnished lodge into ordinary scene components."""
 
+import inspect
 from random import Random
 
 from .hall import facades
+from .parameters import (
+    LUMINOUS,
+    SEEDS,
+    accepted,
+    is_open,
+    limits,
+    luminous,
+    signature,
+    within,
+)
 from .roof import roof
 from .shell import Plan, story_walls
 
+# Interior name of each trade, with the furniture that the compact ones add.
+INTERIORS = {
+    "inn": ("tavern", ()),
+    "shop": ("retail", ("barrel", "shelf")),
+    "forge": ("workshop", ("barrel", "barrel")),
+    "tower": ("guard", ("chair", "shelf")),
+}
 
+
+@limits(bedrooms=range(1, 4), pane=LUMINOUS, pitch=Plan.limits["pitch"])
 def lodge(b, detail, bedrooms=3, pane="amber", pitch=0.8):
-    if type(bedrooms) is not int or not 1 <= bedrooms <= 3:
-        raise ValueError("bedrooms must be 1..3")
-    if pane not in b.glow:
-        raise ValueError("expected luminous pane")
+    """A large two-story inn shell with stairs and upstairs bedrooms."""
+    within(lodge, bedrooms=bedrooms)
+    luminous(b, pane)
     plan = Plan(bays=5, depth=26, floors=2, pitch=pitch)
     for level in range(2):
         story_walls(b, plan, level, level * 12)
@@ -59,6 +78,14 @@ def structure(bedrooms):
     yield "partition", "slate", (6.5, 18, -7.5), (0.3, 12, 10)
 
 
+@limits(
+    floors=[2],
+    stairs=["automatic"],
+    seed=SEEDS,
+    interior=["tavern"],
+    furniture=["medieval"],
+    **lodge.limits,
+)
 def tavern(
     *,
     floors=2,
@@ -70,19 +97,15 @@ def tavern(
     pane="amber",
     pitch=0.8,
 ):
-    if stairs != "automatic":
-        raise ValueError("expected automatic stairs")
-    if (
-        type(floors) is not int
-        or floors != 2
-        or interior != "tavern"
-        or furniture != "medieval"
-    ):
-        raise ValueError("expected two floors, tavern interior and medieval furniture")
-    if type(seed) is not int or not 0 <= seed < 2**32:
-        raise ValueError("seed must be an unsigned 32-bit integer")
-    if type(bedrooms) is not int or not 1 <= bedrooms <= 3:
-        raise ValueError("bedrooms must be 1..3")
+    within(
+        tavern,
+        stairs=stairs,
+        floors=floors,
+        interior=interior,
+        furniture=furniture,
+        seed=seed,
+        bedrooms=bedrooms,
+    )
     rng = Random(seed)
     parts = [
         dict(model="lodge", params=dict(bedrooms=bedrooms, pane=pane, pitch=pitch))
@@ -117,22 +140,20 @@ def tavern(
     return parts
 
 
+@limits(seed=SEEDS)
 def furnish(model, interior, seed=0, **params):
     """Expand trade scenes without changing the existing bare building API."""
     if model == "inn":
         return tavern(interior=interior, seed=seed, **params)
-    presets = {
-        "shop": ("retail", ("barrel", "shelf")),
-        "forge": ("workshop", ("barrel", "barrel")),
-        "tower": ("guard", ("chair", "shelf")),
-    }
-    if model not in presets or presets[model][0] != interior:
-        raise ValueError("interior does not match trade")
-    if type(seed) is not int or not 0 <= seed < 2**32:
-        raise ValueError("invalid seed")
+    name, furniture = INTERIORS.get(model, (None, ()))
+    if name is None or name != interior:
+        raise ValueError(
+            f"interior of {model} must be {name}" if name else "expected a trade"
+        )
+    within(furnish, seed=seed)
     parts = [dict(model=model, params=params)]
     side = 1 if Random(seed).random() < 0.5 else -1
-    for item, x in zip(presets[model][1], (-6, 6), strict=True):
+    for item, x in zip(furniture, (-6, 6), strict=True):
         parts.append(
             dict(
                 model=item,
@@ -141,3 +162,23 @@ def furnish(model, interior, seed=0, **params):
             )
         )
     return parts
+
+
+def furnished(model, generator):
+    """Return the signature of furnish for one trade, or None if it is unknown."""
+    if model == "inn":
+        options = signature(tavern)
+        names = accepted(options)
+    else:
+        options = signature(generator)
+        if options is None:
+            return None
+        names = accepted(options, 2)
+        names.update(accepted(signature(furnish), 1))
+        names["interior"] = names["interior"].replace(default=INTERIORS[model][0])
+    keyword = inspect.Parameter.KEYWORD_ONLY
+    result = [inspect.Parameter("model", inspect.Parameter.POSITIONAL_ONLY)]
+    result += [p.replace(kind=keyword) for p in names.values()]
+    if is_open(options):
+        result.append(inspect.Parameter("others", inspect.Parameter.VAR_KEYWORD))
+    return inspect.Signature(result)
