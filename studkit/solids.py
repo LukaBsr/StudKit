@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from .bevel import beveled_box
+from .triangulation import triangulate
 
 
 @dataclass
@@ -17,12 +18,36 @@ def box(center, size, material, bevel=0, segments=1):
     return Solid(points, faces, [material] * len(faces))
 
 
-def emit(b, solid):
+def checked_triangles(solid, *, budget=None):
+    """Validate the complete boundary before material layers are separated."""
+    if not solid.faces or len(solid.paint) != len(solid.faces):
+        raise ValueError("A solid needs one material per face")
+    if any(not isinstance(m, str) or not m.strip() for m in solid.paint):
+        raise ValueError("Expected material names")
+    if budget is not None and (
+        type(budget) is not int or sum(len(f) - 2 for f in solid.faces) > budget
+    ):
+        raise ValueError("Solid exceeds triangle budget")
+    triangles = triangulate(solid.points, solid.faces, solid.paint)
+    edges = set()
+    for a, b, c, _, _ in triangles:
+        for i, j in ((a, b), (b, c), (c, a)):
+            if (i, j) in edges:
+                raise ValueError("Repeated directed edge")
+            edges.add((i, j))
+    if any((j, i) not in edges for i, j in edges):
+        raise ValueError("Expected a closed solid")
+    return triangles
+
+
+def emit(b, solid, *, budget=None):
     """Append faces to the correct layers without duplicating shared vertices."""
+    triangles = checked_triangles(solid, budget=budget)
     for glow in (False, True):
         indices = {}
         points, faces, paint = b.groups[int(glow)]
-        for face, material in zip(solid.faces, solid.paint, strict=True):
+        for a1, a2, a3, material, _ in triangles:
+            face = (a1, a2, a3)
             if (material in b.glow) != glow:
                 continue
             for v in face:
@@ -90,15 +115,12 @@ def boolean(op, left, right):
         raise ValueError(
             "Boolean operations require pip install studkit[solids]"
         ) from exc
-    from .triangulation import triangulate
 
+    inputs = [checked_triangles(left), checked_triangles(right)]
     names = list(dict.fromkeys([*left.paint, *right.paint]))
     ids = {name: i for i, name in enumerate(names)}
 
-    def convert(source):
-        triangles = triangulate(source.points, source.faces, source.paint)
-        if not triangles:
-            raise ValueError("Expected a nonempty solid")
+    def convert(source, triangles):
         mesh = md.Mesh64(
             np.array(source.points, dtype=np.float64),
             np.array([t[:3] for t in triangles], dtype=np.uint64),
@@ -109,7 +131,7 @@ def boolean(op, left, right):
             raise ValueError(f"Invalid closed solid ({body.status()})")
         return body
 
-    a, b = convert(left), convert(right)
+    a, b = convert(left, inputs[0]), convert(right, inputs[1])
     if op == "union":
         result = a + b
     elif op == "intersection":
@@ -119,8 +141,12 @@ def boolean(op, left, right):
     if result.status() != md.Error.NoError or result.is_empty():
         raise ValueError(f"{op} produced an empty or invalid solid")
     mesh = result.to_mesh64()
-    return Solid(
+    solid = Solid(
         [tuple(p) for p in mesh.vert_properties.tolist()],
         [tuple(t) for t in mesh.tri_verts.tolist()],
         [names[i] for i in mesh.face_id],
     )
+    oriented = checked_triangles(solid)
+    if any(t[:3] != face for t, face in zip(oriented, solid.faces, strict=True)):
+        raise ValueError("Enclosed cavities cannot retain winding in native exports")
+    return solid

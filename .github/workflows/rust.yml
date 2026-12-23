@@ -24,6 +24,7 @@ jobs:
       - run: cargo test --locked --manifest-path rust/Cargo.toml
       - run: cargo build --locked --release --manifest-path rust/Cargo.toml
       - run: python -c "import sys; from studkit.worker import check_worker; check_worker('rust/target/release/studkit-worker' + ('.exe' if sys.platform == 'win32' else ''))"
+      - run: python -m pip install ".[solids]"
       - name: Compare both engines
         env:
           STUDKIT_TEST_WORKER: rust/target/release/studkit-worker${{ runner.os == 'Windows' && '.exe' || '' }}
