@@ -7,6 +7,10 @@ Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check
 
 ![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
 
+## Shape solids
+
+Use [chamfers, rounded edges and boolean operations](docs/solids.md) with StudScript, JSON or a Python pack. Install `.[solids]` for union, difference and intersection. A [carved example](examples/solids/carved.stud) demonstrates brass walls cut into iron.
+
 ## Try the Rust prototype
 
 The [optional Rust worker](docs/rust.md) accelerates mesh preparation for native exports and recipe previews. Python remains the default. The public benchmark checks artifact parity and includes a streamed 1,048,576-triangle workload.
