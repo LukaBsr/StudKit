@@ -2,10 +2,11 @@
 
 from math import pi
 
+from .parameters import LUMINOUS, limits, within
 from .shell import Plan
 
 _FRONT = Plan().depth / 2
-_ACCENTS = ("red", "purple", "slate", "tile", "iron", "brass", "gold", "edge", "ink")
+_ACCENTS = ["red", "purple", "slate", "tile", "iron", "brass", "gold", "edge", "ink"]
 
 
 def _sign(b, detail, model, accent):
@@ -175,6 +176,7 @@ def _timber(b, detail):
 def decorated(model, generator):
     """Add the optional facade parameters to a trade hall generator."""
 
+    @limits(pane=LUMINOUS, pitch=Plan.limits["pitch"], accent=_ACCENTS)
     def trade(
         b,
         detail,
@@ -194,8 +196,7 @@ def decorated(model, generator):
         ):
             if type(enabled) is not bool:
                 raise ValueError(f"{name} must be a boolean")
-        if accent not in _ACCENTS:
-            raise ValueError("accent must be one of " + ", ".join(_ACCENTS))
+        within(trade, accent=accent)
         generator(b, detail, pane=pane, pitch=pitch)
         if sign:
             _sign(b, detail, model, accent)
@@ -206,4 +207,6 @@ def decorated(model, generator):
         if timber:
             _timber(b, detail)
 
+    trade.__name__ = model
+    trade.__doc__ = generator.__doc__
     return trade

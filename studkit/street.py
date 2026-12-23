@@ -2,10 +2,7 @@
 
 from math import pi
 
-
-def _dimension(name, value, minimum, maximum):
-    if type(value) not in (int, float) or not minimum <= value <= maximum:
-        raise ValueError(f"{name} must be in {minimum}..{maximum}")
+from .parameters import LUMINOUS, limits, luminous, within
 
 
 def _paving(b, width, depth, columns, rows, material):
@@ -24,10 +21,10 @@ def _paving(b, width, depth, columns, rows, material):
             )
 
 
+@limits(width=(4, 64), length=(4, 128))
 def road(b, detail, width=12, length=16):
     """Lay a centered section along Z, with no raised curb at the joints."""
-    _dimension("width", width, 4, 64)
-    _dimension("length", length, 4, 128)
+    within(road, width=width, length=length)
     columns = (3, 5, 7)[detail]
     rows = (4, 8, 12)[detail]
 
@@ -39,10 +36,10 @@ def road(b, detail, width=12, length=16):
     _paving(b, width, length, columns, rows, material)
 
 
+@limits(width=(4, 64), depth=(4, 64))
 def plaza(b, detail, width=16, depth=16):
     """Lay paving with a border and a flush, four-point central motif."""
-    _dimension("width", width, 4, 64)
-    _dimension("depth", depth, 4, 64)
+    within(plaza, width=width, depth=depth)
     count = (5, 7, 9)[detail]
     center = count // 2
 
@@ -69,13 +66,10 @@ def flight(steps=4, rise=0.5, tread=1.5):
         yield start + step * tread, start + (step + 1) * tread, rise * (step + 1)
 
 
+@limits(width=(3, 32), rise=(0.125, 1), tread=(0.5, 4), steps=range(1, 25))
 def stairs(b, detail, width=8, steps=4, rise=0.5, tread=1.5):
     """Build a centered run rising toward +Z from a footing at Y=0."""
-    _dimension("width", width, 3, 32)
-    _dimension("rise", rise, 0.125, 1)
-    _dimension("tread", tread, 0.5, 4)
-    if type(steps) is not int or not 1 <= steps <= 24:
-        raise ValueError("steps must be an integer in 1..24")
+    within(stairs, width=width, rise=rise, tread=tread, steps=steps)
     left = -width / 2
     right = width / 2
     for step, (front, back, y) in enumerate(flight(steps, rise, tread)):
@@ -127,11 +121,11 @@ def stairs(b, detail, width=8, steps=4, rise=0.5, tread=1.5):
     )
 
 
+@limits(height=(4, 16), pane=LUMINOUS)
 def streetlamp(b, detail, height=8, pane="amber"):
     """Set a caged luminous lantern on a tapered metal post."""
-    _dimension("height", height, 4, 16)
-    if not isinstance(pane, str) or pane not in b.glow:
-        raise ValueError("pane must be a luminous palette key")
+    within(streetlamp, height=height)
+    luminous(b, pane)
     top = height - 2
     b.lathe("iron", (0, 0, 0), [(0, 0.74), (0.25, 0.74), (0.44, 0.50), (0.7, 0.42)])
     b.lathe("iron", (0, 0.66, 0), [(0, 0.27), (top - 0.6, 0.19)])
@@ -159,9 +153,10 @@ def streetlamp(b, detail, height=8, pane="amber"):
             b.box("brass", (0, top + 0.92, side * 0.405), (0.84, 0.12, 0.11))
 
 
+@limits(width=(3, 12))
 def bench(b, detail, width=5):
     """Place an iron and dark tile bench facing +Z with a 1.5-stud seat."""
-    _dimension("width", width, 3, 12)
+    within(bench, width=width)
     b.box("tile", (0, 1.38, 0.11), (width, 0.24, 1.58))
     b.box("tile", (0, 2.45, -0.76), (width, 0.82, 0.21))
     for sign in (-1, 1):

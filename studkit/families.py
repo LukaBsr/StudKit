@@ -3,6 +3,8 @@
 import re
 from copy import deepcopy
 
+from .parameters import check_fields, shown
+
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,47}")
 ALLOWED = {"parts", "name", "let", "require", "palette", "detail"}
 
@@ -19,12 +21,12 @@ def select(document, variant=None):
     base = document["base"]
 
     def check(spec, extra):
-        if (
-            not isinstance(spec, dict)
-            or set(spec) - ALLOWED - extra
-            or not NAME.fullmatch(spec.get("name", ""))
-        ):
-            raise ValueError("invalid building definition")
+        if not isinstance(spec, dict):
+            raise ValueError(f"expected a building object, got {shown(spec)}")
+        check_fields("Unknown building field", spec, ALLOWED | extra)
+        name = spec.get("name", "")
+        if not isinstance(name, str) or not NAME.fullmatch(name):
+            raise ValueError(f"invalid building name {shown(name)}")
         if not isinstance(spec.get("parts", []), list):
             raise ValueError("expected parts array")
         for field in ("let", "palette", "require"):

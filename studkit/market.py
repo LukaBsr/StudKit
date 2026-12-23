@@ -3,6 +3,7 @@
 from random import Random
 
 from .district import layout
+from .parameters import SEEDS, limits, within
 
 THEMES = {
     "dark_fantasy": (("red", "purple", "tile", "brass"), ("amber", "violet", "ember")),
@@ -11,6 +12,13 @@ THEMES = {
 }
 
 
+@limits(
+    seed=SEEDS,
+    theme=THEMES,
+    variation=["low", "high"],
+    gap=layout.limits["gap"],
+    width=layout.limits["width"],
+)
 def market(
     *,
     inn=0,
@@ -23,18 +31,14 @@ def market(
     gap=6,
     width=20,
 ):
+    """A seeded avenue of 1 to 8 trades: give a count per trade."""
     counts = dict(inn=inn, forge=forge, shop=shop, tower=tower)
     if (
         any(type(n) is not int or n < 0 for n in counts.values())
         or not 1 <= sum(counts.values()) <= 8
     ):
         raise ValueError("use nonnegative trade counts totaling 1..8")
-    if type(seed) is not int or not 0 <= seed < 2**32:
-        raise ValueError("seed must be an unsigned 32-bit integer")
-    if not isinstance(theme, str) or theme not in THEMES:
-        raise ValueError(f"theme must be one of {', '.join(THEMES)}")
-    if variation not in ("low", "high"):
-        raise ValueError("variation must be low or high")
+    within(market, seed=seed, theme=theme, variation=variation)
     rng = Random(seed)
     trades = [key for key, n in counts.items() for _ in range(n)]
     # Random.random has a stable seeded sequence across Python releases.

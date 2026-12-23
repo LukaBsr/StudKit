@@ -1,16 +1,21 @@
 """Expand a two-sided avenue into ordinary scene instances."""
 
+from .parameters import LUMINOUS, limits, within
 
+
+@limits(
+    pairs=range(1, 5),
+    gap=range(6, 15),
+    width=range(12, 29),
+    floors=range(1, 4),
+    pane=LUMINOUS,
+)
 def layout(pairs=3, gap=10, width=20, floors=2, pane="frost"):
-    """Reserve four studs of pavement between each facade and the road."""
-    for key, value, lo, hi in (
-        ("pairs", pairs, 1, 4),
-        ("gap", gap, 6, 14),
-        ("width", width, 12, 28),
-        ("floors", floors, 1, 3),
-    ):
-        if type(value) is not int or not lo <= value <= hi:
-            raise ValueError(f"{key} must be an integer in {lo}..{hi}")
+    """An avenue of facing halls with paving, benches and streetlamps.
+
+    Reserve four studs of pavement between each facade and the road.
+    """
+    within(layout, pairs=pairs, gap=gap, width=width, floors=floors)
     stride = 18 + gap
     length = pairs * stride
     square = -length / 2 - 10

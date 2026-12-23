@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass
 
 from .geometry import Build
+from .parameters import limits, within
 
 FLOOR = 0.25
 DOOR_WIDTH = 5
@@ -11,6 +12,13 @@ DOOR_HEIGHT = 7.5
 SILL = 2.4
 
 
+@limits(
+    bays=[3, 5, 7],
+    depth=(12, 32),
+    eaves=(10, 18),
+    pitch=(0.6, 1.5),
+    floors=range(1, 4),
+)
 @dataclass(frozen=True)
 class Plan:
     bays: int = 3
@@ -21,16 +29,9 @@ class Plan:
     balcony: bool = False
 
     def __post_init__(self):
-        if type(self.bays) is not int or self.bays not in (3, 5, 7):
-            raise ValueError("bays must be 3, 5 or 7")
-        if type(self.floors) is not int or not 1 <= self.floors <= 3:
-            raise ValueError("floors must be in 1..3")
+        within(self, **{name: getattr(self, name) for name in self.limits})
         if type(self.balcony) is not bool:
             raise ValueError("balcony must be a boolean")
-        for key, lo, hi in (("depth", 12, 32), ("eaves", 10, 18), ("pitch", 0.6, 1.5)):
-            value = getattr(self, key)
-            if type(value) not in (int, float) or not lo <= value <= hi:
-                raise ValueError(f"{key} must be in {lo}..{hi}")
 
     @property
     def width(self):

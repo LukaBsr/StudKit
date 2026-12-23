@@ -2,9 +2,22 @@
 
 import re
 
+from .parameters import DETAILS, unknown
 from .studscript import TOKEN, assign, header, scalar
 
 WIDTH = {"at": 3, "scale": 1, "rotate": 1}
+DISTRICT = (
+    "seed",
+    "theme",
+    "variation",
+    "inn",
+    "forge",
+    "shop",
+    "tower",
+    "gap",
+    "width",
+)
+SHARED = ("collisions", "detail", "require", "palette", "let")
 
 
 def instance(tokens, group=False):
@@ -105,30 +118,12 @@ def _parse_one(text, allow_empty=False):
                 if not spec["parts"] and not allow_empty:
                     raise ValueError("empty scene")
                 closed = True
-            elif market_params is not None and key not in (
-                "collisions",
-                "detail",
-                "require",
-                "palette",
-                "let",
-            ):
-                if (
-                    key
-                    not in (
-                        "seed",
-                        "theme",
-                        "variation",
-                        "inn",
-                        "forge",
-                        "shop",
-                        "tower",
-                        "gap",
-                        "width",
-                    )
-                    or len(args) != 1
-                    or key in market_params
-                ):
-                    raise ValueError(f"invalid or duplicate district directive {key}")
+            elif market_params is not None and key not in SHARED:
+                if key not in DISTRICT:
+                    known = DISTRICT + SHARED
+                    raise ValueError(unknown("invalid district directive", key, known))
+                if len(args) != 1 or key in market_params:
+                    raise ValueError(f"expected one {key} with a single value")
                 market_params[key] = scalar(args[0])
             elif args and args[-1] == "{":
                 if len(stack) >= 8:
@@ -136,7 +131,7 @@ def _parse_one(text, allow_empty=False):
                 obj = instance([key, *args[:-1]], True)
                 (stack[-1] if stack else spec["parts"]).append(obj)
                 stack.append(obj["parts"])
-            elif stack and key in ("let", "detail", "require", "palette"):
+            elif stack and key in SHARED:
                 raise ValueError("scene directives belong outside groups")
             elif key == "collisions":
                 if stack or args != ["automatic"] or key in spec:
@@ -174,12 +169,10 @@ def _parse_one(text, allow_empty=False):
                 for item in args:
                     assign(spec[key], item, paint=True)
             elif key == "detail":
-                if (
-                    key in spec
-                    or len(args) != 1
-                    or args[0] not in ("low", "high", "max")
-                ):
-                    raise ValueError("invalid scene detail")
+                if key in spec or len(args) != 1:
+                    raise ValueError("expected one scene detail")
+                if args[0] not in DETAILS:
+                    raise ValueError(unknown("invalid scene detail", args[0], DETAILS))
                 spec[key] = args[0]
             elif "{" in args or key in ("{", "}"):
                 raise ValueError("unexpected brace")
@@ -188,7 +181,8 @@ def _parse_one(text, allow_empty=False):
         except ValueError as exc:
             raise ValueError(f"line {n}: {exc}") from None
     if not closed:
-        raise ValueError("missing closing brace")
+        end = max(1, len(text.splitlines()))
+        raise ValueError(f"line {end}: missing closing brace")
     if any(
         p.get("model") == "inn" and "interior" in p.get("params", {})
         for p in spec["parts"]

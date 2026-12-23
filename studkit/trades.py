@@ -2,6 +2,7 @@
 
 from .geometry import Build
 from .hall import facades
+from .parameters import luminous
 from .roof import roof
 from .shell import FLOOR, Plan, mount, shell, story_walls
 
@@ -12,8 +13,7 @@ TOWER_RING = (4.75, 15.2, 4.75)
 
 
 def _plan(b, pane, pitch):
-    if pane not in b.glow:
-        raise ValueError("pane must be a luminous palette key")
+    luminous(b, pane)
     return Plan(eaves=EAVES, pitch=pitch)
 
 

@@ -36,7 +36,16 @@ async def measure(root, recipe, pack=None, browser=None, captures=None):
             *(["--browser", str(browser)] if browser else []),
         ],
     )
+
+    def command(*args):
+        paths = [str(root / a) if a in (recipe, pack) else a for a in args]
+        return subprocess.check_output(
+            [sys.executable, "-m", "studkit", *paths, "--out", str(root / "cli")],
+            text=True,
+        ).strip()
+
     stats = {}
+    discovery = {}
     async with stdio_client(params) as streams, ClientSession(*streams) as client:
         await client.initialize()
         schemas = [
@@ -52,20 +61,7 @@ async def measure(root, recipe, pack=None, browser=None, captures=None):
             args = [recipe, "--mode", mode, *plugin]
             if mode == "preview":
                 args.append("--no-open")
-            cli = subprocess.check_output(
-                [
-                    sys.executable,
-                    "-m",
-                    "studkit",
-                    *(
-                        str(root / a) if i == 0 or args[i - 1] == "--pack" else a
-                        for i, a in enumerate(args)
-                    ),
-                    "--out",
-                    str(root / "cli"),
-                ],
-                text=True,
-            ).strip()
+            cli = command(*args)
             if mode == "preview":
                 cli = "build/" + Path(cli).relative_to(root / "cli").as_posix()
             request = {"name": tool, "arguments": {"recipe": recipe}}
@@ -76,6 +72,23 @@ async def measure(root, recipe, pack=None, browser=None, captures=None):
             if mode == "check" and cli.splitlines()[0] != answer:
                 raise ValueError("Validation mismatch")
             stats[mode] = dict(
+                cli=[cost(subprocess.list2cmdline(["studkit", *args])), cost(cli)],
+                mcp=[cost(compact(request)), cost(answer)],
+            )
+        for model in (None, "hall"):
+            args = ["--models", *([model] if model else []), *plugin]
+            cli = command(*args)
+            request = {
+                "name": "catalog",
+                "arguments": {"model": model} if model else {},
+            }
+            result = await client.call_tool(**request)
+            if result.isError:
+                raise ValueError(result.content[0].text)
+            answer = result.content[0].text
+            if cli != answer:
+                raise ValueError("Catalogue mismatch")
+            discovery[model or "models"] = dict(
                 cli=[cost(subprocess.list2cmdline(["studkit", *args])), cost(cli)],
                 mcp=[cost(compact(request)), cost(answer)],
             )
@@ -109,7 +122,9 @@ async def measure(root, recipe, pack=None, browser=None, captures=None):
                         target.mkdir(exist_ok=True, parents=True)
                         shutil.copy2(file, target / file.name)
     return dict(
+        tools=len(schemas),
         schema=schema,
+        discovery=discovery,
         steps=stats,
         **{
             key: sum(sum(step[key]) for step in stats.values())
