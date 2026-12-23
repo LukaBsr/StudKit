@@ -50,8 +50,29 @@ the shop has a display counter, and the tower has a raised crown.
 Signs default on. The awning, timber and chimney switches default off for
 individual trades. Choose red, purple, slate, tile, iron, brass, gold, edge
 or ink for the accent. Pane takes a luminous palette key. Pitch accepts 0.6-1.5.
-Standalone trades default to a 10,000 triangle budget. Export visual geometry
-separately from gameplay collisions and test stairs and clearances in Studio.
+Standalone trades default to a 10,000 triangle budget.
+
+## Collisions
+
+Add `collisions automatic` to a district or building block. Trades follow the
+[hall rules](halls.md) for floors, walls, doorways and roofs, with one box for
+each large furnishing.
+
+| Trade | Boxes | Beyond the hall shell |
+| --- | ---: | --- |
+| inn | 40 | 16 steps, gallery with a stairwell opening, balcony, guards, bar and two tables |
+| forge | 10 | Anvil and hearth. The hipped roof is one slab |
+| shop | 13 | Counter and two stock shelves |
+| tower | 12 | Brazier, shaft, crown and spire. The hipped roof is one slab |
+
+An awning or chimney adds one box. Signs, timber and the shop's window ledges
+have none. Stools share the box of their inn table. The guard along the inn
+stairwell stops at the top step, which leaves 2.5 studs to step onto the
+gallery instead of the two studs between the visible rail and the rear wall.
+The Port recipe yields 116 boxes when the directive is added.
+
+The tests walk a 2 by 5 by 2 stud volume through every trade entrance, up the
+inn stairs and onto its balcony. Test stairs and clearances again in Studio.
 
 ## Source length
 

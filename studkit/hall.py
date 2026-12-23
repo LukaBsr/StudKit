@@ -73,30 +73,42 @@ def facades(b, detail, plan, pane, level=0):
                     b.box("edge", (x, elevation + y, z), (1.32, 0.5, 1.32))
 
 
-def front_balcony(wall, detail):
+def balcony_deck(wall):
     wall.box("tile", (0, FLOOR - 0.2, 1.5), (7.5, 0.4, 4))
+
+
+def balcony_rails():
+    """Handrails along both sides and the front, relative to the facade."""
     edge_x, front_z, rear_z = 3.5, 3.25, 0.1
     for sign in (-1, 1):
-        x = sign * edge_x
+        yield (
+            (sign * edge_x, FLOOR + 2.85, (rear_z + front_z) / 2),
+            (0.27, 0.25, front_z - rear_z),
+        )
+    yield (0, FLOOR + 2.85, front_z), (2 * edge_x + 0.27, 0.25, 0.27)
+
+
+def front_balcony(wall, detail):
+    balcony_deck(wall)
+    *sides, front = balcony_rails()
+    for sign in (-1, 1):
+        rail, size = sides[sign > 0]
+        x = rail[0]
         # Connect the landing to the wall with a pair of tapered corbels.
         wall.box("iron", (x, -0.65, 0.35), (0.46, 1.3, 0.9))
         wall.box("iron", (x, -0.22, 1.12), (0.46, 0.55, 1.6))
-        wall.box(
-            "iron",
-            (x, FLOOR + 2.85, (rear_z + front_z) / 2),
-            (0.27, 0.25, front_z - rear_z),
-        )
-        for z in (rear_z, 0.89, 1.68, 2.46, front_z):
+        wall.box("iron", rail, size)
+        for z in (0.1, 0.89, 1.68, 2.46, 3.25):
             wall.box("iron", (x, FLOOR + 1.425, z), (0.22, 2.85, 0.22))
-    wall.box("iron", (0, FLOOR + 2.85, front_z), (2 * edge_x + 0.27, 0.25, 0.27))
+    wall.box("iron", *front)
     for x in (-2.625, -1.75, -0.875, 0, 0.875, 1.75, 2.625):
-        wall.box("iron", (x, FLOOR + 1.425, front_z), (0.18, 2.85, 0.18))
+        wall.box("iron", (x, FLOOR + 1.425, 3.25), (0.18, 2.85, 0.18))
     if detail:
         wall.box("brass", (0, -0.04, 3.44), (7.55, 0.16, 0.15))
 
 
-def furnishings(b, detail, plan):
-    # A study table in the rear half, with a clear path from the entrance.
+def study_table(b, detail, plan):
+    # Placed in the rear half, with a clear path from the entrance.
     z = -plan.depth / 4
     b.box("tile", (0, 3.2, z), (6, 0.38, 3.4))
     b.box("brass", (0, 2.93, z), (5.8, 0.16, 3.2))
@@ -109,13 +121,21 @@ def furnishings(b, detail, plan):
             b.box("gold", (x, 3.51, z), (0.2, 0.23, 2.64))
         for x, dz in ((-1, 0.25), (0, -0.43), (1.23, 0.39)):
             b.gem("violet", (x, 3.7, z + dz), 0.18, 0.25)
+
+
+def side_bench(b, detail, plan, sign):
+    x = sign * (plan.width / 2 - 2)
+    b.box("tile", (x, 1.74, 0), (1.34, 0.24, plan.depth * 0.52))
+    for shift in (-1, 1):
+        b.box("iron", (x, 0.94, shift * plan.depth * 0.2), (1.1, 1.38, 0.32))
+    if detail == 2:
+        b.box("brass", (x + sign * 0.58, 2.45, 0), (0.18, 1.4, plan.depth * 0.52))
+
+
+def furnishings(b, detail, plan):
+    study_table(b, detail, plan)
     for sign in (-1, 1):
-        x = sign * (plan.width / 2 - 2)
-        b.box("tile", (x, 1.74, 0), (1.34, 0.24, plan.depth * 0.52))
-        for shift in (-1, 1):
-            b.box("iron", (x, 0.94, shift * plan.depth * 0.2), (1.1, 1.38, 0.32))
-        if detail == 2:
-            b.box("brass", (x + sign * 0.58, 2.45, 0), (0.18, 1.4, plan.depth * 0.52))
+        side_bench(b, detail, plan, sign)
 
 
 def hall(

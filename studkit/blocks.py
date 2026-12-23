@@ -106,6 +106,7 @@ def _parse_one(text, allow_empty=False):
                     raise ValueError("empty scene")
                 closed = True
             elif market_params is not None and key not in (
+                "collisions",
                 "detail",
                 "require",
                 "palette",

@@ -2,10 +2,11 @@
 
 from math import cos, hypot, pi, sin
 
-_BAY_WIDTH = 4.6
-_SPRING = 3.45
-_RADIUS = _BAY_WIDTH / 2
-_CROWN = _SPRING + _RADIUS
+BAY_WIDTH = 4.6
+SPRING = 3.45
+RADIUS = BAY_WIDTH / 2
+CROWN = SPRING + RADIUS
+THICKNESS = 0.45
 _SEGMENTS = (7, 11, 15)
 
 
@@ -52,7 +53,7 @@ def _pier(b, detail, x, height):
 
 def column(b, detail):
     """Freestanding faceted pier with a square base and capital."""
-    _pier(b, detail, 0, _SPRING)
+    _pier(b, detail, 0, SPRING)
 
 
 def _sector(b, material, x, y, inner, outer, depth, start, end):
@@ -114,9 +115,9 @@ def _arch_ring(b, detail, x, y, radius, thickness, depth, *, spandrel=False):
 
 def arch(b, detail):
     """Individual arch module on two carved piers."""
-    for x in (-_RADIUS, _RADIUS):
-        _pier(b, detail, x, _SPRING)
-    _arch_ring(b, detail, 0, _SPRING, _RADIUS, 0.45, 0.94)
+    for x in (-RADIUS, RADIUS):
+        _pier(b, detail, x, SPRING)
+    _arch_ring(b, detail, 0, SPRING, RADIUS, THICKNESS, 0.94)
 
 
 def _bar(b, material, a, end, width, depth):
@@ -179,17 +180,17 @@ def arcade(b, detail, bays=2):
     if type(bays) is not int or not 1 <= bays <= 5:
         raise ValueError("Arcade bays must be an integer from 1 to 5")
 
-    width = _BAY_WIDTH * bays
+    width = BAY_WIDTH * bays
     start = -width / 2
     for index in range(bays + 1):
-        _pier(b, detail, start + index * _BAY_WIDTH, _SPRING)
+        _pier(b, detail, start + index * BAY_WIDTH, SPRING)
     for index in range(bays):
-        x = start + (index + 0.5) * _BAY_WIDTH
-        _arch_ring(b, detail, x, _SPRING, _RADIUS, 0.45, 0.94, spandrel=True)
+        x = start + (index + 0.5) * BAY_WIDTH
+        _arch_ring(b, detail, x, SPRING, RADIUS, THICKNESS, 0.94, spandrel=True)
     if detail:
         decorations = [start + 0.38, -start - 0.38]
-        decorations.extend(start + index * _BAY_WIDTH for index in range(1, bays))
-        y = _CROWN - 0.58
+        decorations.extend(start + index * BAY_WIDTH for index in range(1, bays))
+        y = CROWN - 0.58
         for x in decorations:
             for z in (-0.38, 0.38):
                 b.poly(
@@ -198,10 +199,10 @@ def arcade(b, detail, bays=2):
                     z,
                     0.09,
                 )
-    _trim(b, "slate", 0, _CROWN + 0.13, width + 0.23, 0.20, 1.08)
-    _trim(b, "edge", 0, _CROWN + 0.33, width + 0.44, 0.13, 1.23)
+    _trim(b, "slate", 0, CROWN + 0.13, width + 0.23, 0.20, 1.08)
+    _trim(b, "edge", 0, CROWN + 0.33, width + 0.44, 0.13, 1.23)
     if detail == 2:
-        _trim(b, "iron", 0, _CROWN + 0.46, width + 0.27, 0.10, 1.12)
+        _trim(b, "iron", 0, CROWN + 0.46, width + 0.27, 0.10, 1.12)
 
 
 MODELS = {"column": column, "arch": arch, "window": window, "arcade": arcade}

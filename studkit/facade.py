@@ -85,7 +85,7 @@ def _cross_section(b, material, left, right, outline, caps):
     b.add(material, points, faces)
 
 
-def _awning(b, detail, accent):
+def awning_canopy(b, detail, accent):
     half = 3.65
     back = _FRONT - 0.035
     front = _FRONT + 3.1
@@ -127,7 +127,7 @@ def _awning(b, detail, accent):
             b.box("brass", (x, 8.17, _FRONT + 0.43), (0.13, 0.13, 0.08))
 
 
-def _chimney(b, detail, model, pitch):
+def chimney_stack(b, detail, model, pitch):
     x, z = 6.25, -4.4
     # Bury the base through the downhill roof edge and clear its uphill edge.
     low, high = {
@@ -200,9 +200,9 @@ def decorated(model, generator):
         if sign:
             _sign(b, detail, model, accent)
         if awning:
-            _awning(b, detail, accent)
+            awning_canopy(b, detail, accent)
         if chimney:
-            _chimney(b, detail, model, pitch)
+            chimney_stack(b, detail, model, pitch)
         if timber:
             _timber(b, detail)
 
