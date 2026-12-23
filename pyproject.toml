@@ -23,6 +23,7 @@ benchmark = ["tiktoken==0.14.0"]
 [project.scripts]
 studkit-mcp = "studkit.server:main"
 studkit = "studkit.__main__:main"
+studkit-publish = "studkit.publish:main"
 
 [tool.setuptools]
 packages = ["studkit"]
