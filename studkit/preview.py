@@ -30,7 +30,11 @@ def page(glb, boxes=()):
     )
 
 
-def preview(source, out, *, open_browser=True, worker=None):
+def preview(source, out, *, open_browser=True, worker=None, glb=None):
+    """Write the viewer for a build result or a GLB path and return its path.
+
+    A build result can come with its finished GLB, such as a trimmed one.
+    """
     if isinstance(source, Path):
         name = source.stem
         if name in (".", ".."):
@@ -39,7 +43,7 @@ def preview(source, out, *, open_browser=True, worker=None):
         boxes = []
     else:
         name = source["name"]
-        glb = model_glb(source, worker=worker)
+        glb = glb or model_glb(source, worker=worker)
         boxes = source.get("collisions", [])
     html = page(glb, boxes)
     target = out.resolve() / name / (name + ".html")

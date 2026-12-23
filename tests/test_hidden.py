@@ -1,10 +1,16 @@
 import importlib.util
+import io
+import json
 import math
 import random
+import tempfile
 import unittest
 from collections import Counter
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
+from studkit.__main__ import main
 from studkit.geometry import Build
 from studkit.glb import mesh_summary
 from studkit.hidden import trim
@@ -291,6 +297,43 @@ class ExportTests(unittest.TestCase):
     def test_boolean_results(self):
         data = build({"model": "solid", "params": {"op": "difference"}})
         self.assertEqual(model_glb(data), model_glb(data, trim_hidden=True))
+
+    def run_main(self, *arguments):
+        with (
+            patch("sys.argv", ["studkit", *arguments]),
+            redirect_stdout(io.StringIO()) as output,
+            redirect_stderr(io.StringIO()) as error,
+        ):
+            try:
+                main()
+            except SystemExit:
+                return error.getvalue()
+        return output.getvalue().splitlines()
+
+    def test_command(self):
+        with tempfile.TemporaryDirectory() as out:
+            args = ["examples/inns/wayfarer.stud", "--out", out, "--mode"]
+            plain = self.run_main(*args, "native")
+            trimmed = self.run_main(*args, "native", "--trim-hidden")
+            glb = (Path(out) / "Wayfarer" / "Wayfarer.glb").read_bytes()
+            self.assertEqual(trimmed[:2], plain[:2])
+            self.assertEqual(len(trimmed), len(plain) + 1)
+            left = mesh_summary(glb)["triangles"]
+            line = f"hidden faces removed, {left} of 10748 triangles left"
+            self.assertEqual(trimmed[-1], line)
+            shapes = json.loads((Path(out) / "Wayfarer" / "Shapes.json").read_bytes())
+            layers = shapes["models"]["Wayfarer"]
+            self.assertEqual(sum(len(layer[1]) for layer in layers), 10748)
+
+            preview = self.run_main(*args, "preview", "--no-open", "--trim-hidden")
+            self.assertEqual(preview[0], line)
+            self.assertEqual(Path(preview[1]).name, "Wayfarer.html")
+
+            message = "--trim-hidden requires a recipe"
+            self.assertIn(message, self.run_main(args[0], "--trim-hidden"))
+            path = str(Path(out) / "Wayfarer" / "Wayfarer.glb")
+            error = self.run_main(path, "--mode", "preview", "--trim-hidden")
+            self.assertIn(message, error)
 
 
 if __name__ == "__main__":
