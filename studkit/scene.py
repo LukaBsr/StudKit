@@ -3,10 +3,9 @@
 import math
 
 from .collisions import copy_boxes, proxies
-from .district import layout
 from .geometry import Build
 from .interior import furnish
-from .market import market
+from .registry import expansion
 
 MAX_INSTANCES = 256
 
@@ -123,8 +122,7 @@ def compose(
             ):
                 parts_to_build = furnish(part["model"], **part["params"])
                 group = True
-            elif not group and part["model"] in ("district", "market"):
-                expand = layout if part["model"] == "district" else market
+            elif not group and (expand := expansion(part["model"])):
                 parts_to_build = expand(**part.get("params", {}))
                 group = True
             elif group:

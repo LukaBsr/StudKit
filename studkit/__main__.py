@@ -10,45 +10,16 @@ import struct
 import subprocess
 from pathlib import Path
 
-from .architecture import MODELS
 from .constraints import inspect_mesh
-from .facade import decorated
 from .families import select
-from .furniture import FURNITURE
 from .geometry import Build
-from .hall import hall
-from .interior import lodge
 from .native import artifacts
 from .preview import preview
+from .registry import BUDGETS, COLORS, DEFAULT_BUDGET, GLOW, expansion, generators
+from .registry import block as block
 from .scene import compose
-from .solids import solid_model
-from .street import bench, plaza, road, stairs, streetlamp
 from .studscript import parse
-from .trades import TRADES
 from .variables import resolve
-
-COLORS = dict(
-    slate="3e5265",
-    edge="a1b5b6",
-    iron="263045",
-    ink="141526",
-    brass="a86138",
-    gold="f4c476",
-    light="fff1bb",
-    red="a32747",
-    tile="512735",
-    purple="604890",
-    amber="ffcb62",
-    ember="f46b45",
-    violet="b779ff",
-    frost="61dcea",
-    white="fffbe9",
-)
-GLOW = {"amber", "ember", "violet", "frost", "white"}
-
-
-def block(b, detail):
-    b.box("slate", (0, 1, 0), (2, 2, 2))
 
 
 def build(spec, pack=None, *, variant=None):
@@ -66,20 +37,7 @@ def build(spec, pack=None, *, variant=None):
     if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
         raise ValueError("Invalid model name")
     colors = COLORS.copy()
-    registry = {
-        "block": block,
-        "solid": solid_model,
-        "lodge": lodge,
-        "hall": hall,
-        "road": road,
-        "plaza": plaza,
-        "stairs": stairs,
-        "bench": bench,
-        "streetlamp": streetlamp,
-        **MODELS,
-        **FURNITURE,
-        **{key: decorated(key, fn) for key, fn in TRADES.items()},
-    }
+    registry = generators()
     if pack:
         plugin = runpy.run_path(str(pack))
         registry.update(plugin["MODELS"])
@@ -94,7 +52,7 @@ def build(spec, pack=None, *, variant=None):
         req = spec.get("require", {})
         if not isinstance(req, dict):
             raise ValueError("expected requirements object")
-        budget = req.get("triangles", 5000)
+        budget = req.get("triangles", DEFAULT_BUDGET)
         if type(budget) is not int or budget < 1:
             raise ValueError("invalid triangle budget")
         if "collisions" in spec and spec["collisions"] != "automatic":
@@ -115,15 +73,12 @@ def build(spec, pack=None, *, variant=None):
             ]
             report["report"]["collision_boxes"] = len(b.collisions)
     else:
-        if model not in ("district", "market") and model not in registry:
+        if expansion(model) is None and model not in registry:
             raise ValueError(f"Unknown model {model}")
-        default_budget = (
-            40000 if model == "lodge" else (10000 if model in TRADES else 5000)
-        )
-        budget = spec.get("budget", 100000 if model == "market" else default_budget)
+        budget = spec.get("budget", BUDGETS.get(model, DEFAULT_BUDGET))
         if type(budget) is not int:
             raise ValueError("Budget must be an integer")
-        if model in ("district", "market"):
+        if expansion(model):
             compose(
                 b,
                 [dict(model=model, params=spec.get("params", {}))],
