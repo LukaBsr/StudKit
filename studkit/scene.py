@@ -145,7 +145,7 @@ def compose(
                 child.validate(colors, budget)
                 if collisions:
                     child.collisions.extend(
-                        proxies(part["model"], part.get("params", {}))
+                        proxies(part["model"], part.get("params", {}), child)
                     )
                 instances = 1
             triangles += child.triangles() * count
