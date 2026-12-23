@@ -212,15 +212,18 @@ def scene_bytes(name, meshes, instances, png):
 
 
 def mesh_summary(glb):
-    """Count stored meshes, the nodes that show them and the largest triangle count."""
+    """Count stored meshes, the nodes that show them and their triangles."""
     length = struct.unpack_from("<I", glb, _HEADER.size)[0]
     asset = json.loads(glb[20 : 20 + length])
     sizes = [
         asset["accessors"][mesh["primitives"][0]["attributes"]["POSITION"]]["count"]
+        // 3
         for mesh in asset.get("meshes", [])
     ]
+    placed = [node["mesh"] for node in asset.get("nodes", []) if "mesh" in node]
     return dict(
         meshes=len(sizes),
-        placed=sum("mesh" in node for node in asset.get("nodes", [])),
-        largest=max(sizes, default=0) // 3,
+        placed=len(placed),
+        largest=max(sizes, default=0),
+        triangles=sum(sizes[mesh] for mesh in placed),
     )

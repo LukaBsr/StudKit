@@ -275,7 +275,12 @@ class SplitTests(unittest.TestCase):
             self.assertEqual([node["name"] for node in asset["nodes"]], names)
             self.assertEqual(
                 mesh_summary(glb),
-                dict(meshes=len(names), placed=len(names), largest=MESH_TRIANGLES),
+                dict(
+                    meshes=len(names),
+                    placed=len(names),
+                    largest=MESH_TRIANGLES,
+                    triangles=count,
+                ),
             )
 
     def test_large_generator_in_a_scene(self):
