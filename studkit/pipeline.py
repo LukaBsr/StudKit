@@ -8,6 +8,7 @@ from pathlib import Path
 from .constraints import inspect_mesh
 from .families import select
 from .geometry import Build
+from .instances import share
 from .registry import BUDGETS, COLORS, DEFAULT_BUDGET, GLOW, expansion, generators
 from .scene import compose
 from .studscript import parse
@@ -30,11 +31,13 @@ def build(spec, pack=None, *, variant=None):
     _apply_palette(colors, spec)
     detail = DETAILS.index(spec.get("detail", "high"))
     b = Build(name, GLOW)
+    report = {}
     if "parts" in spec:
         report = _build_scene(b, spec, registry, colors)
     else:
-        report = {}
         _build_model(b, spec, registry, colors, detail)
+    if "parts" in spec or expansion(spec["model"]):
+        report["scene"] = share(b.instances)
     return dict(
         name=name,
         palette=colors,

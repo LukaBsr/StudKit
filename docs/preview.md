@@ -2,7 +2,7 @@
 
 Run `studkit examples/arcade.stud --mode preview --out build`. Open the resulting HTML on any computer with WebGL 2. It embeds the geometry, palette and viewer. Treat it as a copy of the source geometry when sharing.
 
-- StudScript and JSON inputs retain collision boxes. An existing StudKit native GLB can be previewed directly without sidecar collisions. Other glTF layouts are unsupported.
+- StudScript and JSON inputs retain collision boxes. An existing StudKit native GLB can be previewed directly without sidecar collisions, including files from earlier versions. Other glTF layouts are unsupported.
 - Drag to rotate. Shift-drag or right-drag to pan. Scroll to zoom. Select Iso, Front, Side, Top or Back to fit the model again.
 - Compare studio light, daylight and unlit colors. Toggle emission, wireframe, ground grid and available collision boxes. Lighting is an approximation of material appearance.
 - Save PNG renders the current view at 1600 × 1200 with no interface. Framing adapts to 4:3. Reset a preset and use the same display settings and browser for repeatable images. GPU and browser differences can affect pixels.

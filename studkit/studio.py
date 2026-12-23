@@ -36,6 +36,21 @@ def _bounds(points, faces):
     return [fn(point[axis] for point in used) for fn in (min, max) for axis in range(3)]
 
 
+def _reference(data):
+    """Name one instance and its quarter turn, preferably one that is not turned."""
+    if "scene" not in data:
+        return ""
+    turn, name = min(
+        (
+            (round(math.degrees(math.atan2(y, w)) / 45) * 90 % 360, item["name"])
+            for item in data["scene"]["instances"]
+            for _, y, _, w in [item["rotation"]]
+        ),
+        key=lambda pair: pair[0],
+    )
+    return f"\n\treference={_row(_string(name), str(turn))},"
+
+
 def studio_script(data) -> str:
     """Return self-contained Luau for the result of build()."""
     if not data.get("collisions"):
@@ -53,9 +68,10 @@ def studio_script(data) -> str:
         if len(center) != 3 or len(size) != 3 or not min(size) > 0:
             raise ValueError("expected a center and a positive size on three axes")
         boxes.append(_row(_string(box["name"]), *map(_number, (*center, *size))))
-    literal = "{\n\tname=%s,\n\tlayers=%s,\n\tboxes={\n\t\t%s\n\t}\n}" % (
+    literal = "{\n\tname=%s,\n\tlayers=%s,%s\n\tboxes={\n\t\t%s\n\t}\n}" % (
         _string(data["name"]),
         _row(*layers),
+        _reference(data),
         ",\n\t\t".join(boxes),
     )
     template = Path(__file__).with_name("attach.luau").read_text(encoding="utf-8")

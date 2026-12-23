@@ -9,7 +9,8 @@ import subprocess
 from pathlib import Path
 
 from .geometry import Build as Build
-from .native import artifacts
+from .glb import mesh_summary
+from .native import artifacts, outdated
 from .pipeline import build as build
 from .pipeline import load_recipe as load_recipe
 from .preview import preview
@@ -36,7 +37,7 @@ def main():
         "--mode",
         choices=["check", "native", "preview", "render", "export", "all"],
         default="check",
-        help="native writes GLB, Shapes.json, palette and optional collisions without Blender",
+        help="native writes GLB, Shapes.json, palette and optional collision files without Blender",
     )
     parser.add_argument(
         "--rust-worker",
@@ -78,20 +79,33 @@ def main():
         try:
             files = artifacts(data, worker=worker)
             target.mkdir(exist_ok=True, parents=True)
+            for filename in outdated(data["name"], files):
+                (target / filename).unlink(missing_ok=True)
             for filename, content in files.items():
                 (target / filename).write_bytes(content)
         except (ValueError, OSError, OverflowError, struct.error) as exc:
             parser.error(f"{a.recipe}: {exc}")
+        summary = mesh_summary(files[data["name"] + ".glb"])
+        if "scene" in data or summary["meshes"] > 2:
+            print(
+                "{meshes} meshes placed {placed} times, "
+                "largest {largest} triangles".format(**summary)
+            )
         return
+    # The Blender script joins everything and needs only the flat geometry.
+    data.pop("scene", None)
     if not a.blender:
         a.blender = shutil.which("blender")
     if not a.blender:
         parser.error("Set BLENDER or --blender to the Blender executable")
     target.mkdir(exist_ok=True, parents=True)
+    boxes = target / "Collisions.json"
     if "collisions" in data:
-        (target / "Collisions.json").write_text(
+        boxes.write_text(
             json.dumps(data["collisions"], separators=(",", ":")), encoding="utf-8"
         )
+    else:
+        boxes.unlink(missing_ok=True)
     path = target / "mesh.json"
     path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     subprocess.run(

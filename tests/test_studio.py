@@ -129,14 +129,17 @@ def turned(m, point):
 
 
 def glb_meshes(content):
-    """Return (name, minimum, maximum) for each node of a native GLB."""
+    """Return (name, minimum, maximum, instance node) for each mesh node of a scene."""
     length = struct.unpack_from("<I", content, 12)[0]
     asset = json.loads(content[20 : 20 + length])
     result = []
-    for node in asset["nodes"]:
-        for primitive in asset["meshes"][node["mesh"]]["primitives"]:
+    for root in asset["scenes"][0]["nodes"]:
+        instance = asset["nodes"][root]
+        for child in instance["children"]:
+            node = asset["nodes"][child]
+            (primitive,) = asset["meshes"][node["mesh"]]["primitives"]
             accessor = asset["accessors"][primitive["attributes"]["POSITION"]]
-            result.append((node["name"], accessor["min"], accessor["max"]))
+            result.append((node["name"], accessor["min"], accessor["max"], instance))
     return result
 
 
@@ -156,13 +159,25 @@ def bounds(points, faces):
 def imported(meshes, frame=IDENTITY, position=(0, 0, 0), scale=1, baked=IDENTITY):
     """Place meshes like an importer. A baked turn does not show in the CFrame."""
     rows = []
-    for name, low, high in meshes:
-        center = turned(baked, [(a + b) / 2 * scale for a, b in zip(low, high)])
-        size = [(b - a) * scale for a, b in zip(low, high)]
-        size = [abs(value) for value in turned(baked, size)]
+    for name, low, high, *instance in meshes:
+        center = [(a + b) / 2 for a, b in zip(low, high)]
+        size = [b - a for a, b in zip(low, high)]
+        axes, group = frame, ""
+        for node in instance:
+            _, y, _, w = node.get("rotation", (0, 0, 0, 1))
+            local = rotation((0, 1, 0), math.degrees(2 * math.atan2(y, w)))
+            factor = node.get("scale", [1])[0]
+            offset = node.get("translation", (0, 0, 0))
+            center = [a * factor + b for a, b in zip(turned(local, center), offset)]
+            size = [value * factor for value in size]
+            columns = [turned(frame, local[axis::3]) for axis in range(3)]
+            axes = [value for row in zip(*columns) for value in row]
+            group = f",group={json.dumps(node['name'])}"
+        center = turned(baked, [value * scale for value in center])
+        size = [abs(value * scale) for value in turned(baked, size)]
         world = [a + b for a, b in zip(turned(frame, center), position)]
-        values = ",".join(repr(value) for value in (*size, *world, *frame))
-        rows.append(f"{{{json.dumps(name)},{values}}}")
+        values = ",".join(repr(value) for value in (*size, *world, *axes))
+        rows.append(f"{{{json.dumps(name)},{values}{group}}}")
     return "{" + ",".join(rows) + "}"
 
 
@@ -219,8 +234,11 @@ class LuauTests(unittest.TestCase):
 
     def test_native_import(self):
         data = build(load_recipe(WAYFARER))
-        meshes = glb_meshes(artifacts(data)["Wayfarer.glb"])
-        script = studio_script(data)
+        files = artifacts(data)
+        meshes = glb_meshes(files["Wayfarer.glb"])
+        self.assertEqual(len({name for name, *_ in meshes}), 20)
+        script = files["Wayfarer.studio.luau"].decode("utf-8")
+        self.assertEqual(script, studio_script(data))
         for frame, position, scale in (
             (IDENTITY, (0, 0, 0), 1),
             (IDENTITY, (120, -7.5, 33), 1),
@@ -239,6 +257,25 @@ class LuauTests(unittest.TestCase):
                     self.assertEqual(line[4:8], ["true", "false", "false", "false"])
                     glow = "Neon" if line[1].endswith("Glow") else "Plastic"
                     self.assertEqual(line[9], "Material." + glow)
+
+    def test_scene_that_starts_with_a_turned_mesh(self):
+        table = {"model": "table", "params": {"accent": "gold"}}
+        scenes = [
+            [dict(table, at=[6, 0, 1], rotate=90), dict(model="bed", at=[0, 1, -9])],
+            [dict(table, rotate=90, repeat=3, step=[5, 0, 0]), dict(table, rotate=90)],
+            [dict(table, mirror="x", at=[9, 0, 2], rotate=270, scale=1.5)],
+        ]
+        for parts in scenes:
+            data = build(dict(name="Room", collisions="automatic", parts=parts))
+            files = artifacts(data)
+            meshes = glb_meshes(files["Room.glb"])
+            script = files["Room.studio.luau"].decode("utf-8")
+            for frame in (IDENTITY, rotation((1, 2, -0.5), 37)):
+                boxes, _, messages = self.run_script(
+                    script, imported(meshes, frame, (3, 4, 5))
+                )
+                self.check(data, boxes, frame, (3, 4, 5))
+                self.assertNotIn("turned by the import", str(messages))
 
     def test_split_meshes(self):
         data = small()

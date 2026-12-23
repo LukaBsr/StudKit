@@ -144,14 +144,22 @@ function select_items(...)
 	selected = { ... }
 end
 
---[[ Build the documented GLB hierarchy, a Model with one MeshPart per node. ]]
+--[[ Build the documented GLB hierarchy, a Model with one MeshPart per node. The
+optional group is the empty node of one scene instance. ]]
 function import(name, meshes)
 	local root = Instance.new("Model")
 	root.Name = name
+	local groups = {}
 	for _, item in meshes do
+		if item.group and not groups[item.group] then
+			local group = Instance.new("Model")
+			group.Name = item.group
+			group.Parent = root
+			groups[item.group] = group
+		end
 		local node = Instance.new("Model")
 		node.Name = item[1] .. "_Node"
-		node.Parent = root
+		node.Parent = groups[item.group] or root
 		local mesh = Instance.new("MeshPart")
 		mesh.Name = item[1]
 		mesh.Size = Vector3.new(item[2], item[3], item[4])

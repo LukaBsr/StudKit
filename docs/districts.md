@@ -40,8 +40,9 @@ The meshes are visual geometry. Add `collisions automatic` to the building block
 for separate simple boxes. The Market recipe above yields 80: one per road,
 sidewalk, square, lamp and bench, and the [hall boxes](halls.md) for each lot.
 Upper hall floors have no interior access. `district` components can only be
-turned by multiples of 90 degrees when collisions are on. Split large scenes
-into smaller mesh batches before import and check performance on target devices.
+turned by multiples of 90 degrees when collisions are on. Native exports keep
+every building as a [separate mesh](native.md#scenes-and-the-roblox-mesh-limit).
+Check performance on target devices.
 
 ## Reproduce the comparison
 

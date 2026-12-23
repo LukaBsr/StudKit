@@ -19,7 +19,7 @@ python -m studkit examples/arcade.stud --mode preview --rust-worker rust/target/
 
 Omit --rust-worker for the Python reference. Supplying an unavailable or incompatible executable fails explicitly. The CLI accepts this flag only for recipe-based native exports and previews. An explicit choice keeps ordinary installs independent of Rust.
 
-Python builds the recipe, resolves placements and writes the GLB, shape data, palette and collision files. The Rust worker runs once per nonempty layer. It validates faces, clips ears, corrects connected winding and returns flat normals. The separate RustWorker.transform(points, placement) API applies a batch of points from scene.placements. It does not change face order or collisions. The CLI keeps scene assembly in Python to avoid starting a process for each instance.
+Python builds the recipe, resolves placements and writes the GLB, shape data, palette and collision files. The Rust worker runs once per nonempty layer, with every unique mesh of a scene in the same request. It validates faces, clips ears, corrects connected winding and returns flat normals. The separate RustWorker.transform(points, placement) API applies a batch of points from scene.placements. It does not change face order or collisions. The CLI keeps scene assembly in Python to avoid starting a process for each instance.
 
 ## Compare backends
 
