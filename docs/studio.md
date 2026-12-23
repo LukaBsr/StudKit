@@ -12,9 +12,10 @@ The script is `build/Wayfarer/Wayfarer.studio.luau`. The MCP export writes it
 too. To write only the script, run `python -m studkit.studio` with the recipe
 and the same `--out`, `--pack` and `--variant`.
 
-**This script has not been run in Roblox Studio.** Its calculations run in the
-Luau command-line runtime against small stand-ins for the Studio API. Work
-through the checklist below before relying on it.
+The script was run in Roblox Studio with the Wayfarer example only. See the
+[results](#studio-check). Its calculations are also tested in the Luau
+command-line runtime against small stand-ins for the Studio API. Work through
+the checklist below for other models.
 
 ## Use
 
@@ -78,7 +79,8 @@ Neon applies to a whole mesh. The glow colors of one model instance share a
 mesh, so they glow together and strength cannot be set per color. The script keeps
 TextureID, Color and any SurfaceAppearance, so the palette stays assigned.
 The Roblox material and mesh guides do not say how Neon displays a textured
-mesh, and this is untested here. The script does not add lights.
+mesh. In Studio 0.751 the Wayfarer palette colors stayed visible. The script
+does not add lights.
 
 Change `GLOW_MATERIAL` at the top to `Enum.Material.SmoothPlastic` for ordinary
 shading, or to `nil` to leave materials untouched. For finer control use a
@@ -92,7 +94,8 @@ Use the Wayfarer example and record your Studio version.
 1. Import with the settings above. Expect 20 MeshParts for 19 instances. Note
    whether they are nested in Models such as `Table_1`, what their names end in
    and whether the eight chairs share MeshIds by color.
-2. Run the script. Expect 59 boxes, scale 1 and no warning.
+2. Run the script. Expect 59 boxes, scale 1 and one warning about turned meshes.
+   See [issue 142](https://github.com/LukaBsr/StudKit/issues/142).
 3. Set the boxes to Transparency 0.5. The entrance gap must face the visible
    door, and the 16 steps must follow the visible stairs.
 4. Undo once. The folder, materials and collision settings must all revert.
@@ -102,6 +105,24 @@ Use the Wayfarer example and record your Studio version.
 7. Compare glow meshes with Neon and SmoothPlastic. Palette colors must remain.
 8. Playtest. Walk through the door and up the stairs. Check the camera near
    walls, since the solid boxes are fully transparent.
+
+## Studio check
+
+Wayfarer was checked in Studio 0.751.0.7511598 on Windows on 2026-12-23.
+
+- The import gave 19 instances and 20 MeshParts, each with its own MeshId. The
+  eight chairs do not share meshes.
+- The importer turned the vertices by 180 degrees around Y. The script found
+  the turn, placed 59 boxes at scale 1 and warned about it. The furniture boxes
+  and meshes had the same centers.
+- One Undo removed the folder and restored materials and collisions. Running
+  the script again left one Collisions folder.
+- A copy that was moved, turned by 37 degrees and scaled by 1.5 also fitted.
+  A copy with a stretched mesh was refused and left unchanged.
+- In a playtest, a scripted avatar walked through the door, around the counter
+  and up the stairs. An outer wall stopped it.
+
+The camera near walls was not checked, and no other model was tried.
 
 ## Python
 
