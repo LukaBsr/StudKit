@@ -1,0 +1,2 @@
+solid w=6 h=4 d=1 material=iron bevel=0.2 segments=2 op=difference tool_w=4 tool_h=2 tool_material=brass tool_bevel=0.3 tool_segments=3
+name Carved
