@@ -27,7 +27,9 @@ The GLB preserves the numeric coordinates of a stud. Viewers may interpret
 one unit as a meter. Check import scale before attaching collision boxes.
 The GLB contains visual layers only. Collision boxes remain in the companion
 files. Attach them in Studio with the generated script, which checks scale and
-alignment. Use fresh output directories when switching recipes or modes.
+alignment. Exporting a recipe again without `collisions automatic` removes both
+files of the earlier export. Other files in the folder stay, so use fresh output
+directories when switching recipes or modes.
 
 ## Scenes and the Roblox mesh limit
 

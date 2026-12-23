@@ -93,8 +93,8 @@ of 5,000 at all accepted sizes. A complete scene needs an explicit limit.
 | adobe | 1,608 | 2,228 | 2,668 |
 | adobe storeys=3 width=20 | 2,260 | 3,160 | 3,756 |
 | adobe storeys=3 width=26 stairs=false shade=true | 2,584 | 3,940 | 4,988 |
-| dome | 1,920 | 2,916 | 3,724 |
-| dome width=28 | 2,040 | 3,108 | 3,964 |
+| dome | 1,956 | 2,952 | 3,760 |
+| dome width=28 | 2,076 | 3,144 | 4,000 |
 | windtower | 1,124 | 1,768 | 2,020 |
 | windtower height=44 | 1,316 | 2,248 | 2,500 |
 | stall | 492 | 764 | 988 |
@@ -104,4 +104,4 @@ Low keeps the silhouette. High adds shutters, sills, rugs and jars. Max adds
 window lattices, more beams and smoother curves.
 
 The [bazaar](../examples/desert/bazaar.stud) places 16 instances with the
-ordinary scene directives and has 14,400 triangles.
+ordinary scene directives and has 14,436 triangles.

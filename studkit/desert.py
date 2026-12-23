@@ -554,8 +554,8 @@ def _dome_profile(radius, rise, steps):
     ]
 
 
-def _drum(b, detail, paint, y, height, outer, inner):
-    """Stack an octagonal ring with a glowing slit through every side."""
+def _octagon(b, material, y, height, outer, inner):
+    """Add an open eight-sided ring, measured to the middle of its sides."""
     corner = cos(pi / 8)
     points = [
         (
@@ -567,7 +567,7 @@ def _drum(b, detail, paint, y, height, outer, inner):
         for a in range(8)
     ]
     b.add(
-        paint.wall,
+        material,
         points,
         [
             (ring * 8 + i, following * 8 + i, following * 8 + j, ring * 8 + j)
@@ -577,6 +577,11 @@ def _drum(b, detail, paint, y, height, outer, inner):
             for j in [(i + 1) % 8]
         ],
     )
+
+
+def _drum(b, detail, paint, y, height, outer, inner):
+    """Stack an octagonal ring with a glowing slit through every side."""
+    _octagon(b, paint.wall, y, height, outer, inner)
     for side in range(8):
         slit = Build("slit", b.glow)
         middle = y + height / 2
@@ -670,7 +675,8 @@ def dome(b, detail, width=18, rise=1, wall="light", accent="purple", pane="amber
     y = roof + drum
     shell = _dome_profile(5.45, rise, steps)
     _vault(b, shell, _dome_profile(4.75, rise, steps), n, (accent, paint.trim), y)
-    b.lathe(paint.trim, (0, y - 0.2, 0), [(0, 5.95), (0.45, 5.95)], 8, 1, pi / 8)
+    # The inner edge stays buried in the drum and the vault, clear of the opening.
+    _octagon(b, paint.trim, y - 0.2, 0.45, 5.95 * cos(pi / 8), 4.83)
     tip = y + shell[-1][0]
     b.lathe("brass", (0, tip - 0.25, 0), [(0, 0.5), (0.5, 0.2), (1.5, 0.12)], 6)
     b.gem("amber", (0, tip + 1.7, 0), 0.4, 0.6)
