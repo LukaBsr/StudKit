@@ -1,6 +1,7 @@
 """Built-in models, palette and default triangle budgets."""
 
 from .architecture import MODELS
+from .desert import DESERT
 from .district import layout
 from .facade import decorated
 from .furniture import FURNITURE
@@ -57,6 +58,7 @@ def generators():
         "streetlamp": streetlamp,
         **MODELS,
         **FURNITURE,
+        **DESERT,
         **{key: decorated(key, fn) for key, fn in TRADES.items()},
     }
 

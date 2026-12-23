@@ -70,6 +70,8 @@ class CatalogTests(unittest.TestCase):
             params = {name: value}
             if model == "market":
                 params["shop"] = 1
+            if name == "storeys":
+                params["width"] = 20
             if model == "tavern":
                 part = dict(model="inn", params={"interior": "tavern", **params})
             else:
