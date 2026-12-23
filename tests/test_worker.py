@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import unittest
 from pathlib import Path
@@ -15,6 +16,19 @@ class WorkerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.worker = RustWorker(os.environ["STUDKIT_TEST_WORKER"])
+
+    @unittest.skipUnless(importlib.util.find_spec("manifold3d"), "optional solids")
+    def test_solid_artifacts(self):
+        from studkit.studscript import parse
+
+        for line in (
+            "solid bevel=0.15 segments=3",
+            "solid op=difference tool_material=brass",
+        ):
+            data = build(parse(line))
+            self.assertTrue(
+                artifacts(data) == artifacts(data, worker=self.worker), line
+            )
 
     def test_artifacts(self):
         for recipe in ("examples/arcade.stud", "examples/inns/wayfarer.stud"):
