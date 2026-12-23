@@ -15,6 +15,7 @@
 
 - Write a Studio script that attaches collision boxes and glow materials to an imported model, with native exports or `python -m studkit.studio`. It has not been run in Roblox Studio.
 - Generate collision boxes for halls, trades, streets, stonework, blocks and plain solids. Doorways, balconies and stairs stay passable. `district` blocks accept `collisions automatic`.
+- Refuse automatic collisions for a built-in model that a pack replaces, and remove the collision files of an earlier export when a recipe no longer asks for them.
 - Keep one node per model instance in native GLB scenes, share equal meshes and split meshes above 20,000 triangles. The command line reports mesh counts.
 - Add `studkit-publish` to upload one GLB through Open Cloud, with a dry run, a confirmation prompt and a key read only from the environment. It has not been run against the live service.
 - Move recipe building and the model registry out of the command line. Existing imports and output are unchanged.
