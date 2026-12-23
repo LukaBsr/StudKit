@@ -42,8 +42,8 @@ async function decodeStudKit(buffer, boxes = []) {
     check(asset?.asset?.version === "2.0", "Expected a glTF 2.0 asset.");
     const scene = item(asset.scenes, asset.scene, "scene");
     const nodes = scene.nodes ?? [];
-    check(typeof scene.name === "string" && Array.isArray(nodes) && nodes.length <= 2,
-        "Expected a named StudKit scene with up to two layers.");
+    check(typeof scene.name === "string" && Array.isArray(nodes),
+        "Expected a named StudKit scene.");
 
     const layers = [];
     const bounds = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
@@ -144,18 +144,15 @@ async function decodeStudKit(buffer, boxes = []) {
         }
     }
 
-    for (const nodeIndex of nodes) {
-        const node = item(asset.nodes, nodeIndex, "layer node");
-        check(["matrix", "translation", "rotation", "scale", "children"].every(key =>
-            node[key] === undefined), "Expected StudKit layers in local stud coordinates.");
-        const mesh = item(asset.meshes, node.mesh, "layer mesh");
+    async function readMesh(index) {
+        const mesh = item(asset.meshes, index, "mesh");
         const primitive = item(mesh.primitives, 0, "triangle primitive");
         check(mesh.primitives.length === 1 && primitive.mode === 4 &&
             primitive.indices === undefined, "Expected a single non-indexed triangle primitive.");
         const material = item(asset.materials, primitive.material, "layer material");
         const glow = material.emissiveTexture !== undefined;
-        const index = material.pbrMetallicRoughness?.baseColorTexture?.index;
-        check(!glow || material.emissiveTexture?.index === index,
+        const texture = material.pbrMetallicRoughness?.baseColorTexture?.index;
+        check(!glow || material.emissiveTexture?.index === texture,
             "Expected the same palette for the base and emissive colors.");
         const position = readAttribute(primitive, "POSITION", 3);
         const normal = readAttribute(primitive, "NORMAL", 3);
@@ -163,10 +160,10 @@ async function decodeStudKit(buffer, boxes = []) {
         check(normal.count === position.count && uv.count === position.count,
             "GLB layer attributes have different vertex counts.");
         if (!palette) {
-            palette = await readPalette(index);
-            paletteIndex = index;
+            palette = await readPalette(texture);
+            paletteIndex = texture;
         }
-        check(index === paletteIndex, "Expected the same palette for all StudKit layers.");
+        check(texture === paletteIndex, "Expected the same palette for all StudKit layers.");
 
         const positions = new Float32Array(position.count * 3);
         const normals = new Float32Array(position.count * 3);
@@ -179,8 +176,6 @@ async function decodeStudKit(buffer, boxes = []) {
                 check(Number.isFinite(p) && Number.isFinite(n), "GLB layer has non-finite vertices.");
                 positions[out + axis] = p;
                 normals[out + axis] = n;
-                bounds[0][axis] = Math.min(bounds[0][axis], p);
-                bounds[1][axis] = Math.max(bounds[1][axis], p);
             }
             const uvOffset = uv.start + corner * uv.stride;
             const u = data.getFloat32(uvOffset, true);
@@ -191,7 +186,86 @@ async function decodeStudKit(buffer, boxes = []) {
                 colors[out + channel] = palette[tile + channel];
             }
         }
-        layers.push({ positions, normals, colors, glow });
+        return { positions, normals, colors, glow };
+    }
+
+    function rotated({ turn }, x, y, z) {
+        return [0, 3, 6].map(row => turn[row] * x + turn[row + 1] * y + turn[row + 2] * z);
+    }
+
+    // Placements hold a row-major rotation, a uniform scale and an offset in studs.
+    function placed(node, parent) {
+        const at = node.translation ?? [0, 0, 0];
+        const rotation = node.rotation ?? [0, 0, 0, 1];
+        const scale = node.scale ?? [1, 1, 1];
+        check(["matrix", "camera", "skin", "weights"].every(key => node[key] === undefined) &&
+            isVector3(at) && isVector3(scale) && scale[0] > 0 &&
+            scale.every(value => value === scale[0]) &&
+            Array.isArray(rotation) && rotation.length === 4 && rotation.every(Number.isFinite) &&
+            Math.abs(Math.hypot(...rotation) - 1) < 1e-5,
+        "Expected StudKit nodes with an offset, a unit rotation and a uniform positive scale.");
+        const [x, y, z, w] = rotation;
+        const columns = [
+            [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)],
+            [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)],
+            [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)],
+        ].map(column => rotated(parent, ...column));
+        return {
+            turn: [0, 1, 2].flatMap(row => columns.map(column => column[row])),
+            scale: parent.scale * scale[0],
+            at: rotated(parent, ...at).map((value, axis) => parent.at[axis] + parent.scale * value),
+        };
+    }
+
+    const placements = [];
+    const visited = new Set();
+    const origin = { turn: [1, 0, 0, 0, 1, 0, 0, 0, 1], scale: 1, at: [0, 0, 0] };
+    const pending = nodes.map(index => [index, origin]).reverse();
+    while (pending.length) {
+        const [index, parent] = pending.pop();
+        const node = item(asset.nodes, index, "node");
+        check(!visited.has(index), "A GLB node appears twice in the scene.");
+        visited.add(index);
+        const placement = placed(node, parent);
+        const children = node.children ?? [];
+        check(Array.isArray(children) && (node.mesh !== undefined) !== (children.length > 0),
+            "Expected each StudKit node to hold either a mesh or other nodes.");
+        if (node.mesh !== undefined) placements.push([node.mesh, placement]);
+        for (const child of [...children].reverse()) pending.push([child, placement]);
+    }
+
+    const meshes = new Map();
+    for (const [index] of placements) {
+        if (!meshes.has(index)) meshes.set(index, await readMesh(index));
+    }
+    // Draw every solid instance before the glow, as in files with one mesh per layer.
+    for (const glow of [false, true]) {
+        const instances = placements.map(([index, placement]) => ({ ...meshes.get(index), ...placement }))
+            .filter(instance => instance.glow === glow);
+        if (!instances.length) continue;
+        const length = instances.reduce((total, { positions }) => total + positions.length, 0);
+        const layer = { glow };
+        for (const key of ["positions", "normals", "colors"]) layer[key] = new Float32Array(length);
+        let start = 0;
+        for (const { positions, normals, colors, turn, scale, at } of instances) {
+            layer.colors.set(colors, start);
+            for (let i = 0; i < positions.length; i += 3) {
+                const out = start + i;
+                for (let axis = 0; axis < 3; axis++) {
+                    const row = axis * 3;
+                    const p = Math.fround(at[axis] + scale * (turn[row] * positions[i] +
+                        turn[row + 1] * positions[i + 1] + turn[row + 2] * positions[i + 2]));
+                    check(Number.isFinite(p), "A placed GLB mesh has non-finite vertices.");
+                    layer.positions[out + axis] = p;
+                    layer.normals[out + axis] = turn[row] * normals[i] +
+                        turn[row + 1] * normals[i + 1] + turn[row + 2] * normals[i + 2];
+                    bounds[0][axis] = Math.min(bounds[0][axis], p);
+                    bounds[1][axis] = Math.max(bounds[1][axis], p);
+                }
+            }
+            start += positions.length;
+        }
+        layers.push(layer);
     }
     return { name: scene.name, layers, boxes, bounds };
 }
