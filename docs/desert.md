@@ -58,8 +58,28 @@ and rear, and 1.1 studs for the portal of the dome. The base of the tower is
 - The domed room is open up to the crown of the dome. The tower has one ground
   room below a closed shaft. Without stairs the roofs of a house are out of reach.
 
-`collisions automatic` does not support these models and reports an error. Add
-simple invisible boxes in Studio. The meshes were not tested in Studio.
+## Collisions
+
+Write `collisions automatic` in a [building block](interiors.md#pieces-and-collisions)
+to add boxes. The bazaar uses them.
+
+| Model | Boxes |
+| --- | --- |
+| adobe | Floors, walls, parapets, terraces, divan, 14 steps, stair guard and cloth |
+| dome | Floor, walls, portal, open roof ring, drum, stepped dome and fountain |
+| windtower | Floor, walls, terrace, closed shaft and top |
+| stall | Counter, side rails, posts and cloth |
+
+- Walls lean, but boxes stay upright. Each is set at the middle of its layer and
+  stays within 0.3 studs of the visible face.
+- Square rings follow the drum and dome, up to 1.5 studs outside the curve at
+  their corners. The room stays open to Y = 14.4 and into the lower dome.
+- The posts of a terrace cloth, ladders, beams, corner ornaments, goods, crates
+  and jars have no boxes. The way to the upper door is narrow next to the posts.
+
+The tests move a 2 by 5 by 2 stud volume through the entrances, up the flight,
+across the terrace and behind the counter. They cover whole-number widths over
+the accepted range. Neither the meshes nor the boxes were tested in Studio.
 
 ## Palette
 

@@ -4,6 +4,7 @@
 
 - Expect the half turn that Studio applies to GLB imports. The Studio script no longer warns about it, and boxes of symmetric models such as `stairs` face the right way.
 - Accept the `stairs` component in building and scene blocks, including inside groups. `stairs automatic` still furnishes a single inn.
+- Generate collision boxes for the desert models. The bazaar example uses them, with its tower and one house moved to free two entrances.
 
 ## 0.15.0 (2026-12-23)
 

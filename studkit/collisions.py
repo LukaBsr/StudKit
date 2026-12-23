@@ -1,8 +1,8 @@
 """Axis-aligned collision proxies in local stud coordinates."""
 
-from math import ceil
+from math import ceil, pi
 
-from . import trades
+from . import desert, trades
 from .architecture import BAY_WIDTH, CROWN, RADIUS, SPRING, THICKNESS, column
 from .facade import awning_canopy, chimney_stack
 from .furniture import SIZES
@@ -39,7 +39,10 @@ def hull(draw, *args):
 def mounted(plan, side, center, size):
     """Place a box given in the coordinates of one outward-facing wall."""
     plane = next(plane for i, _, plane, _ in plan.walls() if i == side)
+    return faced(side, plane, center, size)
 
+
+def faced(side, plane, center, size):
     def draw(b):
         wall = Build("wall")
         wall.box("slate", center, size)
@@ -216,6 +219,133 @@ def _lodge(bedrooms):
     yield "lintel", (0, 15.875, 12.75), (5, 16.25, 0.5)
 
 
+def _battered(block, slab=True):
+    """Follow one leaning volume with boxes set at the middle of each layer.
+
+    The layers end at the door head and, below a gap in the parapet, at the roof.
+    """
+    (x, y, z), (width, depth), roof, openings, floor = block
+    head, top = floor + DOOR_HEIGHT, roof + desert.PARAPET + 0.34
+
+    def lean(low, high):
+        return desert.BATTER * (low + high) / 2
+
+    if floor:
+        yield "floor", (x, floor / 2, z), (width + 0.7, floor, depth + 0.7)
+    for side, name in enumerate(("facade", "wall", "rear", "wall")):
+        span, plane = (depth, width / 2) if side % 2 else (width, depth / 2)
+        doors, gaps = (
+            [(o.x, o.width) for o in openings if o.side == side and o.kind in kinds]
+            for kinds in (("door", "passage"), ("gap",))
+        )
+        layers = [(0, head, doors, name)]
+        if gaps:
+            layers += [(head, roof, (), name), (roof, top, gaps, "parapet")]
+        else:
+            layers.append((head, top, (), "lintel" if doors else name))
+        for low, high, cuts, label in layers:
+            inward = lean(low, high)
+            shrink = 1 - 2 * inward / span
+            for middle, length in desert.runs(span, cuts):
+                (dx, dy, dz), size = faced(
+                    side,
+                    plane - inward,
+                    (middle * shrink, (low + high) / 2, -desert.WALL / 2),
+                    (length * shrink, high - low, desert.WALL),
+                )
+                yield label, (x + dx, y + dy, z + dz), size
+    if slab:
+        inset = 2 * lean(roof, roof) + desert.WALL
+        yield "roof", (x, y + roof - 0.25, z), (width - inset, 0.5, depth - inset)
+
+
+def _adobe(storeys=2, width=18, stairs=True, shade=False, **_):
+    blocks = desert.adobe_blocks(storeys, width, stairs)
+    for block in blocks:
+        yield from _battered(block)
+    ground = blocks[0]
+    yield "divan", *hull(desert.divan, ground.at[0], ground.size[0])
+    if stairs:
+        run = desert.adobe_stair(width, ground)
+        for name, boxes in zip(("step", "balustrade"), desert.outside_stair(*run)):
+            for box in boxes:
+                yield name, *box
+    if shade:
+        # Its thin posts stay passable, since they stand next to the upper door.
+        shade = desert.adobe_shade(blocks)
+        line = desert.awning_line(0, shade)
+        yield "awning", *hull(desert.cloth, 0, "red", shade.at[0], shade.width, line)
+
+
+def _ring(name, low, high, outer, inner):
+    """Close a square around an opening, given two half widths or half sizes."""
+    (a, c), (i, j) = outer, inner
+    y, h = (low + high) / 2, high - low
+    for sign in (-1, 1):
+        yield name, (sign * (a + i) / 2, y, 0), (a - i, h, 2 * c)
+        yield name, (0, y, sign * (c + j) / 2), (2 * i, h, c - j)
+
+
+def _dome(width=18, rise=1, **_):
+    """Keep the hall open into the drum and the lower part of the dome."""
+    block = desert.dome_block(width)
+    roof = block.roof
+    yield from _battered(block, slab=False)
+    half, _, top, back, front = desert.PORTAL
+    z, deep = (back + front) / 2, front - back
+    head = FLOOR + DOOR_HEIGHT
+    jamb = half - DOOR_WIDTH / 2
+    for sign in (-1, 1):
+        x = sign * (half - jamb / 2)
+        yield "portal", (x, (FLOOR + head) / 2, z), (jamb, head - FLOOR, deep)
+    yield "portal", (0, (head + top) / 2, z), (2 * half, top - head, deep)
+    # A square of the same area stands for each round or octagonal ring.
+    height, *radii = desert.DRUM
+    outer, inner = (r * pi**0.5 / 2 for r in radii)
+    reach = [s / 2 - desert.BATTER * roof - 0.5 for s in block.size]
+    yield from _ring("roof", roof - 0.5, roof, reach, (inner, inner))
+    yield from _ring("drum", roof, roof + height, (outer, outer), (inner, inner))
+    base, radius = roof + height, desert.SHELL[0]
+    crown = desert.dome_profile(radius, rise, 1)[-1][0]
+    count = ceil(crown / 3)
+    step = crown / count
+    halves = [
+        desert.dome_radius(radius, rise, (i + 0.5) * step) * pi**0.5 / 2
+        for i in range(count)
+    ]
+    for i, (a, c) in enumerate(zip(halves, halves[1:])):
+        low = base + i * step
+        yield from _ring("dome", low, low + step, (a, a), (c, c))
+    a = 2 * halves[-1]
+    yield "dome", (0, base + crown - step / 2, 0), (a, step, a)
+    yield "fountain", *hull(desert.fountain)
+
+
+def _windtower(height=32, **_):
+    block = desert.tower_block()
+    yield from _battered(block)
+    neck, bottom, top = desert.tower_shaft(height, block.roof)
+    side = bottom + top
+    middle = (block.roof + neck) / 2
+    yield "shaft", (0, middle, 0), (side, neck - block.roof, side)
+    paint = desert.Paint("gold", "light", "brass", "purple", "amber")
+    yield "crown", *hull(desert.vents, 0, paint, neck, top)
+
+
+def _stall(width=8, **_):
+    line = desert.stall_line(0)
+    posts, rails = desert.stall_frame(width, line)
+    yield "counter", *hull(desert.stall_counter, width)
+    for box in posts:
+        yield "post", *box
+    for rail in rails:
+        yield "rail", *guard(rail, 0)
+    yield "awning", *hull(desert.cloth, 0, "red", 0, width, line)
+
+
+DESERT = {"adobe": _adobe, "dome": _dome, "windtower": _windtower, "stall": _stall}
+
+
 def proxies(model, params, built):
     """Yield named boxes for one component, given its generated geometry."""
     if model in SIZES:
@@ -227,6 +357,8 @@ def proxies(model, params, built):
         yield from _hall(**params)
     elif model in trades.TRADES:
         yield from _trade(model, **params)
+    elif model in DESERT:
+        yield from DESERT[model](**params)
     elif model == "stairs":
         yield from _stairs(**params)
     elif model == "arch":
