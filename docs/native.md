@@ -104,6 +104,19 @@ The legacy modes `render`, `export` and `all` continue to use Blender 5.3.
 Use `--mode all --blender /path/to/blender` for editable .blend files, FBX
 and preview images. Native mode never invokes Blender.
 
+Tests in `tests/test_export.py` run these modes and compare Shapes.json with
+native output: triangle count, bounds, triangles per color and palette. They
+use the executable in `BLENDER`, or the `bpy` module on Python 3.13, and are
+skipped without either. The module needs about 1 GB on disk.
+
+```sh
+python -m pip install bpy==5.3.1
+python -m unittest discover -s tests -p test_export.py -v
+```
+
+The manual Blender export workflow runs the same tests on Linux. Required
+checks cover the command line and palette helpers without Blender.
+
 ## Reproduce the benchmark
 
 Install the benchmark extra and run `python -m benchmarks.native`.
