@@ -62,6 +62,13 @@ def plaza(b, detail, width=16, depth=16):
     _paving(b, width, depth, count, count, material)
 
 
+def flight(steps=4, rise=0.5, tread=1.5):
+    """Yield the front, back and top of each tread, centered along Z."""
+    start = -steps * tread / 2
+    for step in range(steps):
+        yield start + step * tread, start + (step + 1) * tread, rise * (step + 1)
+
+
 def stairs(b, detail, width=8, steps=4, rise=0.5, tread=1.5):
     """Build a centered run rising toward +Z from a footing at Y=0."""
     _dimension("width", width, 3, 32)
@@ -71,11 +78,7 @@ def stairs(b, detail, width=8, steps=4, rise=0.5, tread=1.5):
         raise ValueError("steps must be an integer in 1..24")
     left = -width / 2
     right = width / 2
-    start = -steps * tread / 2
-    for step in range(steps):
-        front = start + step * tread
-        back = start + (step + 1) * tread
-        y = rise * (step + 1)
+    for step, (front, back, y) in enumerate(flight(steps, rise, tread)):
         previous = rise * step
         nosing = front + min(0.18, tread / 4)
         for x, reverse in ((left, False), (right, True)):

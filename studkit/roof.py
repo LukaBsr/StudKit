@@ -2,6 +2,8 @@
 
 from math import cos, sin, tau
 
+LANTERN = -0.22  # Position along the ridge as a fraction of the depth.
+
 
 def rosette(b, detail, y, z, radius):
     sectors = (8, 12, 16)[detail]
@@ -128,4 +130,4 @@ def roof(b, detail, width, depth, eaves, pitch, spire=False):
                     0.29,
                 )
     if spire:
-        lantern(b, detail, peak, -depth * 0.22)
+        lantern(b, detail, peak, depth * LANTERN)

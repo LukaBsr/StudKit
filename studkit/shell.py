@@ -78,14 +78,19 @@ def wall_bays(span, count):
         yield (i - (count - 1) / 2) * stride, stride
 
 
+def slab(plan, level):
+    """The foundation, or the floor plate of an upper storey."""
+    trim = -0.5 if level else 0.6
+    return (
+        (0, level * plan.eaves + FLOOR / 2, 0),
+        (plan.width + trim, FLOOR, plan.depth + trim),
+    )
+
+
 def shell(b, plan):
-    w, d, h = plan.width, plan.depth, plan.eaves
-    b.box("iron", (0, FLOOR / 2, 0), (w + 0.6, FLOOR, d + 0.6))
     for level in range(plan.floors):
-        elevation = level * h
-        if level:
-            b.box("tile", (0, elevation + FLOOR / 2, 0), (w - 0.5, FLOOR, d - 0.5))
-        story_walls(b, plan, level, elevation)
+        b.box("tile" if level else "iron", *slab(plan, level))
+        story_walls(b, plan, level, level * plan.eaves)
 
 
 def story_walls(b, plan, level, elevation):
