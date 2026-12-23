@@ -12,19 +12,18 @@ from .instances import share
 from .interior import INTERIORS
 from .parameters import DETAILS as DETAILS
 from .parameters import (
-    accepted,
     call,
     check_fields,
     detail_index,
     given_params,
     shown,
-    signature,
 )
 from .registry import (
     BUDGETS,
     COLORS,
     DEFAULT_BUDGET,
     GLOW,
+    built_in,
     expansion,
     generators,
     named_model,
@@ -160,9 +159,8 @@ def _build_model(b, spec, registry, colors, detail):
         compose(b, [part], registry, colors, budget, spec.get("detail", "high"))
     else:
         generator = registry[model]
-        if model in INTERIORS and "interior" in params:
-            accepts = signature(generator)
-            if accepts and "interior" not in accepted(accepts, 2):
-                raise ValueError(f"{model} takes an interior only as part of a scene")
+        # A pack may give its own meaning to interior in a model it replaces.
+        if built_in(model, registry) and model in INTERIORS and "interior" in params:
+            raise ValueError(f"{model} takes an interior only as part of a scene")
         call(model, generator, params, b, detail)
     b.validate(colors, budget)

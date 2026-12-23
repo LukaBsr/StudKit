@@ -19,13 +19,13 @@ def catalog(registry, colors, model=None):
         lines.append("  no parameters")
     if model in INTERIORS and (scene := furnished(model, fn)):
         style = INTERIORS[model][0]
-        limits, skip = _limits(tavern), ()
+        limits, skip = _limits(tavern), {}
         if model != "inn":
             limits, skip = _limits(furnish), accepted(signature(fn), lead)
         lines.append(
             f"With interior={style} in a scene, {'also' if skip else 'instead'}:"
         )
-        lines += _parameters(scene, 1, limits, skip)
+        lines += _parameters(scene, 1, limits, {"interior", *skip})
     for limit, keys in ((LUMINOUS, sorted(GLOW)), (MATERIAL, colors)):
         if any(limit in line for line in lines):
             lines.append(f"{limit.removeprefix('a ').capitalize()}s: {', '.join(keys)}")
@@ -52,7 +52,7 @@ def _parameters(signature, lead, limits, skip=()):
         return ["  unknown parameters"]
     lines = []
     for name, parameter in accepted(signature, lead).items():
-        if name in skip or name == "interior":
+        if name in skip:
             continue
         required = parameter.default is parameter.empty
         line = f"  {name}" if required else f"  {name}={_value(parameter.default)}"
