@@ -8,11 +8,13 @@ import struct
 import subprocess
 from pathlib import Path
 
+from .catalog import catalog
 from .geometry import Build as Build
 from .glb import mesh_summary
 from .native import artifacts
 from .pipeline import build as build
 from .pipeline import load_recipe as load_recipe
+from .pipeline import sources
 from .preview import preview
 from .registry import COLORS as COLORS
 from .registry import GLOW as GLOW
@@ -23,8 +25,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "recipe",
+        nargs="?",
         type=Path,
         help="StudScript or JSON recipe, or a StudKit GLB for preview",
+    )
+    parser.add_argument(
+        "--models",
+        nargs="?",
+        const="",
+        metavar="MODEL",
+        help="list the available models, or the parameters of one, and exit",
     )
     parser.add_argument(
         "--no-open", action="store_true", help="write preview without opening a browser"
@@ -45,6 +55,16 @@ def main():
         help="Trusted experimental executable for recipe native or preview mode",
     )
     a = parser.parse_args()
+    if a.models is not None:
+        if a.recipe:
+            parser.error("--models does not take a recipe")
+        try:
+            print(catalog(*sources(a.pack), a.models or None))
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            parser.error(str(exc))
+        return
+    if a.recipe is None:
+        parser.error("the following arguments are required: recipe")
     if a.no_open and a.mode != "preview":
         parser.error("--no-open requires --mode preview")
     try:
