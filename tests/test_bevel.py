@@ -40,13 +40,12 @@ class BeveledBoxTests(unittest.TestCase):
 
                 triangles = triangulate(points, faces, ["stone"] * len(faces))
                 self.assertEqual(len(triangles), 12 + 24 * segments + 8 * segments**2)
-                signed_volume = 0
                 for a, b, c in (face[:3] for face in faces):
                     u, v, w = [
                         tuple(x - o for x, o in zip(points[i], center))
                         for i in (a, b, c)
                     ]
-                    signed_volume += sum(
+                    normal_side = sum(
                         u[i]
                         * (
                             v[(i + 1) % 3] * w[(i + 2) % 3]
@@ -54,7 +53,7 @@ class BeveledBoxTests(unittest.TestCase):
                         )
                         for i in range(3)
                     )
-                self.assertGreater(signed_volume, 0)
+                    self.assertGreater(normal_side, 0)
 
     def test_segment_count_controls_the_round_profile(self):
         center, size = (0, 0, 0), (6, 6, 6)
@@ -64,9 +63,9 @@ class BeveledBoxTests(unittest.TestCase):
         diagonal = 2 + math.sqrt(0.5)
         rounded, _ = beveled_box(center, size, 1, 2)
         seam = [
-            point
-            for point in rounded
-            if point[0] == 2 and point[1:] == (diagonal, diagonal)
+            (y, z)
+            for x, y, z in rounded
+            if x == 2 and math.isclose(y, diagonal) and math.isclose(z, diagonal)
         ]
         self.assertEqual(len(seam), 1)
 
