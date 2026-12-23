@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Expect the half turn that Studio applies to GLB imports. The Studio script no longer warns about it, and boxes of symmetric models such as `stairs` face the right way.
+
 ## 0.15.0 (2026-12-23)
 
 - List models and their parameters with `studkit --models [MODEL]` or the MCP `catalog` tool. The MCP `recipes` tool now covers nested folders.

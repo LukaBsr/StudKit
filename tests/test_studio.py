@@ -21,6 +21,8 @@ from studkit.studio import studio_script
 LUAU = os.getenv("STUDKIT_TEST_LUAU") or shutil.which("luau")
 WAYFARER = Path("examples/inns/wayfarer.stud")
 IDENTITY = (1, 0, 0, 0, 1, 0, 0, 0, 1)
+# Studio 0.751 turns the vertices of a GLB and leaves the CFrame alone.
+HALF_TURN = (-1, 0, 0, 0, 1, 0, 0, 0, -1)
 
 
 def small(**changes):
@@ -157,8 +159,8 @@ def bounds(points, faces):
     return [[fn(p[axis] for p in used) for axis in range(3)] for fn in (min, max)]
 
 
-def imported(meshes, frame=IDENTITY, position=(0, 0, 0), scale=1, baked=IDENTITY):
-    """Place meshes like an importer. A baked turn does not show in the CFrame."""
+def imported(meshes, frame=IDENTITY, position=(0, 0, 0), scale=1, baked=HALF_TURN):
+    """Place meshes like Studio. The baked turn does not show in the CFrame."""
     rows = []
     for name, low, high, *instance in meshes:
         center = [(a + b) / 2 for a, b in zip(low, high)]
@@ -209,8 +211,18 @@ class LuauTests(unittest.TestCase):
         messages = [line for line in lines if line[0] not in ("box", "mesh")]
         return boxes, visuals, messages
 
-    def check(self, data, boxes, frame=IDENTITY, position=(0, 0, 0), scale=1):
+    def check(
+        self,
+        data,
+        boxes,
+        frame=IDENTITY,
+        position=(0, 0, 0),
+        scale=1,
+        baked=HALF_TURN,
+    ):
         self.assertEqual(len(boxes), len(data["collisions"]))
+        columns = [turned(frame, baked[axis::3]) for axis in range(3)]
+        frame = [value for row in zip(*columns) for value in row]
         for line, box in zip(boxes, data["collisions"]):
             self.assertEqual(line[1:3], [box["name"], "Collisions"])
             values = list(map(float, line[3].split()))
@@ -308,7 +320,7 @@ class LuauTests(unittest.TestCase):
                     script, imported(meshes, frame, (3, 4, 5))
                 )
                 self.check(data, boxes, frame, (3, 4, 5))
-                self.assertNotIn("turned by the import", str(messages))
+                self.assertNotIn("import turned", str(messages))
 
     def test_split_meshes(self):
         data = small()
@@ -343,12 +355,22 @@ class LuauTests(unittest.TestCase):
 
     def test_baked_turn(self):
         data = small()
-        for degrees in (90, 180, 270):
-            turn = tuple(round(v) for v in rotation((0, 1, 0), degrees))
-            meshes = imported(layer_meshes(data), baked=turn, position=(1, 2, 3))
-            boxes, _, messages = self.run_script(studio_script(data), meshes)
-            self.check(data, boxes, turn, (1, 2, 3))
-            self.assertIn("turned by the import", messages[-1][1])
+        for axis, degrees, warnings in (
+            ((0, 1, 0), 0, 0),
+            ((0, 1, 0), 90, 1),
+            ((0, 1, 0), 180, 0),
+            ((0, 1, 0), 270, 1),
+            ((1, 0, 0), 180, 1),
+            ((0, 0, 1), 90, 1),
+        ):
+            with self.subTest(axis=axis, degrees=degrees):
+                turn = tuple(round(v) for v in rotation(axis, degrees))
+                meshes = imported(layer_meshes(data), baked=turn, position=(1, 2, 3))
+                boxes, _, messages = self.run_script(studio_script(data), meshes)
+                self.check(data, boxes, position=(1, 2, 3), baked=turn)
+                found = [m[1] for m in messages if m[0] == "warn"]
+                self.assertEqual(len(found), warnings, found)
+                self.assertEqual("import turned" in str(found), bool(warnings))
 
     def test_ambiguous_turn(self):
         stone = ([(-2, 0, -2), (2, 0, -2), (2, 5, 2)], [(0, 1, 2)], ["slate"])
@@ -358,11 +380,12 @@ class LuauTests(unittest.TestCase):
         boxes, _, messages = self.run_script(script, meshes)
         self.check(data, boxes)
         self.assertIn("another orientation", messages[-1][1])
+        self.assertNotIn("import turned", str(messages))
 
         quarter = tuple(round(v) for v in rotation((0, 1, 0), 90))
         forced = script.replace("local YAW = nil", "local YAW = 90")
         boxes, _, messages = self.run_script(forced, meshes)
-        self.check(data, boxes, quarter)
+        self.check(data, boxes, baked=quarter)
         self.assertNotIn("warn", [m[0] for m in messages])
         self.refused(
             script.replace("local YAW = nil", "local YAW = 45"), meshes, "YAW must"
@@ -373,6 +396,20 @@ class LuauTests(unittest.TestCase):
             baked=tuple(round(v) for v in rotation((1, 0, 0), 90)),
         )
         self.refused(script, tipped, "several orientations")
+
+    def test_symmetric_stairs_keep_their_direction(self):
+        """Both ends of the stairs share their bounds, but the boxes climb one way."""
+        parts = [{"model": "stairs"}]
+        data = build(dict(name="Steps", collisions="automatic", parts=parts))
+        files = artifacts(data)
+        meshes = glb_meshes(files["Steps.glb"])
+        script = files["Steps.studio.luau"].decode("utf-8")
+        for frame in (IDENTITY, rotation((1, 2, -0.5), 37)):
+            boxes, _, messages = self.run_script(
+                script, imported(meshes, frame, (3, 4, 5))
+            )
+            self.check(data, boxes, frame, (3, 4, 5))
+            self.assertIn("another orientation", messages[-1][1])
 
     def test_unknown_names(self):
         data = small()

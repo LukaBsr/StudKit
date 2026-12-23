@@ -61,11 +61,14 @@ uniform scale and one offset that match the exported bounds of both layers.
 - Every edge must be within 0.1 studs at export size, or 1% of the longest
   side for models under 10 studs. Otherwise nothing changes.
 - A scale other than 1 is applied to the boxes and reported.
-- If the import turned the vertices themselves, the script tries the 24
-  axis-aligned orientations. It accepts a turn only when a single one fits.
+- Studio turns the vertices of a GLB by 180 degrees around Y during import. The
+  script expects this turn and does not warn about it.
+- It also tries the other axis-aligned orientations. It accepts an unusual turn
+  only when a single one fits, and warns.
 - Bounds cannot tell the two ends of a symmetric model apart. The script then
-  keeps the exported orientation and warns. If boxes appear turned, undo, set
-  `YAW` near the top to 90, 180 or 270 and run it again.
+  assumes the normal import turn and warns. If boxes appear turned, undo, set
+  `YAW` near the top to 0, 90 or 270 and run it again. The value counts from the
+  exported orientation, so a normal import is 180.
 - Mesh names may sit on the MeshPart or on a parent Model, with or without the
   `_Node` suffix added by the Importer. If no name is recognised, the script
   aligns the whole model and leaves materials alone.
@@ -94,8 +97,7 @@ Use the Wayfarer example and record your Studio version.
 1. Import with the settings above. Expect 20 MeshParts for 19 instances. Note
    whether they are nested in Models such as `Table_1`, what their names end in
    and whether the eight chairs share MeshIds by color.
-2. Run the script. Expect 59 boxes, scale 1 and one warning about turned meshes.
-   See [issue 142](https://github.com/LukaBsr/StudKit/issues/142).
+2. Run the script. Expect 59 boxes, scale 1 and no warning.
 3. Set the boxes to Transparency 0.5. The entrance gap must face the visible
    door, and the 16 steps must follow the visible stairs.
 4. Undo once. The folder, materials and collision settings must all revert.
@@ -103,7 +105,10 @@ Use the Wayfarer example and record your Studio version.
 5. Move, rotate and scale a fresh import, run the script and repeat step 3.
 6. Stretch one mesh. The script must refuse and change nothing.
 7. Compare glow meshes with Neon and SmoothPlastic. Palette colors must remain.
-8. Playtest. Walk through the door and up the stairs. Check the camera near
+8. Export and import a recipe with `collisions automatic` and one `stairs` part,
+   whose two ends have the same bounds. Run the script. Expect four boxes, a
+   warning about another orientation and boxes that climb with the visible steps.
+9. Playtest. Walk through the door and up the stairs. Check the camera near
    walls, since the solid boxes are fully transparent.
 
 ## Studio check
@@ -113,8 +118,8 @@ Wayfarer was checked in Studio 0.751.0.7511598 on Windows on 2026-12-23.
 - The import gave 19 instances and 20 MeshParts, each with its own MeshId. The
   eight chairs do not share meshes.
 - The importer turned the vertices by 180 degrees around Y. The script found
-  the turn, placed 59 boxes at scale 1 and warned about it. The furniture boxes
-  and meshes had the same centers.
+  the turn and placed 59 boxes at scale 1. The furniture boxes and meshes had
+  the same centers. That version still warned about the turn.
 - One Undo removed the folder and restored materials and collisions. Running
   the script again left one Collisions folder.
 - A copy that was moved, turned by 37 degrees and scaled by 1.5 also fitted.
