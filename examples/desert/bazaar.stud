@@ -1,0 +1,20 @@
+building Bazaar {
+  detail low
+  palette gold=d9b27c light=f4e8d0 brass=b87f52 edge=cfae84 tile=6b432c purple=1f8f93 red=b8452f slate=a88a68 iron=7a5a42 ink=2a2024
+  plaza high width=64 depth=64 at 0 0 -4
+  dome at 0 0 -27
+  windtower at -20 0 -28
+  adobe storeys=1 wall=brass shade=true at 21 0 -27
+  adobe storeys=3 width=20 shade=true accent=red at -23.5 0 -11 rotate 90
+  adobe storeys=2 wall=light at -23.5 0 10 rotate 90
+  adobe storeys=2 shade=true at 23.5 0 -8 rotate -90
+  adobe storeys=1 wall=light stairs=false accent=red shade=true at 23.5 0 12 rotate -90
+  stall at -8 0 -7 rotate 90
+  stall width=10 accent=red at -8 0 5 rotate 90
+  stall width=10 accent=red at 8 0 -7 rotate -90
+  stall at 8 0 5 rotate -90
+  mirror x streetlamp at -10 0 18
+  mirror x bench at -13 0 22 rotate 180
+  require triangles <= 16000
+  require no_degenerate_faces
+}

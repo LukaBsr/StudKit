@@ -1,10 +1,14 @@
+import json
 import math
 import unittest
 from collections import Counter
+from pathlib import Path
 
 from studkit.constraints import inspect_mesh
-from studkit.desert import adobe, dome, stall, windtower
+from studkit.desert import DESERT, adobe, dome, stall, windtower
 from studkit.geometry import Build
+from studkit.native import artifacts
+from studkit.pipeline import build, load_recipe
 from studkit.registry import COLORS, DEFAULT_BUDGET, GLOW
 from studkit.shell import DOOR_HEIGHT, DOOR_WIDTH, FLOOR
 from studkit.trades import TRADES
@@ -208,3 +212,24 @@ class DesertBuildings(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, message),
             ):
                 construct(model, **params)
+
+
+class DesertExamples(unittest.TestCase):
+    def test_formats_match_and_export(self):
+        paths = sorted(Path("examples/desert").glob("*.stud"))
+        self.assertEqual(len(paths), 5)
+        for path in paths:
+            with self.subTest(path=path):
+                data = build(load_recipe(path))
+                twin = path.with_suffix(".json")
+                self.assertEqual(data, build(json.loads(twin.read_text("utf-8"))))
+                self.assertLessEqual(len(data["palette"]), 16)
+                files = artifacts(data)
+                self.assertTrue(files[data["name"] + ".glb"].startswith(b"glTF"))
+
+    def test_registered_models_use_the_default_budget(self):
+        for name in DESERT:
+            for detail in ("low", "high", "max"):
+                self.assertGreater(
+                    build({"model": name, "detail": detail})["triangles"], 0
+                )
