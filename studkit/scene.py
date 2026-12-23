@@ -6,7 +6,7 @@ from .collisions import copy_boxes, proxies
 from .geometry import Build
 from .instances import ORIGIN, moved
 from .interior import furnish
-from .registry import expansion
+from .registry import built_in, expansion
 
 MAX_INSTANCES = 256
 
@@ -150,6 +150,11 @@ def compose(
                 child.validate(colors, budget)
                 child.instances = [(part["model"], child.groups, ORIGIN)]
                 if collisions:
+                    if not built_in(part["model"], registry):
+                        raise ValueError(
+                            "automatic collisions unavailable for "
+                            f"{part['model']} from a pack"
+                        )
                     child.collisions.extend(
                         proxies(part["model"], part.get("params", {}), child)
                     )
