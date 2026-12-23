@@ -9,9 +9,25 @@ description = "Recipe-driven modular low-poly geometry for Roblox"
 requires-python = ">=3.10"
 readme = "README.md"
 license = "MIT"
+keywords = ["roblox", "low-poly", "glb", "gltf", "procedural-generation", "3d"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
 
 [project.urls]
 Repository = "https://github.com/LukaBsr/StudKit"
+Documentation = "https://github.com/LukaBsr/StudKit/tree/main/docs"
+Changelog = "https://github.com/LukaBsr/StudKit/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LukaBsr/StudKit/issues"
 
 [project.optional-dependencies]
 solids = ["manifold3d==3.5.5", "numpy>=1.26,<3"]

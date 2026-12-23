@@ -1,0 +1,9 @@
+graft tests
+graft examples
+graft benchmarks
+graft rust/src
+include rust/Cargo.toml rust/Cargo.lock
+include CHANGELOG.md CONTRIBUTING.md SECURITY.md
+include .github/release_check.py
+recursive-include docs *.md
+global-exclude __pycache__ *.py[cod]

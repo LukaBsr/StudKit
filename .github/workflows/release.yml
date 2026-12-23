@@ -1,0 +1,104 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python .github/check_public.py
+      - name: Check versions and changelog
+        env:
+          # Manual runs are dry runs, even when started from a tag
+          TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
+        run: |
+          mkdir release
+          python .github/release_check.py --tag "$TAG" --notes release/NOTES.md
+      - run: python -m pip install "build>=1.2,<2"
+      - run: python -m build
+      - name: Check archive contents
+        run: python .github/release_check.py --dist dist
+      - name: Run the tests from the source archive
+        run: |
+          mkdir "$RUNNER_TEMP/source"
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/source" --strip-components=1
+          cd "$RUNNER_TEMP/source"
+          python -m pip install ".[mcp,solids]"
+          python -m unittest discover -s tests
+      - name: Collect archives and checksums
+        run: |
+          mv dist/* release/
+          cd release
+          sha256sum studkit-* > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.10', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    # No checkout, so only the installed wheel can provide the package
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Install the wheel without other packages
+        run: python -m pip install --no-index release/*.whl
+      - name: Run each offline mode
+        run: |
+          printf 'arcade 1\n' > tiny.stud
+          studkit tiny.stud
+          studkit tiny.stud --mode native --out native
+          studkit tiny.stud --mode preview --no-open --out preview
+          test "$(head -c 4 native/arcade/arcade.glb)" = glTF
+          test -s native/arcade/Shapes.json
+          test -s preview/arcade/arcade.html
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build, install]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Create the GitHub release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "$TAG" --verify-tag --title "StudKit ${TAG#v}" \
+            --notes-file NOTES.md studkit-*.whl studkit-*.tar.gz SHA256SUMS
