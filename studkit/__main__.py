@@ -21,6 +21,7 @@ from .interior import lodge
 from .native import artifacts
 from .preview import preview
 from .scene import compose
+from .solids import solid_model
 from .street import bench, plaza, road, stairs, streetlamp
 from .studscript import parse
 from .trades import TRADES
@@ -67,6 +68,7 @@ def build(spec, pack=None, *, variant=None):
     colors = COLORS.copy()
     registry = {
         "block": block,
+        "solid": solid_model,
         "lodge": lodge,
         "hall": hall,
         "road": road,
