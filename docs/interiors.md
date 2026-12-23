@@ -50,8 +50,8 @@ boxes. Use a separate output directory per recipe to avoid stale exports.
 Read Collisions.json as an array of name, center and size records. Values
 are XYZ triples in local Y-up studs. In Studio, disable collision on visual
 meshes and create anchored transparent Parts under the same pivot using
-the indicated sizes and center offsets. Verify clearances with your game's
-avatar. Furniture uses bounding boxes. Chairs are decorative, not Seat objects.
+the indicated sizes and center offsets. The [Studio script](studio.md) does
+this for an imported GLB. Verify clearances with your game's avatar. Furniture uses bounding boxes. Chairs are decorative, not Seat objects.
 
 ## Reproduce the benchmark
 
