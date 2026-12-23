@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from studkit.__main__ import build
+from studkit.pipeline import build
 from studkit.studscript import parse
 
 SOURCE = """building Base {

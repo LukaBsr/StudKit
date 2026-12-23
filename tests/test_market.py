@@ -2,8 +2,8 @@ import json
 import unittest
 from collections import Counter
 
-from studkit.__main__ import build
 from studkit.market import market
+from studkit.pipeline import build
 from studkit.studscript import parse
 
 

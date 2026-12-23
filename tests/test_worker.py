@@ -3,9 +3,9 @@ import os
 import unittest
 from pathlib import Path
 
-from studkit.__main__ import build, load_recipe
 from studkit.geometry import Build
 from studkit.native import artifacts
+from studkit.pipeline import build, load_recipe
 from studkit.scene import append_copy, placements
 from studkit.triangulation import triangulate
 from studkit.worker import RustWorker

@@ -1,6 +1,6 @@
 import unittest
 
-from studkit.__main__ import build
+from studkit.pipeline import build
 from studkit.studscript import parse
 
 

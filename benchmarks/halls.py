@@ -4,9 +4,10 @@ import inspect
 import json
 from pathlib import Path
 
-from studkit.__main__ import COLORS, GLOW, build
 from studkit.geometry import Build
 from studkit.hall import facades, furnishings, hall
+from studkit.pipeline import build
+from studkit.registry import COLORS, GLOW
 from studkit.roof import roof
 from studkit.shell import Plan, shell
 from studkit.studscript import parse

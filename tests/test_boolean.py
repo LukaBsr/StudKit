@@ -2,8 +2,8 @@ import importlib.util
 import unittest
 from unittest.mock import patch
 
-from studkit.__main__ import build
 from studkit.native import artifacts
+from studkit.pipeline import build
 from studkit.solids import boolean, box
 from studkit.studscript import parse
 

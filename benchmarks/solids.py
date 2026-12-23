@@ -8,9 +8,9 @@ from pathlib import Path
 
 import tiktoken
 
-from studkit.__main__ import build
 from studkit.capture import capture
 from studkit.native import artifacts
+from studkit.pipeline import build
 from studkit.preview import preview
 from studkit.studscript import parse
 

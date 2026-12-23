@@ -3,8 +3,8 @@ import struct
 import unittest
 import zlib
 
-from studkit.__main__ import build
 from studkit.native import artifacts, palette_png, triangle_uv
+from studkit.pipeline import build
 from studkit.studscript import parse
 
 

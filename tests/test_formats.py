@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from studkit.__main__ import build, load_recipe
+from studkit.pipeline import build, load_recipe
 from studkit.studscript import parse
 
 

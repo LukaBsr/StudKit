@@ -6,7 +6,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from studkit.__main__ import build, load_recipe
+from studkit.pipeline import build, load_recipe
 from studkit.preview import preview
 
 

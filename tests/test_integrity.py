@@ -1,9 +1,9 @@
 import importlib.util
 import unittest
 
-from studkit.__main__ import build
 from studkit.geometry import Build
 from studkit.native import artifacts
+from studkit.pipeline import build
 from studkit.solids import boolean, box, checked_triangles, emit
 from studkit.studscript import parse
 

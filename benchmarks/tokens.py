@@ -4,8 +4,10 @@ import inspect
 import json
 from pathlib import Path
 
-from studkit.__main__ import GLOW, Build, build
 from studkit.architecture import arcade
+from studkit.geometry import Build
+from studkit.pipeline import build
+from studkit.registry import GLOW
 
 from .direct import direct
 

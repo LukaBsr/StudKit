@@ -2,7 +2,7 @@
 
 import unittest
 
-from studkit.__main__ import build
+from studkit.pipeline import build
 
 
 class ArchitectureTests(unittest.TestCase):

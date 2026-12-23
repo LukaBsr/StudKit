@@ -1,9 +1,9 @@
 import unittest
 
-from studkit.__main__ import COLORS, GLOW
 from studkit.constraints import inspect_mesh
 from studkit.furniture import FURNITURE, SIZES
 from studkit.geometry import Build
+from studkit.registry import COLORS, GLOW
 
 
 class FurnitureTest(unittest.TestCase):

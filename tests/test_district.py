@@ -1,7 +1,7 @@
 import unittest
 
-from studkit.__main__ import build
 from studkit.district import layout
+from studkit.pipeline import build
 from studkit.studscript import parse
 
 

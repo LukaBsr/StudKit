@@ -4,8 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from studkit.__main__ import build, main
+from studkit.__main__ import main
 from studkit.native import artifacts
+from studkit.pipeline import build
 from studkit.preview import page, preview
 
 

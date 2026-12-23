@@ -1,8 +1,9 @@
 import unittest
 
-from studkit.__main__ import COLORS, GLOW, build
 from studkit.constraints import inspect_mesh
 from studkit.geometry import Build
+from studkit.pipeline import build
+from studkit.registry import COLORS, GLOW
 from studkit.shell import DOOR_HEIGHT, DOOR_WIDTH, FLOOR
 from studkit.trades import TRADES
 
