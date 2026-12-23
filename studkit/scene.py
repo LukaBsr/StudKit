@@ -7,7 +7,7 @@ from .geometry import Build
 from .instances import ORIGIN, moved
 from .interior import INTERIORS, furnish, furnished
 from .parameters import call, check_fields, detail_index, given_params
-from .registry import expansion, named_model
+from .registry import built_in, expansion, named_model
 
 MAX_INSTANCES = 256
 
@@ -149,6 +149,10 @@ def compose(
                 child.validate(colors, budget)
                 child.instances = [(model, child.groups, ORIGIN)]
                 if collisions:
+                    if not built_in(model, registry):
+                        raise ValueError(
+                            f"automatic collisions unavailable for {model} from a pack"
+                        )
                     child.collisions.extend(proxies(model, params, child))
                 instances = 1
             triangles += child.triangles() * count

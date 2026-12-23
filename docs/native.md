@@ -27,7 +27,9 @@ The GLB preserves the numeric coordinates of a stud. Viewers may interpret
 one unit as a meter. Check import scale before attaching collision boxes.
 The GLB contains visual layers only. Collision boxes remain in the companion
 files. Attach them in Studio with the generated script, which checks scale and
-alignment. Use fresh output directories when switching recipes or modes.
+alignment. Exporting a recipe again without `collisions automatic` removes both
+files of the earlier export. Other files in the folder stay, so use fresh output
+directories when switching recipes or modes.
 
 ## Scenes and the Roblox mesh limit
 
@@ -131,7 +133,7 @@ meant as a hollow room.
 | Port | 21,176 | 15,240 | 28% | 1,920,204 | 1,363,972 | 175 | 574 |
 | Cloister | 23,744 | 16,320 | 31% | 481,372 | 329,304 | 40 | 180 |
 | Adobe | 3,340 | 2,999 | 10% | 322,912 | 290,176 | 27 | 71 |
-| Bazaar | 14,400 | 12,446 | 14% | 1,300,384 | 1,123,156 | 112 | 276 |
+| Bazaar | 14,436 | 12,506 | 13% | 1,303,840 | 1,128,916 | 112 | 276 |
 | Market, inn=8 | 65,452 | 47,734 | 27% | 6,059,228 | 4,390,724 | 607 | 2,252 |
 
 Triangles count every placed instance. Times are medians in memory on a shared

@@ -130,6 +130,42 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "MODELS"):
                 sources(pack)
 
+    def test_pack_model_keeps_its_own_interior(self):
+        body = (
+            "    size = {'small': 2, 'large': 4}[interior]\n"
+            "    b.box('slate', (0, size / 2, 0), (size, size, size))\n"
+        )
+        named = "def room(b, detail, interior='small'):\n" + body
+        loose = (
+            "def room(b, detail, **options):\n"
+            "    interior = options.get('interior', 'small')\n" + body
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            pack = Path(folder) / "pack.py"
+            for source, line in (
+                (named, "  interior=small"),
+                (loose, "  other named arguments"),
+            ):
+                pack.write_text(
+                    source + "MODELS = {'shop': room, 'room': room}", encoding="utf-8"
+                )
+                for model in ("shop", "room"):
+                    with self.subTest(model=model, line=line):
+                        listed = text(model, pack).splitlines()
+                        self.assertEqual(listed[1], line)
+                        # A scene still furnishes the trade around the pack model.
+                        self.assertEqual(
+                            "With interior=retail in a scene, " in "\n".join(listed),
+                            model == "shop",
+                        )
+                        spec = {"model": model, "params": {"interior": "large"}}
+                        points = build(spec, pack)["groups"][0][0]
+                        self.assertEqual(max(y for _, y, _ in points), 4)
+                part = {"model": "shop", "params": {"interior": "retail"}}
+                if source == loose:
+                    data = build({"name": "Test", "parts": [part]}, pack)
+                    self.assertEqual(data["report"]["instances"], 3)
+
     def test_details_are_shared(self):
         self.assertEqual(DETAILS, ["low", "high", "max"])
 
