@@ -4,6 +4,7 @@ import math
 
 from .collisions import copy_boxes, proxies
 from .geometry import Build
+from .instances import ORIGIN, moved
 from .interior import furnish
 from .registry import expansion
 
@@ -63,6 +64,10 @@ def placements(part):
 
 def append_copy(target, child, transform):
     copy_boxes(target.collisions, child.collisions, transform)
+    target.instances.extend(
+        (model, groups, moved(placement, transform))
+        for model, groups, placement in child.instances
+    )
     dx, dy, dz, c, s, scale, cosine, sine, axis = transform
     for (points, faces, paint), (out, polys, materials) in zip(
         child.groups, target.groups, strict=True
@@ -143,6 +148,7 @@ def compose(
                 detail = ["low", "high", "max"].index(part.get("detail", default))
                 registry[part["model"]](child, detail, **part.get("params", {}))
                 child.validate(colors, budget)
+                child.instances = [(part["model"], child.groups, ORIGIN)]
                 if collisions:
                     child.collisions.extend(
                         proxies(part["model"], part.get("params", {}), child)

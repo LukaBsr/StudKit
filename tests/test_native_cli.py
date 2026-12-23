@@ -1,6 +1,8 @@
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -27,9 +29,31 @@ class NativeCLI(unittest.TestCase):
             folder = Path(out) / "Wayfarer"
             self.assertEqual(
                 {p.name for p in folder.iterdir()},
-                {"Wayfarer.glb", "Shapes.json", "Palette.png", "Collisions.json"},
+                {
+                    "Wayfarer.glb",
+                    "Shapes.json",
+                    "Palette.png",
+                    "Collisions.json",
+                },
             )
             self.assertEqual((folder / "Wayfarer.glb").read_bytes()[:4], b"glTF")
             self.assertEqual(
                 len(json.loads((folder / "Collisions.json").read_bytes())), 59
             )
+
+    def test_blender_receives_flat_geometry(self):
+        with tempfile.TemporaryDirectory() as out:
+            args = ["studkit", "examples/cloister.stud", "--out", out]
+            args += ["--mode", "export", "--blender", "blender"]
+            with (
+                patch("sys.argv", args),
+                patch("subprocess.run") as run,
+                redirect_stdout(io.StringIO()),
+            ):
+                main()
+            run.assert_called_once()
+            path = Path(out) / "Cloister" / "mesh.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            set(data), {"name", "palette", "glow", "groups", "triangles", "report"}
+        )

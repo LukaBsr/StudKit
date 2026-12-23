@@ -83,6 +83,8 @@ def main():
         except (ValueError, OSError, OverflowError, struct.error) as exc:
             parser.error(f"{a.recipe}: {exc}")
         return
+    # The Blender script joins everything and needs only the flat geometry.
+    data.pop("scene", None)
     if not a.blender:
         a.blender = shutil.which("blender")
     if not a.blender:
