@@ -3,109 +3,134 @@
 [![CI](https://github.com/LukaBsr/StudKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LukaBsr/StudKit/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-385573)](LICENSE)
 
-Build modular low-poly scenery for Roblox from StudScript or JSON recipes. Check geometry and export GLB, shape data, a palette and optional collisions with Python alone. Blender remains an optional route for editable scenes, FBX and rendered previews.
+StudKit turns short text recipes into low-poly buildings, streets and props for Roblox, exported as GLB files.
 
-![A two-bay stone arcade with brass inlays rendered by StudKit](docs/arcade.png)
+![A desert market square with stepped houses, a domed hall and a wind tower](docs/desert.png)
 
-## Shape solids
+## Install
 
-Use [chamfers, rounded edges and boolean operations](docs/solids.md) with StudScript, JSON or a Python pack. Install `.[solids]` for union, difference and intersection. A [carved example](examples/solids/carved.stud) demonstrates brass walls cut into iron.
-
-## Try the Rust prototype
-
-The [optional Rust worker](docs/rust.md) accelerates mesh preparation for native exports and recipe previews. Python remains the default. The public benchmark checks artifact parity and includes a streamed 1,048,576-triangle workload.
-
-## Use with Codex
-
-Install `.[mcp]` for the optional [local MCP server](docs/mcp.md). Discover recipes, validate and export models, inspect geometry and save offline previews. The [token benchmark](docs/mcp.md#token-comparison) compares equivalent CLI and MCP tasks.
-
-## Preview offline
+You need Python 3.10 or later and Git. StudKit has no other required dependencies. It is not on PyPI, so install it from a checkout.
 
 ```sh
-studkit examples/inns/wayfarer.stud --mode preview --out build
+git clone https://github.com/LukaBsr/StudKit.git
+cd StudKit
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install .
 ```
 
-Open a [standalone 3D preview](docs/preview.md) with camera controls, lighting, collision overlays and PNG capture. Add `--no-open` to skip launching the browser.
+On Windows, activate with `.venv\Scripts\activate` instead. If your system has no `python` command, create the environment with `python3`. You can also skip the last three lines, stay in the checkout and write `python -m studkit` wherever this page says `studkit`.
 
-## Furnish a two-storey inn
-
-[Generate a tavern](docs/interiors.md) with a bar, seating, stairs, guest rooms and
-simple collision boxes. Validate with `python -m studkit examples/inns/wayfarer.stud`.
-
-## Design a market
-
-[Build a port](docs/markets.md) with a repeatable mix of inns, shops, forges and towers.
-Run `python -m studkit examples/markets/port.stud` to check the full scene.
-
-## Generate a district
-
-Run `python -m studkit examples/districts/market.stud` to validate four halls, two sidewalks, lamps, benches and a square. See the [district guide](docs/districts.md) for sizing, budgets and source measurements.
-
-## Build your first arcade
-
-Use Python 3.10+ from the repository root. Geometry checks need no third-party packages.
+## Build the scene above
 
 ```sh
-python -m studkit examples/arcade.stud
-# Equivalent JSON input
-python -m studkit examples/arcade.json
-# arcade 1620 triangles
-python -m studkit examples/arcade.stud --mode native
+studkit examples/desert/bazaar.stud --mode preview
 ```
 
-Open `build/arcade/arcade.glb` in a glTF viewer. The [native export guide](docs/native.md)
-covers scale, color, collision files, benchmarks and optional Blender workflows.
+This opens a 3D view in your browser. Drag to orbit and scroll to zoom. The page is saved as `build/Bazaar/Bazaar.html` and works offline.
 
-## StudScript
+## Get a model into Roblox Studio
 
-Save this as `gallery.stud` for five bays at maximum detail.
+Export a furnished two-storey inn.
+
+```sh
+studkit examples/inns/wayfarer.stud --mode native
+```
+
+`build/Wayfarer/` now holds these files.
+
+| File | Use |
+| --- | --- |
+| `Wayfarer.glb` | The model with its colors, ready to import |
+| `Wayfarer.studio.luau` | Script that adds the collision boxes in Studio |
+| `Collisions.json` | The same boxes as data |
+| `Palette.png` | The color texture, already embedded in the GLB |
+| `Shapes.json` | Vertices and triangles for your own tools |
+
+1. In Studio, choose File > Import and select the GLB. Set Scale Unit to Studs and leave Merge Meshes off.
+2. Select the imported Model.
+3. Open Window > Script > Command Bar, paste the content of `Wayfarer.studio.luau` and run it.
+
+The script adds invisible boxes for floors, walls, stairs and furniture and leaves the doorways open. It then turns off collisions on the visual meshes. The [Studio guide](docs/studio.md) lists all import settings and a checklist.
+
+**The import and the script have not been tried in Roblox Studio yet.** The script's calculations are tested outside Studio. Reports with your Studio version are welcome in the [issues](https://github.com/LukaBsr/StudKit/issues).
+
+## Write your own recipe
+
+Save this as `potions.stud`.
 
 ```text
-arcade 5 max
+building Potions {
+  shop awning=true timber=true accent=purple pane=frost
+  collisions automatic
+  require triangles <= 10000
+}
 ```
 
-Run `python -m studkit gallery.stud` to validate all 4,956 triangles. The JSON example below also names the output and changes the palette.
-
-## Generate a complete hall
-
-![Five-bay library generated in Blender](docs/library.png)
-
-    python -m studkit examples/hall.stud
-
-A single `hall` recipe builds a floor, walls, a clear entrance, pointed windows and a pitched roof. Add furniture, a spire or a different footprint. See the [hall guide](docs/halls.md) for all parameters and collision setup.
-
-## Compose a scene
-
-Place multiple models, repeat them in a line and enforce a global budget. A [12-instance cloister](examples/cloister.stud) demonstrates placement and rotation. See the [scene reference](docs/scenes.md) for the equivalent JSON fields, measurement units and validation limits.
-
-## Reuse a building design
-
-Build the base pavilion or select a named variation. Variables change placements inherited from the parent, and groups can be repeated around a center or reflected across an axis.
-
-    python -m studkit examples/families/pavilion.stud --variant Winter
-
-The [building family guide](docs/families.md) covers nested transforms and the matching JSON format. The [benchmark](docs/tokens.md) compares one shared design with four independent recipes.
-
-## Component catalogue
-
-| Recipe | Low | High | Max |
-| --- | ---: | ---: | ---: |
-| [Column](examples/column.json) | 116 | 156 | 196 |
-| [Arch](examples/arch.json) | 400 | 708 | 932 |
-| [Window](examples/window.json) | 408 | 756 | 960 |
-| [Arcade, two bays](examples/arcade.json) | 876 | 1,620 | 2,136 |
-
-Counts are triangles. Each detail level is a separate build. Set `bays` from 1 to 5 to share piers across openings. Try this five-bay version with a warmer stone palette.
-
-```json
-{"model":"arcade","name":"Gallery","detail":"max","budget":5000,"params":{"bays":5},"palette":{"slate":"806954"}}
+```sh
+studkit potions.stud
+studkit potions.stud --mode preview
+studkit potions.stud --mode native
 ```
 
-## Project
+The first command checks the recipe and prints its size, 4,468 triangles, without writing files. Change `purple` to `red`, add `chimney=true` or put `low` after `shop` for fewer triangles, then run it again.
 
-- [StudScript reference](docs/studscript.md) Ã‚· [Token measurements](docs/tokens.md) Ã‚· [Changelog](CHANGELOG.md)
-- [Recipes, private packs and export](docs/recipes.md)
-- [Open issues](https://github.com/LukaBsr/StudKit/issues) Ãƒâ€šÃ‚· [Contributing](CONTRIBUTING.md) Ãƒâ€šÃ‚· [Security](SECURITY.md)
-- [MIT license](LICENSE)
+The `collisions automatic` line adds the boxes and the Studio script. Without it, an export has neither.
 
-StudKit is in early development. Keep production art in separate packs. Only load Python packs you trust. No Roblox login or automatic publishing is involved.
+List every model, or the parameters of one.
+
+```sh
+studkit --models
+studkit --models shop
+```
+
+Recipes can also be written in JSON. [Scenes](docs/scenes.md) place and repeat several models, and [families](docs/families.md) keep variants of one design in one file.
+
+## Use with a coding agent
+
+The optional MCP server lets an agent find recipes and models, check and export them, and save previews. It runs locally and only reads recipes below the folder you choose.
+
+```sh
+python -m pip install ".[mcp]"
+codex mcp add studkit -- studkit-mcp --root "/absolute/path/to/models"
+```
+
+The second line registers it with Codex. In other clients, use `studkit-mcp` with the same arguments as a stdio server. See the [MCP guide](docs/mcp.md).
+
+## Guides
+
+| Topic | Pages |
+| --- | --- |
+| Recipes | [StudScript](docs/studscript.md), [JSON fields and Python packs](docs/recipes.md), [models and parameters](docs/catalog.md) |
+| Composition | [Scenes](docs/scenes.md), [families and variants](docs/families.md) |
+| Buildings | [Halls](docs/halls.md), [inns and furniture](docs/interiors.md), [shops, forges, towers and markets](docs/markets.md), [districts and streets](docs/districts.md), [desert buildings](docs/desert.md) |
+| Shapes | [Bevels and boolean operations](docs/solids.md) |
+| Output | [Native export and Blender modes](docs/native.md), [offline preview](docs/preview.md), [collisions in Studio](docs/studio.md), [upload to Roblox](docs/publish.md) |
+| Tools and measurements | [MCP server](docs/mcp.md), [Rust worker](docs/rust.md), [recipe length in tokens](docs/tokens.md) |
+| Project | [Changelog](CHANGELOG.md), [releases](docs/releasing.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md) |
+
+## Requirements and limits
+
+- StudKit is in early development. Automated checks run on Linux and Windows with Python 3.10 and 3.13.
+- The preview needs a browser with WebGL 2. Blender 5.3 is only needed for editable scenes, FBX and rendered images.
+- Boolean operations need the `solids` extra. The Rust worker is optional, and Python remains the default.
+- A recipe may use 5,000 triangles unless it sets its own limit. Some buildings have a higher default. Check performance on your target devices.
+- Desert buildings and models from your own packs have no automatic collisions yet.
+- StudKit makes scenery, not scripts, NPCs or working seats.
+- Python packs run as code on your machine, even during a check. Only load packs you trust, and keep production art in separate packs.
+
+Nothing is published automatically and no Roblox login is needed. The optional [upload command](docs/publish.md) sends one GLB with your own API key, only when you run it. It has not been tried against the live Roblox service.
+
+## Development
+
+```sh
+python -m pip install -e ".[dev]"
+python -m unittest discover -s tests
+python -m ruff check .
+```
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+[MIT](LICENSE)

@@ -1,6 +1,26 @@
 # Changelog
 
-## 0.13.0 — Unreleased
+## 0.15.0 — Unreleased
+
+- List models and their parameters with `studkit --models [MODEL]` or the MCP `catalog` tool. The MCP `recipes` tool now covers nested folders.
+- Name the offending value in recipe errors and suggest the closest valid name.
+- Cut convex quads directly in Python. Files stay byte-identical, and mesh preparation is more than twice as fast on five public examples.
+- Add `--trim-hidden` to native and preview modes. It leaves faces enclosed by other solid parts out of the GLB, 26 to 33% of the triangles in the main examples. Default output is unchanged.
+- Add a desert family with `adobe`, `dome`, `windtower` and `stall` models and a bazaar scene.
+- Test the Blender modes against native shapes. The export script can be imported without Blender, and its output is unchanged.
+- Add a release workflow that builds and checks archives from version tags and tests the wheel on Linux, Windows and macOS.
+- Rewrite the README around a first result and move details to the guides.
+
+## 0.14.0 — Unreleased
+
+- Write a Studio script that attaches collision boxes and glow materials to an imported model, with native exports or `python -m studkit.studio`. It has not been run in Roblox Studio.
+- Generate collision boxes for halls, trades, streets, stonework, blocks and plain solids. Doorways, balconies and stairs stay passable. `district` blocks accept `collisions automatic`.
+- Refuse automatic collisions for a built-in model that a pack replaces, and remove the collision files of an earlier export when a recipe no longer asks for them.
+- Keep one node per model instance in native GLB scenes, share equal meshes and split meshes above 20,000 triangles. The command line reports mesh counts.
+- Add `studkit-publish` to upload one GLB through Open Cloud, with a dry run, a confirmation prompt and a key read only from the environment. It has not been run against the live service.
+- Move recipe building and the model registry out of the command line. Existing imports and output are unchanged.
+
+## 0.13.0
 
 - Add chamfered and rounded boxes with shared vertices and bounded segment counts.
 - Support optional material-aware union, difference and intersection through Manifold.

@@ -82,6 +82,9 @@ The same scenes with one mesh per layer had these values.
 Times are medians on a shared Linux machine with Python 3.13. They cover
 triangulation and encoding in memory, not building the recipe. Savings depend
 on repetition. The eight inns differ in paint or pitch, so few meshes repeat.
+Both tables predate the direct path for convex quads described below. In a
+later run on five examples, that path cut the median time to prepare meshes
+from 22 to 8 ms for the arcade and from 288 to 126 ms for Port.
 
 ## Leave out hidden faces
 
