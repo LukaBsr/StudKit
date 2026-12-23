@@ -1,0 +1,384 @@
+import io
+import json
+import math
+import os
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from studkit import studio
+from studkit.__main__ import build, load_recipe
+from studkit.native import artifacts
+from studkit.studio import studio_script
+
+LUAU = os.getenv("STUDKIT_TEST_LUAU") or shutil.which("luau")
+WAYFARER = Path("examples/inns/wayfarer.stud")
+IDENTITY = (1, 0, 0, 0, 1, 0, 0, 0, 1)
+
+
+def small(**changes):
+    """An L-shaped layout whose layers fit only one orientation."""
+    points = [(-2, 0, -3), (4, 0, -3), (4, 5, 1), (9, 9, 9)]
+    glow = [(1, 1, 0), (2, 1, 0), (2, 3, 1)]
+    data = dict(
+        name="Small",
+        groups=[
+            (points, [(0, 1, 2)], ["slate"]),
+            (glow, [(0, 1, 2)], ["amber"]),
+        ],
+        collisions=[dict(name="wall", center=(1, 2.5, -1), size=(6, 5, 4))],
+    )
+    return {**data, **changes}
+
+
+class ScriptTests(unittest.TestCase):
+    def test_embedded_data(self):
+        script = studio_script(small())
+        self.assertIn('name="Small"', script)
+        # The unused fourth point must not enlarge the bounds.
+        self.assertIn("layers={Stone={-2,0,-3,4,5,1},Glow={1,1,0,2,3,1}}", script)
+        self.assertIn('{"wall",1,2.5,-1,6,5,4}', script)
+        self.assertNotIn("@@DATA@@", script)
+        self.assertEqual(script, studio_script(small()))
+
+    def test_empty_layer(self):
+        stone = small()["groups"][0]
+        script = studio_script(small(groups=[stone, ([], [], [])]))
+        self.assertIn("layers={Stone={-2,0,-3,4,5,1}}", script)
+
+    def test_strings_cannot_escape(self):
+        hostile = 'a"]]\n\\" .. error() --[[ é @@DATA@@'
+        box = dict(name=hostile, center=(0, 0, 0), size=(1, 1, 1))
+        script = studio_script(small(name=hostile, collisions=[box]))
+        literals = re.findall(r'"((?:[A-Za-z0-9]|\\[0-9]{3})+)"', script)
+        decoded = [
+            re.sub(
+                rb"\\([0-9]{3})",
+                lambda m: bytes([int(m[1])]),
+                text.encode(),
+            ).decode()
+            for text in literals
+        ]
+        self.assertEqual(decoded.count(hostile), 2)
+        self.assertNotIn("error() --", script)
+
+    def test_rejections(self):
+        box = small()["collisions"][0]
+        bad = [
+            dict(collisions=[]),
+            dict(groups=[([], [], []), ([], [], [])]),
+            dict(name=""),
+            dict(collisions=[{**box, "name": 3}]),
+            dict(collisions=[{**box, "size": (1, 0, 1)}]),
+            dict(collisions=[{**box, "size": (1, math.nan, 1)}]),
+            dict(collisions=[{**box, "size": (1, 1)}]),
+            dict(collisions=[{**box, "center": (math.inf, 0, 0)}]),
+            dict(collisions=[{**box, "center": (True, 0, 0)}]),
+            dict(collisions=[{**box, "center": ("1", 0, 0)}]),
+        ]
+        for changes in bad:
+            with self.subTest(changes), self.assertRaises(ValueError):
+                studio_script(small(**changes))
+        data = small()
+        del data["collisions"]
+        with self.assertRaises(ValueError):
+            studio_script(data)
+
+    def test_template_allows_a_single_line(self):
+        template = Path(studio.__file__).with_name("attach.luau")
+        text = template.read_text(encoding="utf-8")
+        self.assertEqual(text.count('"@@DATA@@"'), 1)
+        self.assertIsNone(re.search(r"--(?!\[\[)", text))
+
+    def test_command(self):
+        with tempfile.TemporaryDirectory() as out:
+            args = ["studio", str(WAYFARER), "--out", out]
+            with patch("sys.argv", args), redirect_stdout(io.StringIO()):
+                studio.main()
+            written = Path(out) / "Wayfarer" / "Wayfarer.studio.luau"
+            expected = studio_script(build(load_recipe(WAYFARER)))
+            self.assertEqual(written.read_bytes(), expected.encode("utf-8"))
+            args[1] = "examples/arch.json"
+            with patch("sys.argv", args), redirect_stderr(io.StringIO()) as error:
+                with self.assertRaises(SystemExit):
+                    studio.main()
+            self.assertIn("collisions automatic", error.getvalue())
+
+
+def rotation(axis, degrees):
+    """Row-major matrix for a turn around any axis."""
+    norm = math.hypot(*axis)
+    x, y, z = (value / norm for value in axis)
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    t = 1 - c
+    return (
+        *(t * x * x + c, t * x * y - s * z, t * x * z + s * y),
+        *(t * x * y + s * z, t * y * y + c, t * y * z - s * x),
+        *(t * x * z - s * y, t * y * z + s * x, t * z * z + c),
+    )
+
+
+def turned(m, point):
+    return [sum(m[row * 3 + k] * point[k] for k in range(3)) for row in range(3)]
+
+
+def glb_meshes(content):
+    """Return (name, minimum, maximum) for each node of a native GLB."""
+    length = struct.unpack_from("<I", content, 12)[0]
+    asset = json.loads(content[20 : 20 + length])
+    result = []
+    for node in asset["nodes"]:
+        for primitive in asset["meshes"][node["mesh"]]["primitives"]:
+            accessor = asset["accessors"][primitive["attributes"]["POSITION"]]
+            result.append((node["name"], accessor["min"], accessor["max"]))
+    return result
+
+
+def layer_meshes(data):
+    return [
+        (data["name"] + suffix, *bounds(points, faces))
+        for suffix, (points, faces, _) in zip(("Stone", "Glow"), data["groups"])
+        if faces
+    ]
+
+
+def bounds(points, faces):
+    used = [points[index] for face in faces for index in face]
+    return [[fn(p[axis] for p in used) for axis in range(3)] for fn in (min, max)]
+
+
+def imported(meshes, frame=IDENTITY, position=(0, 0, 0), scale=1, baked=IDENTITY):
+    """Place meshes like an importer. A baked turn does not show in the CFrame."""
+    rows = []
+    for name, low, high in meshes:
+        center = turned(baked, [(a + b) / 2 * scale for a, b in zip(low, high)])
+        size = [(b - a) * scale for a, b in zip(low, high)]
+        size = [abs(value) for value in turned(baked, size)]
+        world = [a + b for a, b in zip(turned(frame, center), position)]
+        values = ",".join(repr(value) for value in (*size, *world, *frame))
+        rows.append(f"{{{json.dumps(name)},{values}}}")
+    return "{" + ",".join(rows) + "}"
+
+
+@unittest.skipUnless(LUAU, "set STUDKIT_TEST_LUAU to a luau executable")
+class LuauTests(unittest.TestCase):
+    def run_script(self, script, meshes, before="", after="", runs=1, name="Import"):
+        mock = Path(__file__).with_name("studio_mock.luau")
+        source = "\n".join(
+            (
+                mock.read_text(encoding="utf-8"),
+                f"local ROOT = import({json.dumps(name)}, {meshes})",
+                before,
+                *([f"do\n{script}\nend"] * runs),
+                after,
+                "dump(ROOT)",
+            )
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "test.luau"
+            path.write_text(source, encoding="utf-8")
+            result = subprocess.run(
+                [LUAU, str(path)], capture_output=True, encoding="utf-8", timeout=30
+            )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        lines = [line.split("\t") for line in result.stdout.splitlines()]
+        boxes = [line for line in lines if line[0] == "box"]
+        visuals = [line for line in lines if line[0] == "mesh"]
+        messages = [line for line in lines if line[0] not in ("box", "mesh")]
+        return boxes, visuals, messages
+
+    def check(self, data, boxes, frame=IDENTITY, position=(0, 0, 0), scale=1):
+        self.assertEqual(len(boxes), len(data["collisions"]))
+        for line, box in zip(boxes, data["collisions"]):
+            self.assertEqual(line[1:3], [box["name"], "Collisions"])
+            values = list(map(float, line[3].split()))
+            center = turned(frame, [value * scale for value in box["center"]])
+            expected = (
+                *(value * scale for value in box["size"]),
+                *(a + b for a, b in zip(center, position)),
+                *frame,
+            )
+            for value, target in zip(values, expected, strict=True):
+                self.assertAlmostEqual(value, target, places=3)
+            self.assertEqual(line[4:6], ["true", "true"])
+            self.assertEqual(line[8], "1")
+
+    def refused(self, script, meshes, text, **options):
+        boxes, visuals, messages = self.run_script(script, meshes, **options)
+        self.assertEqual(boxes, [])
+        self.assertTrue(all(line[4] == "nil" for line in visuals))
+        self.assertEqual(len(messages), 1, messages)
+        self.assertEqual(messages[0][0], "warn")
+        self.assertIn(text, messages[0][1])
+
+    def test_native_import(self):
+        data = build(load_recipe(WAYFARER))
+        meshes = glb_meshes(artifacts(data)["Wayfarer.glb"])
+        script = studio_script(data)
+        for frame, position, scale in (
+            (IDENTITY, (0, 0, 0), 1),
+            (IDENTITY, (120, -7.5, 33), 1),
+            (rotation((0, 1, 0), 180), (4, 0, 8), 1),
+            (rotation((1, 2, -0.5), 37), (-80, 12, 5), 0.28),
+            (rotation((0, 1, 0), 90), (0, 3, 0), 3.571),
+        ):
+            with self.subTest(position=position, scale=scale):
+                boxes, visuals, messages = self.run_script(
+                    script, imported(meshes, frame, position, scale)
+                )
+                self.check(data, boxes, frame, position, scale)
+                warnings = [m[1] for m in messages if m[0] == "warn"]
+                self.assertEqual(len(warnings), int(scale != 1), warnings)
+                for line in visuals:
+                    self.assertEqual(line[4:8], ["true", "false", "false", "false"])
+                    glow = "Neon" if line[1].endswith("Glow") else "Plastic"
+                    self.assertEqual(line[9], "Material." + glow)
+
+    def test_split_meshes(self):
+        data = small()
+        (stone, low, high), glow = layer_meshes(data)
+        meshes = [
+            ("Small_1Stone", low, [1, 5, 1]),
+            ("Small_2Stone", [1, 0, -3], high),
+            glow,
+        ]
+        boxes, _, messages = self.run_script(studio_script(data), imported(meshes))
+        self.check(data, boxes)
+        self.assertEqual(len(messages), 3)
+        self.assertIn("attached 1 box(es) to Import", messages[-1][0])
+
+    def test_rerun_replaces_boxes_in_one_step_each(self):
+        data = small()
+        boxes, _, messages = self.run_script(
+            studio_script(data), imported(layer_meshes(data)), runs=3
+        )
+        self.check(data, boxes)
+        self.assertEqual(
+            [m for m in messages if m[0] in ("begin", "finish")],
+            [["begin", "StudKitCollisions"], ["finish", "Commit"]] * 3,
+        )
+
+    def test_single_line_script(self):
+        data = small()
+        boxes, _, _ = self.run_script(
+            studio_script(data).replace("\n", " "), imported(layer_meshes(data))
+        )
+        self.check(data, boxes)
+
+    def test_baked_turn(self):
+        data = small()
+        for degrees in (90, 180, 270):
+            turn = tuple(round(v) for v in rotation((0, 1, 0), degrees))
+            meshes = imported(layer_meshes(data), baked=turn, position=(1, 2, 3))
+            boxes, _, messages = self.run_script(studio_script(data), meshes)
+            self.check(data, boxes, turn, (1, 2, 3))
+            self.assertIn("turned by the import", messages[-1][1])
+
+    def test_ambiguous_turn(self):
+        stone = ([(-2, 0, -2), (2, 0, -2), (2, 5, 2)], [(0, 1, 2)], ["slate"])
+        data = small(groups=[stone, ([], [], [])])
+        meshes = imported(layer_meshes(data))
+        script = studio_script(data)
+        boxes, _, messages = self.run_script(script, meshes)
+        self.check(data, boxes)
+        self.assertIn("another orientation", messages[-1][1])
+
+        quarter = tuple(round(v) for v in rotation((0, 1, 0), 90))
+        forced = script.replace("local YAW = nil", "local YAW = 90")
+        boxes, _, messages = self.run_script(forced, meshes)
+        self.check(data, boxes, quarter)
+        self.assertNotIn("warn", [m[0] for m in messages])
+        self.refused(
+            script.replace("local YAW = nil", "local YAW = 45"), meshes, "YAW must"
+        )
+
+        tipped = imported(
+            layer_meshes(data),
+            baked=tuple(round(v) for v in rotation((1, 0, 0), 90)),
+        )
+        self.refused(script, tipped, "several orientations")
+
+    def test_unknown_names(self):
+        data = small()
+        meshes = [("Mesh", *corners) for _, *corners in layer_meshes(data)]
+        boxes, visuals, messages = self.run_script(
+            studio_script(data), imported(meshes), name="WayfarerGlow"
+        )
+        self.check(data, boxes)
+        self.assertEqual({line[9] for line in visuals}, {"Material.Plastic"})
+        self.assertIn("no glow material", messages[-1][1])
+
+    def test_extra_mesh_is_left_alone(self):
+        data = small()
+        meshes = [("Prop", [50, 0, 0], [60, 9, 9]), *layer_meshes(data)]
+        boxes, visuals, messages = self.run_script(
+            studio_script(data), imported(meshes)
+        )
+        self.check(data, boxes)
+        self.assertEqual(visuals[0][4], "nil")
+        self.assertIn("1 other MeshParts", messages[-1][1])
+
+    def test_refusals(self):
+        data = small()
+        script = studio_script(data)
+        stone, glow = layer_meshes(data)
+        good = imported([stone, glow])
+        stretched = (stone[0], stone[1], [4, 6, 1])
+        self.refused(script, imported([stretched, glow]), "do not match")
+        shifted = (glow[0], [1, 2, 0], [2, 4, 1])
+        self.refused(script, imported([stone, shifted]), "do not match")
+        self.refused(script, imported([stone]), "same Glow meshes")
+        self.refused(script, "{}", "no MeshPart")
+        self.refused(script, good, "exactly one Model", before="select_items()")
+        self.refused(
+            script,
+            good,
+            "exactly one Model",
+            before='select_items(Instance.new("Workspace"))',
+        )
+        self.refused(script, good, "stop the playtest", before="RUNNING = true")
+        self.refused(script, imported([stone, glow], scale=1000), "size range")
+        self.refused(
+            script,
+            good,
+            "already has its own Collisions",
+            before='local own = Instance.new("Folder")\n'
+            'own.Name = "Collisions"\nown.Parent = ROOT',
+        )
+
+    def test_undo_recording(self):
+        data = small()
+        script, meshes = studio_script(data), imported(layer_meshes(data))
+        boxes, _, messages = self.run_script(script, meshes, before="RECORDING = nil")
+        self.check(data, boxes)
+        self.assertNotIn("finish", [m[0] for m in messages])
+        self.assertIn("Command Bar", messages[-1][0])
+
+        boxes, _, messages = self.run_script(
+            script, meshes, before='FAIL = "Transparency"', after="FAIL = nil"
+        )
+        self.assertEqual(boxes, [])
+        self.assertIn(["finish", "Cancel"], messages)
+        self.assertIn("simulated failure", messages[-1][1])
+
+    def test_hostile_name(self):
+        box = dict(name='x"\n]] é', center=(0, 0, 0), size=(1, 1, 1))
+        data = small(collisions=[box])
+        after = (
+            "local box = ROOT:GetChildren()[3]:GetChildren()[1]\n"
+            'assert(box.Name == "x\\"\\n]] \\195\\169")\nbox.Name = "checked"'
+        )
+        boxes, _, _ = self.run_script(
+            studio_script(data), imported(layer_meshes(data)), after=after
+        )
+        self.assertEqual(boxes[0][1], "checked")
+
+
+if __name__ == "__main__":
+    unittest.main()
