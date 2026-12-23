@@ -3,107 +3,19 @@
 import argparse
 import json
 import os
-import re
-import runpy
 import shutil
 import struct
 import subprocess
 from pathlib import Path
 
-from .constraints import inspect_mesh
-from .families import select
-from .geometry import Build
+from .geometry import Build as Build
 from .native import artifacts
+from .pipeline import build as build
+from .pipeline import load_recipe as load_recipe
 from .preview import preview
-from .registry import BUDGETS, COLORS, DEFAULT_BUDGET, GLOW, expansion, generators
+from .registry import COLORS as COLORS
+from .registry import GLOW as GLOW
 from .registry import block as block
-from .scene import compose
-from .studscript import parse
-from .variables import resolve
-
-
-def build(spec, pack=None, *, variant=None):
-    spec = select(spec, variant)
-    if "parts" in spec:
-        spec = resolve(spec)
-    scene = "parts" in spec
-    allowed = {"name", "detail", "palette"} | (
-        {"parts", "require", "collisions"} if scene else {"model", "params", "budget"}
-    )
-    if set(spec) - allowed:
-        raise ValueError("Unknown recipe field")
-    model = None if scene else spec["model"]
-    name = spec["name"] if scene else spec.get("name", model)
-    if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
-        raise ValueError("Invalid model name")
-    colors = COLORS.copy()
-    registry = generators()
-    if pack:
-        plugin = runpy.run_path(str(pack))
-        registry.update(plugin["MODELS"])
-        colors.update(plugin.get("COLORS", {}))
-    colors.update(spec.get("palette", {}))
-    if not all(re.fullmatch("[0-9a-fA-F]{6}", s) for s in colors.values()):
-        raise ValueError("Expected RGB hex")
-    detail = ["low", "high", "max"].index(spec.get("detail", "high"))
-    b = Build(name, GLOW)
-    report = {}
-    if scene:
-        req = spec.get("require", {})
-        if not isinstance(req, dict):
-            raise ValueError("expected requirements object")
-        budget = req.get("triangles", DEFAULT_BUDGET)
-        if type(budget) is not int or budget < 1:
-            raise ValueError("invalid triangle budget")
-        if "collisions" in spec and spec["collisions"] != "automatic":
-            raise ValueError("expected automatic collisions")
-        instances = compose(
-            b,
-            spec["parts"],
-            registry,
-            colors,
-            budget,
-            spec.get("detail", "high"),
-            collisions="collisions" in spec,
-        )
-        report["report"] = {**inspect_mesh(b, req), "instances": instances}
-        if b.collisions:
-            report["collisions"] = [
-                dict(name=n, center=c, size=s) for n, c, s in b.collisions
-            ]
-            report["report"]["collision_boxes"] = len(b.collisions)
-    else:
-        if expansion(model) is None and model not in registry:
-            raise ValueError(f"Unknown model {model}")
-        budget = spec.get("budget", BUDGETS.get(model, DEFAULT_BUDGET))
-        if type(budget) is not int:
-            raise ValueError("Budget must be an integer")
-        if expansion(model):
-            compose(
-                b,
-                [dict(model=model, params=spec.get("params", {}))],
-                registry,
-                colors,
-                budget,
-                spec.get("detail", "high"),
-            )
-        else:
-            registry[model](b, detail, **spec.get("params", {}))
-        b.validate(colors, budget)
-    return dict(
-        name=name,
-        palette=colors,
-        glow=sorted(GLOW),
-        groups=b.groups,
-        triangles=b.triangles(),
-        **report,
-    )
-
-
-def load_recipe(path: Path):
-    """Preserve v0.1 JSON handling for every suffix except .stud."""
-    text = path.read_text(encoding="utf-8-sig")
-    return parse(text) if path.suffix.lower() == ".stud" else json.loads(text)
 
 
 def main():
