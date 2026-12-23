@@ -65,8 +65,11 @@ pack model that replaces a built-in one, even inside a furnished trade, market
 or district, since the built-in boxes would not follow its shape.
 Boxes stay axis-aligned, so any turn that is not a multiple of 90 degrees is
 rejected. This includes radial layouts other than one, two or four copies.
-Building blocks read the word `stairs` as an interior directive, so place
-the stairs component from a JSON scene.
+
+In a block, `stairs automatic` is the interior directive of a single inn. With
+a detail, a parameter or a transform, `stairs` is the component, as in
+`stairs width=6 at 0 0 14`. A line with only `stairs` places the component too,
+except right after a single inn, where it is refused as ambiguous.
 
 Read Collisions.json as an array of name, center and size records. Values
 are XYZ triples in local Y-up studs. In Studio, disable collision on visual

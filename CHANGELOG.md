@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Expect the half turn that Studio applies to GLB imports. The Studio script no longer warns about it, and boxes of symmetric models such as `stairs` face the right way.
+- Accept the `stairs` component in building and scene blocks, including inside groups. `stairs automatic` still furnishes a single inn.
 
 ## 0.15.0 (2026-12-23)
 
