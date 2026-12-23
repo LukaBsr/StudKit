@@ -91,6 +91,10 @@ are not welded. Degenerate faces, intersecting polygon edges and edges shared
 by more than two faces can fail validation. Check custom generators at export
 time even if the basic recipe check succeeds.
 
+Clearly convex quads skip the projection and ear clipping. They give the
+same triangles, normals and file bytes as the general path. Thin quads,
+straight corners and anything invalid still take the general path.
+
 ## Other modes
 
 The default `check` validates the recipe without writing files.

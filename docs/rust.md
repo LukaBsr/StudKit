@@ -48,3 +48,14 @@ Linux x86-64 in Docker Desktop, Python 3.13.18, Rust 1.93 release build. Both ar
 | 64 grid tiles | Rust worker | 10,309.39 | 101,711 | 97.07 | 64,704 |
 
 The tiled workload exported 3.15 times as many triangles per second with the worker while using about 48% more sampled peak RSS. Startup varied between runs. Keep Python as the default for portability and use the worker where repeated export time justifies the extra process and memory. Recheck on the intended machine before choosing a backend.
+
+### After the convex quad path
+
+The reference run predates the direct triangulation of convex quads in Python. The same runner was repeated on 23 December 2026 on a shared 4-core Linux x86-64 virtual machine (Intel Xeon, 2.10 GHz) with Python 3.13.18. Artifact digests matched the worker and the previous Python code. Arcade is the range of two runs and the grid is a single run. Compare the columns with each other, not with the table above.
+
+| Public input | Python before (ms) | Python after (ms) | Rust worker (ms) |
+| --- | ---: | ---: | ---: |
+| Arcade | 24.75–26.81 | 14.47–18.37 | 10.01–11.50 |
+| 64 grid tiles | 15,847.48 | 8,084.01 | 5,377.81–5,465.68 |
+
+On this machine the worker exported the grid 1.5 times as fast as Python, down from 2.9 times before the change. Memory use was not compared.
