@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 from .geometry import Build as Build
+from .glb import mesh_summary
 from .native import artifacts
 from .pipeline import build as build
 from .pipeline import load_recipe as load_recipe
@@ -82,6 +83,12 @@ def main():
                 (target / filename).write_bytes(content)
         except (ValueError, OSError, OverflowError, struct.error) as exc:
             parser.error(f"{a.recipe}: {exc}")
+        summary = mesh_summary(files[data["name"] + ".glb"])
+        if "scene" in data or summary["meshes"] > 2:
+            print(
+                "{meshes} meshes placed {placed} times, "
+                "largest {largest} triangles".format(**summary)
+            )
         return
     # The Blender script joins everything and needs only the flat geometry.
     data.pop("scene", None)

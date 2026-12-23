@@ -2,6 +2,7 @@ import importlib.util
 import os
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from studkit.geometry import Build
 from studkit.native import artifacts
@@ -31,9 +32,16 @@ class WorkerTests(unittest.TestCase):
             )
 
     def test_artifacts(self):
-        for recipe in ("examples/arcade.stud", "examples/inns/wayfarer.stud"):
+        for recipe, layers in (
+            ("examples/arcade.stud", 1),
+            ("examples/inns/wayfarer.stud", 2),
+            ("examples/markets/port.stud", 2),
+        ):
             data = build(load_recipe(Path(recipe)))
-            a, b = artifacts(data), artifacts(data, worker=self.worker)
+            a = artifacts(data)
+            with patch.object(self.worker, "_run", wraps=self.worker._run) as run:
+                b = artifacts(data, worker=self.worker)
+            self.assertEqual(run.call_count, layers)
             self.assertEqual(a.keys(), b.keys())
             for key in a:
                 self.assertTrue(a[key] == b[key], key)

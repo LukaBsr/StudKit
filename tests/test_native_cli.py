@@ -24,6 +24,7 @@ class NativeCLI(unittest.TestCase):
                 patch("sys.argv", args),
                 patch("subprocess.run", side_effect=AssertionError),
                 patch("shutil.which", side_effect=AssertionError),
+                redirect_stdout(io.StringIO()) as output,
             ):
                 main()
             folder = Path(out) / "Wayfarer"
@@ -35,6 +36,11 @@ class NativeCLI(unittest.TestCase):
                     "Palette.png",
                     "Collisions.json",
                 },
+            )
+            lines = output.getvalue().splitlines()
+            self.assertEqual(lines[0], "Wayfarer 10748 triangles")
+            self.assertEqual(
+                lines[2], "15 meshes placed 20 times, largest 6236 triangles"
             )
             self.assertEqual((folder / "Wayfarer.glb").read_bytes()[:4], b"glTF")
             self.assertEqual(

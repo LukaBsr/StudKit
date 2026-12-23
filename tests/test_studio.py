@@ -129,14 +129,17 @@ def turned(m, point):
 
 
 def glb_meshes(content):
-    """Return (name, minimum, maximum) for each node of a native GLB."""
+    """Return (name, minimum, maximum, instance node) for each mesh node of a scene."""
     length = struct.unpack_from("<I", content, 12)[0]
     asset = json.loads(content[20 : 20 + length])
     result = []
-    for node in asset["nodes"]:
-        for primitive in asset["meshes"][node["mesh"]]["primitives"]:
+    for root in asset["scenes"][0]["nodes"]:
+        instance = asset["nodes"][root]
+        for child in instance["children"]:
+            node = asset["nodes"][child]
+            (primitive,) = asset["meshes"][node["mesh"]]["primitives"]
             accessor = asset["accessors"][primitive["attributes"]["POSITION"]]
-            result.append((node["name"], accessor["min"], accessor["max"]))
+            result.append((node["name"], accessor["min"], accessor["max"], instance))
     return result
 
 
@@ -156,13 +159,25 @@ def bounds(points, faces):
 def imported(meshes, frame=IDENTITY, position=(0, 0, 0), scale=1, baked=IDENTITY):
     """Place meshes like an importer. A baked turn does not show in the CFrame."""
     rows = []
-    for name, low, high in meshes:
-        center = turned(baked, [(a + b) / 2 * scale for a, b in zip(low, high)])
-        size = [(b - a) * scale for a, b in zip(low, high)]
-        size = [abs(value) for value in turned(baked, size)]
+    for name, low, high, *instance in meshes:
+        center = [(a + b) / 2 for a, b in zip(low, high)]
+        size = [b - a for a, b in zip(low, high)]
+        axes, group = frame, ""
+        for node in instance:
+            _, y, _, w = node.get("rotation", (0, 0, 0, 1))
+            local = rotation((0, 1, 0), math.degrees(2 * math.atan2(y, w)))
+            factor = node.get("scale", [1])[0]
+            offset = node.get("translation", (0, 0, 0))
+            center = [a * factor + b for a, b in zip(turned(local, center), offset)]
+            size = [value * factor for value in size]
+            columns = [turned(frame, local[axis::3]) for axis in range(3)]
+            axes = [value for row in zip(*columns) for value in row]
+            group = f",group={json.dumps(node['name'])}"
+        center = turned(baked, [value * scale for value in center])
+        size = [abs(value * scale) for value in turned(baked, size)]
         world = [a + b for a, b in zip(turned(frame, center), position)]
-        values = ",".join(repr(value) for value in (*size, *world, *frame))
-        rows.append(f"{{{json.dumps(name)},{values}}}")
+        values = ",".join(repr(value) for value in (*size, *world, *axes))
+        rows.append(f"{{{json.dumps(name)},{values}{group}}}")
     return "{" + ",".join(rows) + "}"
 
 
@@ -219,7 +234,9 @@ class LuauTests(unittest.TestCase):
 
     def test_native_import(self):
         data = build(load_recipe(WAYFARER))
-        meshes = glb_meshes(artifacts(data)["Wayfarer.glb"])
+        files = artifacts(data)
+        meshes = glb_meshes(files["Wayfarer.glb"])
+        self.assertEqual(len({name for name, *_ in meshes}), 20)
         script = studio_script(data)
         for frame, position, scale in (
             (IDENTITY, (0, 0, 0), 1),

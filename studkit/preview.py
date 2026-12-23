@@ -5,7 +5,7 @@ import json
 import webbrowser
 from pathlib import Path
 
-from .native import artifacts
+from .native import model_glb
 
 
 def page(glb, boxes=()):
@@ -39,7 +39,7 @@ def preview(source, out, *, open_browser=True, worker=None):
         boxes = []
     else:
         name = source["name"]
-        glb = artifacts(source, worker=worker)[name + ".glb"]
+        glb = model_glb(source, worker=worker)
         boxes = source.get("collisions", [])
     html = page(glb, boxes)
     target = out.resolve() / name / (name + ".html")

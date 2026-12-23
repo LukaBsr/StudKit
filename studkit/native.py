@@ -3,6 +3,7 @@
 import json
 import struct
 import zlib
+from itertools import islice
 
 
 def triangle_uv(index):
@@ -41,7 +42,12 @@ def palette_png(colors):
 
 
 def prepare(data, *, worker=None):
-    """Triangulate once for all output formats, retaining both layer slots."""
+    """Triangulate every unique mesh once, in one request per layer.
+
+    Return RGB colors and, for each mesh, a (points, triangles) pair per layer.
+    A single model is its own only mesh. Anything that changes the exported
+    triangles belongs between this function and encode.
+    """
     from .triangulation import triangulate
 
     if worker is not None:
@@ -49,16 +55,64 @@ def prepare(data, *, worker=None):
     palette = data["palette"]
     colors = [list(bytes.fromhex(rgb)) for rgb in palette.values()]
     indices = {key: i for i, key in enumerate(palette)}
+    if "scene" in data:
+        meshes = [mesh["groups"] for mesh in data["scene"]["meshes"]]
+    else:
+        meshes = [data["groups"]]
+    result = [[] for _ in meshes]
+    for layer in zip(*meshes, strict=True):
+        points, faces, paint = [], [], []
+        for vertices, polygons, materials in layer:
+            offset = len(points)
+            points.extend(vertices)
+            faces.extend(
+                [tuple(offset + i for i in face) for face in polygons]
+                if offset
+                else polygons
+            )
+            paint.extend(materials)
+        triangles = iter(triangulate(points, faces, paint))
+        offset = 0
+        for target, (vertices, polygons, _) in zip(result, layer):
+            count = sum(len(face) - 2 for face in polygons)
+            target.append(
+                (
+                    vertices,
+                    [
+                        (a - offset, b - offset, c - offset, indices[m], normal)
+                        for a, b, c, m, normal in islice(triangles, count)
+                    ],
+                )
+            )
+            offset += len(vertices)
+    return colors, result
+
+
+def flatten(data, meshes):
+    """Return the whole model as one (points, triangles) pair per layer."""
+    order = [0]
+    if "scene" in data:
+        order = [item["mesh"] for item in data["scene"]["instances"]]
     layers = []
-    for points, faces, paint in data["groups"]:
-        tris = [
-            (a, b, c, indices[m], normal)
-            for a, b, c, m, normal in triangulate(points, faces, paint)
-        ]
-        layers.append((points, tris))
-    if sum(len(tris) for _, tris in layers) != data["triangles"]:
+    for layer, (points, _, _) in enumerate(data["groups"]):
+        offset, result = 0, []
+        for index in order:
+            vertices, triangles = meshes[index][layer]
+            result.extend(
+                [
+                    (a + offset, b + offset, c + offset, m, normal)
+                    for a, b, c, m, normal in triangles
+                ]
+                if offset
+                else triangles
+            )
+            offset += len(vertices)
+        if offset != len(points):
+            raise ValueError("scene instances differ from the model geometry")
+        layers.append((points, result))
+    if sum(len(triangles) for _, triangles in layers) != data["triangles"]:
         raise ValueError("native triangle count differs from recipe")
-    return colors, layers
+    return layers
 
 
 def shapes(name, colors, layers):
@@ -78,15 +132,32 @@ def compact(value):
     return json.dumps(value, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
-def artifacts(data, *, worker=None):
-    from .glb import glb_bytes
+def encode(data, meshes, png):
+    """Write prepared meshes to a GLB, with shared meshes for a scene."""
+    from .glb import glb_bytes, scene_bytes
 
-    colors, layers = prepare(data, worker=worker)
+    if "scene" not in data:
+        return glb_bytes(data["name"], meshes[0], png)
+    scene = data["scene"]
+    named = [(mesh["name"], layers) for mesh, layers in zip(scene["meshes"], meshes)]
+    return scene_bytes(data["name"], named, scene["instances"], png)
+
+
+def model_glb(data, *, worker=None):
+    """Return only the GLB of a build result."""
+    colors, meshes = prepare(data, worker=worker)
+    return encode(data, meshes, palette_png(colors))
+
+
+def artifacts(data, *, worker=None):
+    """Return every native file of a build result by name."""
+    name = data["name"]
+    colors, meshes = prepare(data, worker=worker)
     files = {
-        "Shapes.json": compact(shapes(data["name"], colors, layers)),
+        "Shapes.json": compact(shapes(name, colors, flatten(data, meshes))),
         "Palette.png": palette_png(colors),
     }
-    files[data["name"] + ".glb"] = glb_bytes(data["name"], layers, files["Palette.png"])
+    files[name + ".glb"] = encode(data, meshes, files["Palette.png"])
     if "collisions" in data:
         files["Collisions.json"] = compact(data["collisions"])
     return files
