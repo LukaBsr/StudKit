@@ -4,8 +4,8 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-from studkit.__main__ import build, load_recipe
 from studkit.native import artifacts
+from studkit.pipeline import build, load_recipe
 
 
 class NativeExamples(unittest.TestCase):

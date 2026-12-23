@@ -4,8 +4,8 @@ import json
 import re
 from pathlib import Path
 
-from studkit.__main__ import build
 from studkit.families import select
+from studkit.pipeline import build
 from studkit.studscript import parse
 from studkit.variables import resolve
 

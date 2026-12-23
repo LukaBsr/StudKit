@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from studkit.__main__ import build
+from studkit.pipeline import build
 
 
 class CoreTests(unittest.TestCase):

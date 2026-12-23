@@ -3,8 +3,10 @@
 import inspect
 from pathlib import Path
 
-from studkit.__main__ import COLORS, GLOW, Build, build, load_recipe
 from studkit.architecture import arcade
+from studkit.geometry import Build
+from studkit.pipeline import build, load_recipe
+from studkit.registry import COLORS, GLOW
 
 from .courtyard import court
 

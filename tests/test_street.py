@@ -1,8 +1,9 @@
 import unittest
 
-from studkit.__main__ import COLORS, GLOW, build
 from studkit.constraints import inspect_mesh
 from studkit.geometry import Build
+from studkit.pipeline import build
+from studkit.registry import COLORS, GLOW
 from studkit.street import bench, plaza, road, stairs, streetlamp
 from studkit.studscript import parse
 

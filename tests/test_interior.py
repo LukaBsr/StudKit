@@ -1,7 +1,7 @@
 import unittest
 
-from studkit.__main__ import build
 from studkit.interior import furnish, tavern
+from studkit.pipeline import build
 from studkit.studscript import parse
 
 

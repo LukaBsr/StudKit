@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from benchmarks.halls import compare
-from studkit.__main__ import build, load_recipe
+from studkit.pipeline import build, load_recipe
 
 
 class HallExamples(unittest.TestCase):

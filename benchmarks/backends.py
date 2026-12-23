@@ -9,8 +9,8 @@ import sys
 import time
 from pathlib import Path
 
-from studkit.__main__ import build, load_recipe
 from studkit.native import artifacts
+from studkit.pipeline import build, load_recipe
 from studkit.worker import RustWorker
 
 

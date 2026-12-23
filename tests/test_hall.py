@@ -1,8 +1,8 @@
 import unittest
 
-from studkit.__main__ import build
 from studkit.geometry import Build
 from studkit.hall import glass
+from studkit.pipeline import build
 from studkit.studscript import parse
 
 

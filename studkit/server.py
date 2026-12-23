@@ -9,9 +9,9 @@ import tempfile
 from pathlib import Path
 from typing import Literal
 
-from .__main__ import build, load_recipe
 from .capture import capture
 from .native import artifacts
+from .pipeline import build, load_recipe
 from .preview import preview
 
 
