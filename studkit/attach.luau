@@ -9,7 +9,8 @@ to keep ordinary shading, or nil to leave the material alone. ]]
 local GLOW_MATERIAL = Enum.Material.Neon
 
 --[[ Leave nil to work out the orientation. Set 0, 90, 180 or 270 to force a
-turn around the vertical axis when a symmetric model gets turned boxes. ]]
+turn from the exported orientation when a symmetric model gets turned boxes.
+A normal import is a turn of 180. ]]
 local YAW = nil
 
 --[[ Matrices hold nine numbers by row. Bounds hold three minima, three maxima. ]]
@@ -140,17 +141,19 @@ local function fit(layers, measured, turn)
 end
 
 --[[ Return the chosen fit and how many other turns also match, or nil and the
-number of turns that match when none can be preferred. ]]
+number of turns that match when none can be preferred. Studio turns the vertices
+of a GLB by 180 degrees around Y, so prefer that turn, then no turn. ]]
 local function align(layers, measured, yaw)
 	local matches = {}
-	for index, turn in turns(yaw) do
+	for _, turn in turns(yaw) do
 		local found = fit(layers, measured, turn)
 		if found then
-			found.unturned = index == 1
-			table.insert(matches, found)
+			local upright = turn[5] == 1
+			found.expected = yaw ~= nil or (upright and math.abs(turn[1]) == 1)
+			table.insert(matches, if upright and turn[1] == -1 then 1 else #matches + 1, found)
 		end
 	end
-	if #matches == 1 or (matches[1] and matches[1].unturned) then
+	if #matches == 1 or (matches[1] and matches[1].expected) then
 		return matches[1], #matches - 1
 	end
 	return nil, #matches
@@ -351,8 +354,8 @@ local function main()
 	if math.abs(found.scale - 1) > 0.001 then
 		complain("the model is not at its exported size. Set Scale Unit to Studs unless this is intended.")
 	end
-	if not found.unturned then
-		complain("the meshes were turned by the import. Check the entrance and stairs.")
+	if not found.expected then
+		complain("the import turned the meshes in an unusual way. Check the entrance and stairs.")
 	elseif matches > 0 then
 		complain("bounds alone also match another orientation. Check the entrance, or set YAW in this script.")
 	end
