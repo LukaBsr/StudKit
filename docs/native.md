@@ -24,7 +24,8 @@ Python precision. Exact face order and diagonals may differ from Blender.
 The GLB preserves the numeric coordinates of a stud. Viewers may interpret
 one unit as a meter. Check import scale before attaching collision boxes.
 The GLB contains visual layers only. Collision boxes remain in the companion
-file. Use fresh output directories when switching recipes or modes.
+file. Attach them in Studio with the [generated script](studio.md), which
+checks scale and alignment. Use fresh output directories when switching recipes or modes.
 
 ## Supported geometry
 
