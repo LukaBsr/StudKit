@@ -34,7 +34,7 @@ parser supplies a 40,000 triangle budget if omitted for this shorthand.
 A plain inn without an interior keeps the compact 0.7 layout. Scene
 components also support `shop interior=retail`, `forge interior=workshop`
 and `tower interior=guard` with optional seed. Those compact layouts
-add stock, storage or guard furnishings and require their own collisions.
+add stock, storage or guard furnishings, which get their own boxes.
 
 ## Pieces and collisions
 
@@ -42,10 +42,30 @@ Use table, chair, shelf, bed, barrel or counter as individual components.
 Each has a centered base at Y=0, faces +Z and accepts an accent palette key.
 The lodge component provides the large inn shell with stairs and partitions.
 
-The optional scene directive `collisions automatic` supports lodge, tavern
-and the six furnishings. Unsupported components and non-axis-aligned turns
-raise errors. Scale, translation, mirrors and quarter turns propagate to
+The optional directive `collisions automatic` works in building, scene and
+district blocks. In JSON scenes write `"collisions":"automatic"` next to
+parts. Single-model recipes do not accept it, so wrap the model in a
+building block. Scale, translation, mirrors and quarter turns propagate to
 boxes. Use a separate output directory per recipe to avoid stale exports.
+
+| Component | Boxes |
+| --- | --- |
+| hall, inn, forge, shop, tower | Floors, walls, open doorways, roof, counters and other large furnishings. See the [hall](halls.md) and [market](markets.md) guides |
+| tavern, lodge | Walls, floors, stairs, rails and partitions |
+| stairs | One box per step |
+| arch, arcade | One box per pier and one beam above the openings |
+| road, plaza, bench, streetlamp, column, window, block, solid | One bounding box |
+| the six furnishings | One bounding box |
+| district, market | The boxes of every expanded component |
+
+Windows are solid. Curved arch corners stay open above the piers. A solid
+with a boolean `op` and models from a local pack raise an error that names
+the model, because a bounding box could close their openings. Do not reuse a
+built-in name in a pack, since the boxes would follow the built-in layout.
+Boxes stay axis-aligned, so any turn that is not a multiple of 90 degrees is
+rejected. This includes radial layouts other than one, two or four copies.
+Building blocks read the word `stairs` as an interior directive, so place
+the stairs component from a JSON scene.
 
 Read Collisions.json as an array of name, center and size records. Values
 are XYZ triples in local Y-up studs. In Studio, disable collision on visual

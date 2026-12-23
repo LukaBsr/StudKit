@@ -35,6 +35,20 @@ The three-bay default without a spire or furniture uses 2,128 triangles on low, 
 
 The floor surface is 0.25 studs above ground. The central opening is five studs wide and 7.5 studs high above the surface. The front half of the hall leaves that central path clear. Account for the roof overhang and foundation beyond the nominal footprint.
 
-The exported meshes are visual geometry. A single box collider around the hall blocks the entrance. Disable collisions on the visual meshes in Studio. Use simple invisible boxes for the floor, rear and side walls, each side of the entrance, lintel and furniture. Place the front boxes outside the interval from -2.5 to +2.5 in local X. Center the lintel above Y = 7.75. Apply the same transform as the building.
+The exported meshes are visual geometry. A single box collider around the hall blocks the entrance. Disable collisions on the visual meshes in Studio and create invisible boxes from the generated file instead.
 
-Check passage with a character in Studio. Scripts, NPCs, trading interactions and gameplay are separate from the model. The generator builds a single storey.
+```studscript
+building Hall {
+  hall furnished=true
+  collisions automatic
+}
+```
+
+- Each storey has a floor box. Side and rear walls are one box each over the full height. Two boxes and one lintel per doorway leave the 5 by 7.5 stud opening clear. Windows are solid.
+- With `balcony=true` the upper doorways open onto a deck enclosed by three guard boxes. Without it the upper front wall is closed.
+- The roof is a stack of solid layers, each at most four studs tall. The lowest layer covers the walls completely, so no gap opens above them. Layer edges can stand up to four studs above the visible slope. The attic is solid and the roof overhang has no box.
+- The spire, study table and side benches use one bounding box each. Pilasters, sills and other trim have none.
+
+The default hall has 10 boxes. Three storeys with balconies have 22. The largest single-storey roof, seven bays at pitch 1.5, brings the total to 15.
+
+The tests move a 2 by 5 by 2 stud volume through the doorways of these boxes. They do not simulate a Roblox avatar. Check passage with a character in Studio. Scripts, NPCs, trading interactions and gameplay are separate from the model. Upper floors have no stairs between them.
