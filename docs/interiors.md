@@ -60,8 +60,9 @@ boxes. Use a separate output directory per recipe to avoid stale exports.
 
 Windows are solid. Curved arch corners stay open above the piers. A solid
 with a boolean `op` and models from a local pack raise an error that names
-the model, because a bounding box could close their openings. Do not reuse a
-built-in name in a pack, since the boxes would follow the built-in layout.
+the model, because a bounding box could close their openings. This includes a
+pack model that replaces a built-in one, even inside a furnished trade, market
+or district, since the built-in boxes would not follow its shape.
 Boxes stay axis-aligned, so any turn that is not a multiple of 90 degrees is
 rejected. This includes radial layouts other than one, two or four copies.
 Building blocks read the word `stairs` as an interior directive, so place

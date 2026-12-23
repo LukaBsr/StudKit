@@ -1,5 +1,6 @@
 import asyncio
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -80,6 +81,14 @@ class ServerTests(unittest.TestCase):
                 self.assertEqual(
                     (root / "build/block/block.glb").read_bytes()[:4], b"glTF"
                 )
+                scene = {"name": "Room", "parts": [{"model": "table"}]}
+                boxes = {"Collisions.json", "Room.studio.luau"}
+                for extra in ({"collisions": "automatic"}, {}):
+                    (root / "item.json").write_text(json.dumps({**scene, **extra}))
+                    files = await client.call_tool("export_native", args)
+                    self.assertFalse(files.isError)
+                    saved = {path.name for path in (root / "build/Room").iterdir()}
+                    self.assertEqual(saved & boxes, boxes if extra else set())
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

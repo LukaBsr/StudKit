@@ -1,5 +1,7 @@
 """Built-in models, palette and default triangle budgets."""
 
+from functools import cache
+
 from .architecture import MODELS
 from .district import layout
 from .facade import decorated
@@ -41,8 +43,8 @@ def block(b, detail):
     b.box("slate", (0, 1, 0), (2, 2, 2))
 
 
-def generators():
-    """Return a new name to generator mapping that a pack may extend."""
+@cache
+def _built_in():
     return {
         "block": block,
         "solid": solid_model,
@@ -57,6 +59,16 @@ def generators():
         **FURNITURE,
         **{key: decorated(key, fn) for key, fn in TRADES.items()},
     }
+
+
+def generators():
+    """Return a new name to generator mapping that a pack may extend."""
+    return dict(_built_in())
+
+
+def built_in(model, registry):
+    """Tell whether a name still draws the built-in model, not one from a pack."""
+    return model in _built_in() and registry.get(model) is _built_in()[model]
 
 
 def expansion(model):

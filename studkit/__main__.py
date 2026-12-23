@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .geometry import Build as Build
 from .glb import mesh_summary
-from .native import artifacts
+from .native import artifacts, outdated
 from .pipeline import build as build
 from .pipeline import load_recipe as load_recipe
 from .preview import preview
@@ -79,6 +79,8 @@ def main():
         try:
             files = artifacts(data, worker=worker)
             target.mkdir(exist_ok=True, parents=True)
+            for filename in outdated(data["name"], files):
+                (target / filename).unlink(missing_ok=True)
             for filename, content in files.items():
                 (target / filename).write_bytes(content)
         except (ValueError, OSError, OverflowError, struct.error) as exc:
@@ -97,10 +99,13 @@ def main():
     if not a.blender:
         parser.error("Set BLENDER or --blender to the Blender executable")
     target.mkdir(exist_ok=True, parents=True)
+    boxes = target / "Collisions.json"
     if "collisions" in data:
-        (target / "Collisions.json").write_text(
+        boxes.write_text(
             json.dumps(data["collisions"], separators=(",", ":")), encoding="utf-8"
         )
+    else:
+        boxes.unlink(missing_ok=True)
     path = target / "mesh.json"
     path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     subprocess.run(
