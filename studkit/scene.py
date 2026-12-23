@@ -5,8 +5,9 @@ import math
 from .collisions import copy_boxes, proxies
 from .geometry import Build
 from .instances import ORIGIN, moved
-from .interior import furnish
-from .registry import expansion
+from .interior import INTERIORS, furnish, furnished
+from .parameters import call, check_fields, detail_index, given_params
+from .registry import expansion, named_model
 
 MAX_INSTANCES = 256
 
@@ -113,22 +114,20 @@ def compose(
             allowed = PLACEMENT | (
                 {"parts"} if group else {"model", "detail", "params"}
             )
-            if set(part) - allowed:
-                raise ValueError("invalid instance fields")
+            check_fields("Unknown part field", part, allowed)
+            model = "group" if group else named_model(part, registry)
+            params = given_params(part)
             transforms = list(placements(part))
             count = len(transforms)
             if total + count > _limit:
                 raise ValueError("scene exceeds 256 instances")
-            child = Build("group" if group else part["model"], target.glow)
-            if (
-                not group
-                and part["model"] in ("inn", "shop", "forge", "tower")
-                and "interior" in part.get("params", {})
-            ):
-                parts_to_build = furnish(part["model"], **part["params"])
+            child = Build(model, target.glow)
+            if not group and model in INTERIORS and "interior" in params:
+                accepts = furnished(model, registry[model])
+                parts_to_build = call(model, furnish, params, model, accepts=accepts)
                 group = True
-            elif not group and (expand := expansion(part["model"])):
-                parts_to_build = expand(**part.get("params", {}))
+            elif not group and (expand := expansion(model)):
+                parts_to_build = call(model, expand, params)
                 group = True
             elif group:
                 parts_to_build = part["parts"]
@@ -145,14 +144,12 @@ def compose(
                     _limit=(_limit - total) // count,
                 )
             else:
-                detail = ["low", "high", "max"].index(part.get("detail", default))
-                registry[part["model"]](child, detail, **part.get("params", {}))
+                detail = detail_index(part.get("detail", default))
+                call(model, registry[model], params, child, detail)
                 child.validate(colors, budget)
-                child.instances = [(part["model"], child.groups, ORIGIN)]
+                child.instances = [(model, child.groups, ORIGIN)]
                 if collisions:
-                    child.collisions.extend(
-                        proxies(part["model"], part.get("params", {}), child)
-                    )
+                    child.collisions.extend(proxies(model, params, child))
                 instances = 1
             triangles += child.triangles() * count
             if triangles > budget:

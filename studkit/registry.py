@@ -7,6 +7,7 @@ from .furniture import FURNITURE
 from .hall import hall
 from .interior import lodge
 from .market import market
+from .parameters import shown, unknown
 from .solids import solid_model
 from .street import bench, plaza, road, stairs, streetlamp
 from .trades import TRADES
@@ -38,6 +39,7 @@ EXPANSIONS = {"district": layout, "market": market}
 
 
 def block(b, detail):
+    """A two-stud cube."""
     b.box("slate", (0, 1, 0), (2, 2, 2))
 
 
@@ -62,3 +64,16 @@ def generators():
 def expansion(model):
     """Return the function that expands a model into parts, or None."""
     return EXPANSIONS.get(model) if isinstance(model, str) else None
+
+
+def named_model(holder, registry):
+    """Return the model key of a recipe or part once it is known to exist."""
+    if "model" not in holder:
+        raise ValueError("expected a model or parts")
+    model = holder["model"]
+    if not isinstance(model, str):
+        raise ValueError(f"model must be a string, got {shown(model)}")
+    known = {**registry, **EXPANSIONS}
+    if model not in known:
+        raise ValueError(unknown("Unknown model", model, sorted(known)))
+    return model

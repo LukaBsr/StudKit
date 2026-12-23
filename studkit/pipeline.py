@@ -9,12 +9,29 @@ from .constraints import inspect_mesh
 from .families import select
 from .geometry import Build
 from .instances import share
-from .registry import BUDGETS, COLORS, DEFAULT_BUDGET, GLOW, expansion, generators
+from .interior import INTERIORS
+from .parameters import DETAILS as DETAILS
+from .parameters import (
+    accepted,
+    call,
+    check_fields,
+    detail_index,
+    given_params,
+    shown,
+    signature,
+)
+from .registry import (
+    BUDGETS,
+    COLORS,
+    DEFAULT_BUDGET,
+    GLOW,
+    expansion,
+    generators,
+    named_model,
+)
 from .scene import compose
 from .studscript import parse
 from .variables import resolve
-
-DETAILS = ["low", "high", "max"]
 
 
 def load_recipe(path: Path):
@@ -26,10 +43,12 @@ def load_recipe(path: Path):
 def build(spec, pack=None, *, variant=None):
     """Return the named palette, geometry groups and report of one recipe."""
     spec = _resolve(spec, variant)
+    registry, colors = sources(pack)
+    if "parts" not in spec:
+        named_model(spec, registry)
     name = _name(spec)
-    registry, colors = _sources(pack)
     _apply_palette(colors, spec)
-    detail = DETAILS.index(spec.get("detail", "high"))
+    detail = detail_index(spec.get("detail", "high"))
     b = Build(name, GLOW)
     report = {}
     if "parts" in spec:
@@ -50,39 +69,57 @@ def build(spec, pack=None, *, variant=None):
 
 def _resolve(spec, variant):
     """Select a family member, substitute variables and reject unknown fields."""
+    if not isinstance(spec, dict):
+        raise ValueError(f"expected a recipe object, got {shown(spec)}")
     spec = select(spec, variant)
     scene = "parts" in spec
     if scene:
         spec = resolve(spec)
-    allowed = {"name", "detail", "palette"} | (
-        {"parts", "require", "collisions"} if scene else {"model", "params", "budget"}
+    # Include let and parts for the hint, although neither can be unknown here.
+    allowed = {"name", "detail", "palette", "parts"} | (
+        {"let", "require", "collisions"} if scene else {"model", "params", "budget"}
     )
-    if set(spec) - allowed:
-        raise ValueError("Unknown recipe field")
+    check_fields("Unknown recipe field", spec, allowed)
     return spec
 
 
 def _name(spec):
-    name = spec["name"] if "parts" in spec else spec.get("name", spec["model"])
-    if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
-        raise ValueError("Invalid model name")
+    if "parts" in spec and "name" not in spec:
+        raise ValueError("a scene needs a name")
+    name = spec.get("name", spec.get("model"))
+    if not isinstance(name, str) or not re.fullmatch(
+        "[a-zA-Z][a-zA-Z0-9_]{0,47}", name
+    ):
+        raise ValueError(
+            f"Invalid model name {shown(name)}; use a letter, then up to 47 "
+            "letters, digits or underscores"
+        )
     return name
 
 
-def _sources(pack):
+def sources(pack=None):
     """Return generators and colors, extended by an optional trusted pack."""
     registry, colors = generators(), COLORS.copy()
     if pack:
         plugin = runpy.run_path(str(pack))
+        if "MODELS" not in plugin:
+            raise ValueError("the pack defines no MODELS mapping")
         registry.update(plugin["MODELS"])
         colors.update(plugin.get("COLORS", {}))
     return registry, colors
 
 
 def _apply_palette(colors, spec):
-    colors.update(spec.get("palette", {}))
-    if not all(re.fullmatch("[0-9a-fA-F]{6}", s) for s in colors.values()):
-        raise ValueError("Expected RGB hex")
+    palette = spec.get("palette", {})
+    if not isinstance(palette, dict):
+        raise ValueError(f"palette must be an object, got {shown(palette)}")
+    colors.update(palette)
+    for key, color in colors.items():
+        if not isinstance(color, str) or not re.fullmatch("[0-9a-fA-F]{6}", color):
+            raise ValueError(
+                f"Expected RGB hex for {shown(key)}, got {shown(color)}; "
+                "use six digits without #"
+            )
 
 
 def _build_scene(b, spec, registry, colors):
@@ -113,10 +150,8 @@ def _build_scene(b, spec, registry, colors):
 
 
 def _build_model(b, spec, registry, colors, detail):
-    model, params = spec["model"], spec.get("params", {})
+    model, params = spec["model"], given_params(spec)
     expands = expansion(model) is not None
-    if not expands and model not in registry:
-        raise ValueError(f"Unknown model {model}")
     budget = spec.get("budget", BUDGETS.get(model, DEFAULT_BUDGET))
     if type(budget) is not int:
         raise ValueError("Budget must be an integer")
@@ -124,5 +159,10 @@ def _build_model(b, spec, registry, colors, detail):
         part = dict(model=model, params=params)
         compose(b, [part], registry, colors, budget, spec.get("detail", "high"))
     else:
-        registry[model](b, detail, **params)
+        generator = registry[model]
+        if model in INTERIORS and "interior" in params:
+            accepts = signature(generator)
+            if accepts and "interior" not in accepted(accepts, 2):
+                raise ValueError(f"{model} takes an interior only as part of a scene")
+        call(model, generator, params, b, detail)
     b.validate(colors, budget)

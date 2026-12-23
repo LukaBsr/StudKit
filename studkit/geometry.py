@@ -13,6 +13,8 @@ class Build:
         self.groups = [([], [], []) for _ in range(2)]
 
     def add(self, m, verts, faces):
+        if not isinstance(m, str):
+            raise ValueError(f"expected a palette key, got {m!r}")
         v, f, c = self.groups[int(m in self.glow)]
         off = len(v)
         v.extend(verts)

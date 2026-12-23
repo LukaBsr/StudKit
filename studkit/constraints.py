@@ -3,6 +3,8 @@
 import math
 from collections import Counter
 
+from .parameters import unknown
+
 _LIMITS = ("triangles", "materials")
 _AXES = ("x", "y", "z")
 _SYMMETRY_DECIMALS = 6
@@ -23,7 +25,8 @@ def _validate_requirements(requirements):
             if value is not True:
                 raise ValueError("no_degenerate_faces constraint must be true")
         else:
-            raise ValueError(f"Unknown mesh constraint {name!r}")
+            known = (*_LIMITS, "symmetry", "no_degenerate_faces")
+            raise ValueError(unknown("Unknown mesh constraint", name, known))
 
 
 def _triangle_area(first, second, third):
