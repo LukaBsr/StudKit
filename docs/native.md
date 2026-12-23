@@ -55,9 +55,10 @@ command prints a line such as
   also applies to single models.
 
 Placed nodes match the coordinates in Shapes.json within float32 precision.
-Import into Studio was not tested, including whether it keeps shared meshes
-as one asset. The limit applies to each mesh. The recipe's triangle budget
-still covers the whole scene, and many separate meshes have their own cost.
+Studio 0.751 imported Wayfarer as 20 MeshParts with 20 different MeshIds, so it
+did not keep shared meshes as one asset. The limit applies to each mesh. The
+recipe's triangle budget still covers the whole scene, and many separate meshes
+have their own cost.
 
 | Scene | Triangles | Meshes | Placed | Largest mesh | GLB bytes | Export (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -5,7 +5,7 @@ The [release workflow](../.github/workflows/release.yml) builds one wheel and on
 ## Cut a release
 
 1. Set the version in `pyproject.toml`. Only final X.Y.Z versions are accepted.
-2. Change the matching CHANGELOG heading from `## X.Y.Z — Unreleased` to `## X.Y.Z — YYYY-MM-DD`. The section becomes the release notes.
+2. Change the matching CHANGELOG heading from `## X.Y.Z (Unreleased)` to `## X.Y.Z (YYYY-MM-DD)`. The section becomes the release notes.
 3. Merge both changes and wait for green checks on main.
 4. Start the Release workflow by hand from main. This dry run builds and tests the archives without creating a release. Download the `release` artifact to inspect them.
 5. Check the tag, then push it from the merged commit.
