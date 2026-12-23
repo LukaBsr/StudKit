@@ -8,6 +8,9 @@ building Market {
 }
 ```
 
+Run `python -m studkit examples/districts/market.stud` to check this recipe. It has
+four halls, two sidewalks, lamps, benches and a square.
+
 All lengths are in studs. The avenue runs along Z with the square at negative Z.
 The walking surface is at Y = 0. Both rows face inward. A district accepts
 the usual scene transforms. Its children count toward the 256-instance limit.

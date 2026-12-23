@@ -1,6 +1,6 @@
 # Offline viewer
 
-Run `studkit examples/arcade.stud --mode preview --out build`. Open the resulting HTML on any computer with WebGL 2. It embeds the geometry, palette and viewer. Treat it as a copy of the source geometry when sharing.
+Run `studkit examples/arcade.stud --mode preview --out build`. It opens the page in your default browser. Add `--no-open` to only write the file. The resulting HTML works on any computer with WebGL 2. It embeds the geometry, palette and viewer. Treat it as a copy of the source geometry when sharing.
 
 - StudScript and JSON inputs retain collision boxes. An existing StudKit native GLB can be previewed directly without sidecar collisions, including files from earlier versions. Other glTF layouts are unsupported.
 - Add `--trim-hidden` to inspect a recipe [without its hidden faces](native.md#leave-out-hidden-faces).
