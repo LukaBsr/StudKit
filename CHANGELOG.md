@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.15.0 — Unreleased
+## 0.15.0 (2026-12-23)
 
 - List models and their parameters with `studkit --models [MODEL]` or the MCP `catalog` tool. The MCP `recipes` tool now covers nested folders.
 - Name the offending value in recipe errors and suggest the closest valid name.
@@ -11,9 +11,9 @@
 - Add a release workflow that builds and checks archives from version tags and tests the wheel on Linux, Windows and macOS.
 - Rewrite the README around a first result and move details to the guides.
 
-## 0.14.0 — Unreleased
+## 0.14.0
 
-- Write a Studio script that attaches collision boxes and glow materials to an imported model, with native exports or `python -m studkit.studio`. It has not been run in Roblox Studio.
+- Write a Studio script that attaches collision boxes and glow materials to an imported model, with native exports or `python -m studkit.studio`. Checked in Roblox Studio with the Wayfarer example.
 - Generate collision boxes for halls, trades, streets, stonework, blocks and plain solids. Doorways, balconies and stairs stay passable. `district` blocks accept `collisions automatic`.
 - Refuse automatic collisions for a built-in model that a pack replaces, and remove the collision files of an earlier export when a recipe no longer asks for them.
 - Keep one node per model instance in native GLB scenes, share equal meshes and split meshes above 20,000 triangles. The command line reports mesh counts.
@@ -51,41 +51,41 @@
 - Add a Blender-free native mode for self-contained GLB, shape layers, PNG palettes and optional collision data.
 - Exercise public recipes and measure time, traced allocations and artifact sizes.
 
-## 0.8.0 — Merged
+## 0.8.0 (merged)
 
 - Furnish trade interiors with six medieval furniture models and seeded layouts.
 - Generate two-storey taverns with guest rooms, stairs and optional collision boxes.
 - Compare complete inn recipes, triangle counts and packed geometry estimates.
 
-## 0.7.0 — Merged
+## 0.7.0 (merged)
 
 - Generate inns, forges, shops and towers with optional storefront details.
 - Compose themed markets from seeded trade counts in JSON and StudScript.
 - Compare three equivalent port scenes before counting source tokens.
 
-## 0.6.0 — Merged
+## 0.6.0 (merged)
 
 - Stack up to three hall floors with optional balconies.
 - Compose streets, stairs and furniture or generate an entire two-sided avenue.
 - Check district parity across three recipes and measure source length in CI.
 
-## 0.5.0 — Merged
+## 0.5.0 (merged)
 
 - Added complete, parametric single-storey halls with fitted roofs, windows and optional interiors.
 - Verified entrance clearance and added a component assembly benchmark.
 
-## 0.4.0 — Merged
+## 0.4.0 (merged)
 
 - Added scalar bindings and in-document inheritance with CLI member selection.
 - Added nested transforms, radial repetition and mirrored geometry with reversed winding.
 - Added an equivalent-output benchmark for four pavilion variants.
 
-## 0.3.0 — Merged
+## 0.3.0 (merged)
 
 - Introduced scene composition, placement, linear repetition and global validation.
 - Added mesh measurements and the public cloister benchmark.
 
-## 0.2.0 — Merged
+## 0.2.0 (merged)
 
 - Added single-model StudScript recipes, parser diagnostics and named arguments for local packs.
 - Kept the JSON loader and shared validation, rendering and export behavior.
