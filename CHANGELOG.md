@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.16.0 (2026-12-24)
 
-- Expect the half turn that Studio applies to GLB imports. The Studio script no longer warns about it, and boxes of symmetric models such as `stairs` face the right way.
+- Expect the half turn that Studio applies to GLB imports. The Studio script no longer warns about it, and boxes of symmetric models such as `stairs` face the right way. Checked in Roblox Studio.
 - Accept the `stairs` component in building and scene blocks, including inside groups. `stairs automatic` still furnishes a single inn.
-- Generate collision boxes for the desert models. The bazaar example uses them, with its tower and one house moved to free two entrances.
+- Generate collision boxes for the desert models. The bazaar example uses them, with its tower and one house moved to free two entrances. Checked in Roblox Studio.
+- Move the terrace cloth of one-storey houses forward, so its posts leave the top of the outside stairs free.
+- Refresh the bazaar image.
 
 ## 0.15.0 (2026-12-23)
 
