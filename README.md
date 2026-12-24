@@ -53,7 +53,7 @@ studkit examples/inns/wayfarer.stud --mode native
 
 The script adds invisible boxes for floors, walls, stairs and furniture and leaves the doorways open. It then turns off collisions on the visual meshes. The [Studio guide](docs/studio.md) lists all import settings and a checklist.
 
-The import and the script were checked with Wayfarer in Studio 0.751. The script [warns about turned meshes](docs/studio.md#studio-check) even though its boxes are in place. Other models have not been tried. Reports with your Studio version are welcome in the [issues](https://github.com/LukaBsr/StudKit/issues).
+The import and the script were [checked in Studio 0.751](docs/studio.md#studio-check) with Wayfarer, the desert bazaar and a flight of stairs. Other models have not been tried. Reports with your Studio version are welcome in the [issues](https://github.com/LukaBsr/StudKit/issues).
 
 ## Write your own recipe
 

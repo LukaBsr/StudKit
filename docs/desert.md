@@ -79,7 +79,8 @@ to add boxes. The bazaar uses them.
 
 The tests move a 2 by 5 by 2 stud volume through the entrances, up the flight,
 across the terrace and behind the counter. They cover whole-number widths over
-the accepted range. Neither the meshes nor the boxes were tested in Studio.
+the accepted range. The bazaar was also [checked in Studio](studio.md#studio-check).
+Other sizes, the camera near walls and the third-storey terrace were not.
 
 ## Palette
 
