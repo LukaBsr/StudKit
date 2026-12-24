@@ -470,7 +470,8 @@ def adobe_stair(width, block):
 def adobe_shade(blocks):
     ground, *upper = blocks
     if not upper:
-        return Awning((ground.at[0] - 1, ground.roof, -1.5), ground.size[0] - 5, 7)
+        # The rear posts stand in front of the landing at the top of the flight.
+        return Awning((ground.at[0] - 1, ground.roof, 1), ground.size[0] - 5, 7)
     # The rear edge rests in the leaning wall above the upper door.
     (x, y, z), (_, depth), *_ = upper[0]
     return Awning((x, y, z + depth / 2 + 1), 7.4, 3, 8.35, (1,))

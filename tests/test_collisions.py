@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from studkit.collisions import proxies
+from studkit.desert import adobe_blocks, adobe_shade, awning_line, awning_posts
 from studkit.pipeline import build
 from studkit.studscript import parse
 
@@ -488,6 +489,17 @@ class CollisionTests(unittest.TestCase):
                         door = -width / 2 + 0.9 + size / 2
                         route = [(edge, -5), (edge, 5.4), (door, 5.4), (door, 0)]
                         self.assertEqual(walk(data, *route, feet=10.5), (10.5, set()))
+
+    def test_cloth_posts_leave_the_landing_free(self):
+        """Posts have no boxes, so compare them with the way off the flight."""
+        for storeys in (1, 2, 3):
+            for width in range(20 if storeys == 3 else 18, 27):
+                shade = adobe_shade(adobe_blocks(storeys, width, True))
+                posts = list(awning_posts(shade, awning_line(0, shade)))
+                self.assertEqual(len(posts), 4 if storeys == 1 else 2)
+                for (_, _, z), (_, _, depth) in posts:
+                    with self.subTest(storeys=storeys, width=width):
+                        self.assertGreater(z - depth / 2, -4)
 
     def test_upper_adobe_doors(self):
         for stairs in (True, False):
