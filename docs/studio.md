@@ -12,8 +12,8 @@ The script is `build/Wayfarer/Wayfarer.studio.luau`. The MCP export writes it
 too. To write only the script, run `python -m studkit.studio` with the recipe
 and the same `--out`, `--pack` and `--variant`.
 
-The script was run in Roblox Studio with the Wayfarer example only. See the
-[results](#studio-check). Its calculations are also tested in the Luau
+The script was run in Roblox Studio with the Wayfarer and bazaar examples and a
+single flight of stairs. See the [results](#studio-check). Its calculations are also tested in the Luau
 command-line runtime against small stand-ins for the Studio API. Work through
 the checklist below for other models.
 
@@ -113,13 +113,16 @@ Use the Wayfarer example and record your Studio version.
 
 ## Studio check
 
-Wayfarer was checked in Studio 0.751.0.7511598 on Windows on 2026-12-23.
+Three models were checked in Studio 0.751.0.7511598 on Windows on 2026-12-23,
+with the import settings above.
+
+### Wayfarer
 
 - The import gave 19 instances and 20 MeshParts, each with its own MeshId. The
   eight chairs do not share meshes.
 - The importer turned the vertices by 180 degrees around Y. The script found
   the turn and placed 59 boxes at scale 1. The furniture boxes and meshes had
-  the same centers. That version still warned about the turn.
+  the same centers. The script of version 0.15.0 still warned about the turn.
 - One Undo removed the folder and restored materials and collisions. Running
   the script again left one Collisions folder.
 - A copy that was moved, turned by 37 degrees and scaled by 1.5 also fitted.
@@ -127,7 +130,41 @@ Wayfarer was checked in Studio 0.751.0.7511598 on Windows on 2026-12-23.
 - In a playtest, a scripted avatar walked through the door, around the counter
   and up the stairs. An outer wall stopped it.
 
-The camera near walls was not checked, and no other model was tried.
+### Stairs
+
+This recipe has the same bounds at both ends, so only the import turn tells the
+script which way the boxes climb.
+
+```studscript
+building Steps {
+  collisions automatic
+  stairs
+}
+```
+
+- The script placed four boxes at scale 1 and warned that the bounds also match
+  another orientation, as expected.
+- Rays from above met the box and the mesh of each step at the same height, from
+  0.5 to 2 studs. An avatar climbed to the top.
+
+### Bazaar
+
+- The import gave 16 instances and 29 MeshParts. The script placed 279 boxes at
+  scale 1 without a warning.
+- Rays from above met box and mesh at the same height on all 56 steps and all
+  five divans. With positions turned by 180 degrees, 3 steps and no divan matched.
+- Rays at the center of two counters, one floor and five parapets met a basket,
+  the fountain or a corner ornament first, so they gave no result there. The
+  exported geometry shows no gap between box and mesh beside those objects.
+- In a playtest, an avatar entered the dome, the tower and the five houses. The
+  four outside flights led to their terraces and, in the three houses that have
+  one, to the upper room. A wall and a counter stopped it.
+- One cloth post stood in front of a landing, and the avatar passed through it.
+  That cloth has since moved 2.5 studs forward. The new place was not checked in
+  Studio.
+
+The camera near walls, the terrace behind the ladder and other sizes were not
+checked. Undo was only tried with Wayfarer.
 
 ## Python
 
