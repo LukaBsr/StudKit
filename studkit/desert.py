@@ -13,6 +13,9 @@ STAIR = 4  # Width taken from the house by the outside flight.
 PARAPET = 1.5
 BATTER = 0.045  # Horizontal studs lost per stud of height on every face.
 RISER = 0.75
+LADDER = 8  # Distance of the ladder from the rear of its wall.
+LEAN = 1.1  # Distance between the foot of the ladder and that wall.
+POLE = 0.27
 VENT = 6.5  # Height of the open slots of the wind tower.
 WALLS = ["gold", "light", "brass"]
 ACCENTS = ["purple", "red", "slate", "edge", "iron", "tile"]
@@ -384,14 +387,13 @@ def _outside_stair(b, paint, *run):
 
 def _ladder(b, detail, x, y, z, rise):
     """Lean two poles on a wall whose outer face is at X = x."""
-    lean = 1.1
-    foot, head = (x + lean, y), (x - 0.05, y + rise)
+    foot, head = (x + LEAN, y), (x - 0.05, y + rise)
     extra = 2.4 / rise
     tip = (head[0] + (head[0] - foot[0]) * extra, head[1] + rise * extra)
     for side in (-0.75, 0.75):
         outline = [
             (px + dx, py)
-            for (px, py), dx in ((foot, 0), (foot, 0.27), (tip, 0.27), (tip, 0))
+            for (px, py), dx in ((foot, 0), (foot, POLE), (tip, POLE), (tip, 0))
         ]
         b.poly("tile", outline, z + side, 0.26)
     rungs = (6, 9, 11)[detail]
@@ -456,10 +458,27 @@ def adobe_blocks(storeys, width, stairs):
             openings.extend(_windows(side, span, 3.8))
         if level == 1 and storeys == 3:
             # Leave the parapet open where the ladder reaches the next terrace.
-            openings.append(Opening(1, -2.8, 2, roof, roof + PARAPET, "gap"))
+            # The walls lean inward, so a wider cut leaves 2.8 studs at the top.
+            shrink = 1 - 2 * BATTER * roof / size[1]
+            gap = Opening(
+                1,
+                (size[1] / 2 - LADDER) / shrink,
+                2.8 / shrink,
+                roof,
+                roof + PARAPET,
+                "gap",
+            )
+            openings.append(gap)
         blocks.append(Block(at, size, roof, openings))
         base += roof
     return blocks
+
+
+def adobe_ladder(blocks):
+    """Return X of the wall at the upper terrace, Y of the foot, Z and the rise."""
+    (x, y, z), size, roof, *_ = blocks[1]
+    edge = x + size[0] / 2 - BATTER * roof
+    return edge, y, z - size[1] / 2 + LADDER, roof
 
 
 def adobe_stair(width, block):
@@ -507,8 +526,7 @@ def adobe(
             if stairs:
                 _outside_stair(b, paint, *adobe_stair(width, block))
         elif level == 1 and storeys == 3:
-            edge = x + size[0] / 2 - BATTER * roof
-            _ladder(b, detail, edge, y, z - size[1] / 2 + 8.3, roof)
+            _ladder(b, detail, *adobe_ladder(blocks))
     if shade:
         _awning(b, detail, paint, adobe_shade(blocks))
 

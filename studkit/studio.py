@@ -68,11 +68,19 @@ def studio_script(data) -> str:
         if len(center) != 3 or len(size) != 3 or not min(size) > 0:
             raise ValueError("expected a center and a positive size on three axes")
         boxes.append(_row(_string(box["name"]), *map(_number, (*center, *size))))
-    literal = "{\n\tname=%s,\n\tlayers=%s,%s\n\tboxes={\n\t\t%s\n\t}\n}" % (
-        _string(data["name"]),
-        _row(*layers),
-        _reference(data),
-        ",\n\t\t".join(boxes),
+    ladders = [
+        _row(*map(_number, (*row["foot"], *row["head"], row["depth"])))
+        for row in data.get("ladders", ())
+    ]
+    literal = (
+        "{\n\tname=%s,\n\tlayers=%s,%s\n\tladders=%s,\n\tboxes={\n\t\t%s\n\t}\n}"
+        % (
+            _string(data["name"]),
+            _row(*layers),
+            _reference(data),
+            _row(*ladders),
+            ",\n\t\t".join(boxes),
+        )
     )
     template = Path(__file__).with_name("attach.luau").read_text(encoding="utf-8")
     return template.replace('"@@DATA@@"', literal, 1)

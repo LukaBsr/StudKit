@@ -37,6 +37,7 @@ changing the recipe.
 | --- | --- |
 | Collisions folder | Created in the model, marked with a StudKit attribute |
 | One Part per box | Anchored, CanCollide on, Transparency 1, CastShadow off |
+| One TrussPart per ladder | Same settings, in the same folder |
 | Visual MeshParts | Anchored, CanCollide, CanQuery and CanTouch off |
 | Glow MeshParts | Material set to Neon |
 
@@ -76,6 +77,28 @@ uniform scale and one offset that match the exported bounds of both layers.
 Bounds do not identify every edit. Moving a small mesh inside its layer goes
 unnoticed. Boxes outside the 0.001 to 2048 stud Part range are refused.
 
+## Ladders
+
+Three-storey [desert houses](desert.md) show a ladder. The script puts one
+invisible TrussPart in front of each, which default characters can climb. It
+follows the position and turn of the model.
+
+[Roblox](https://create.roblox.com/docs/reference/engine/classes/TrussPart) only
+accepts trusses of 2 by 2 by n studs, with n even and at most 512. The truss
+therefore keeps its width when the model is scaled:
+
+- Its length is rounded up to the next even number. The top stays level with the
+  upper terrace. The excess, less than 2 studs, goes into the lower terrace and
+  can show as an invisible obstacle under the ceiling of the room below.
+- Up to 1.4 times the exported size, its front is level with the foot of the
+  visible ladder. On a larger model it moves closer to the wall, so no gap opens
+  at the top. On a much smaller one it stands farther out, to stay out of the room.
+- It stays upright while the ladder leans by about one stud.
+- A model that needs more than 512 studs is refused and nothing changes.
+
+The climb was not tested in Studio yet. See
+[issue 149](https://github.com/LukaBsr/StudKit/issues/149).
+
 ## Glow
 
 Neon applies to a whole mesh. The glow colors of one model instance share a
@@ -108,8 +131,11 @@ Use the Wayfarer example and record your Studio version.
 8. Export and import a recipe with `collisions automatic` and one `stairs` part,
    whose two ends have the same bounds. Run the script. Expect four boxes, a
    warning about another orientation and boxes that climb with the visible steps.
-9. Playtest. Walk through the door and up the stairs. Check the camera near
-   walls, since the solid boxes are fully transparent.
+9. Export a three-storey `adobe` with `collisions automatic`. Run the script and
+   climb the ladder to the second terrace. Repeat with the model turned and scaled
+   by 1.5, and run the script twice. Expect one folder and one TrussPart per ladder.
+10. Playtest. Walk through the door and up the stairs. Check the camera near
+    walls, since the solid boxes are fully transparent.
 
 ## Studio check
 

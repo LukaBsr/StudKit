@@ -208,7 +208,8 @@ class LuauTests(unittest.TestCase):
         lines = [line.split("\t") for line in result.stdout.splitlines()]
         boxes = [line for line in lines if line[0] == "box"]
         visuals = [line for line in lines if line[0] == "mesh"]
-        messages = [line for line in lines if line[0] not in ("box", "mesh")]
+        messages = [line for line in lines if line[0] not in ("box", "mesh", "truss")]
+        self.trusses = [line for line in lines if line[0] == "truss"]
         return boxes, visuals, messages
 
     def check(
@@ -410,6 +411,95 @@ class LuauTests(unittest.TestCase):
             )
             self.check(data, boxes, frame, (3, 4, 5))
             self.assertIn("another orientation", messages[-1][1])
+
+    def house(self, **part):
+        part = dict(model="adobe", params=dict(storeys=3, width=20), **part)
+        spec = dict(name="House", collisions="automatic", parts=[part])
+        data = build({**spec, "require": {"triangles": 40000}})
+        files = artifacts(data)
+        script = files["House.studio.luau"].decode("utf-8")
+        return data, script, glb_meshes(files["House.glb"])
+
+    def check_trusses(self, data, frame, position, scale):
+        self.assertEqual(len(self.trusses), len(data["ladders"]))
+        columns = [turned(frame, HALF_TURN[axis::3]) for axis in range(3)]
+        axes = [value for row in zip(*columns) for value in row]
+        inverse = [value for axis in range(3) for value in axes[axis::3]]
+        for line, ladder in zip(self.trusses, data["ladders"]):
+            self.assertEqual(line[1:3], ["ladder", "Collisions"])
+            self.assertEqual(line[4:6], ["true", "true"])
+            self.assertEqual(line[8], "1")
+            values = list(map(float, line[3].split()))
+            width, length, depth = values[:3]
+            for value, target in zip(values[6:], axes, strict=True):
+                self.assertAlmostEqual(value, target, places=3)
+            # Compare in the axes of the model, at the size it has in Studio.
+            center = turned(inverse, [a - b for a, b in zip(values[3:6], position)])
+            foot, head = (
+                [value * scale for value in ladder[key]] for key in ("foot", "head")
+            )
+            self.assertEqual((width, depth), (2, 2))
+            self.assertAlmostEqual(center[1] + length / 2, head[1], places=3)
+            sunk = foot[1] - (center[1] - length / 2)
+            self.assertGreater(sunk, -0.051)
+            self.assertLess(sunk, 2)
+            out = [foot[0] - head[0], foot[2] - head[2]]
+            run = math.hypot(*out)
+            offset = [center[0] - head[0], center[2] - head[2]]
+            along = (offset[0] * out[0] + offset[1] * out[1]) / run
+            across = (offset[0] * out[1] - offset[1] * out[0]) / run
+            self.assertAlmostEqual(across, 0, places=3)
+            # It touches the wall at the top and stays out of the room behind.
+            self.assertLessEqual(along - 1, 1e-3)
+            self.assertGreaterEqual(along - 1, run - ladder["depth"] * scale - 1e-3)
+            if 1.3 <= run <= 2:
+                self.assertAlmostEqual(along + 1, run, places=3)
+
+    def test_ladders(self):
+        for part in (
+            {},
+            dict(at=[30, 0, 5], rotate=90),
+            dict(at=[30, 0, 5], rotate=180),
+            dict(at=[30, 0, 5], mirror="x"),
+            dict(at=[0, 0, 40], mirror="z", rotate=-90),
+            dict(repeat=2, step=[40, 0, 0], scale=1.5),
+        ):
+            data, script, meshes = self.house(**part)
+            count = 2 if part.keys() & {"mirror", "repeat"} else 1
+            self.assertEqual(len(data["ladders"]), count)
+            for frame, position, scale in (
+                (IDENTITY, (0, 0, 0), 1),
+                (rotation((0, 1, 0), 37), (12, 3, -40), 1),
+                (rotation((0, 1, 0), 37), (12, 3, -40), 1.5),
+                (rotation((1, 2, -0.5), 37), (-80, 12, 5), 0.6),
+                (IDENTITY, (0, 0, 0), 3.571),
+            ):
+                with self.subTest(part=part, scale=scale):
+                    boxes, _, messages = self.run_script(
+                        script, imported(meshes, frame, position, scale), runs=2
+                    )
+                    self.check(data, boxes, frame, position, scale)
+                    self.check_trusses(data, frame, position, scale)
+                    text = f"box(es) and {count} ladder(s) to Import"
+                    self.assertIn(text, str(messages))
+                    recordings = [m for m in messages if m[0] in ("begin", "finish")]
+                    self.assertEqual(len(recordings), 4)
+
+    def test_ladder_limits(self):
+        data, script, meshes = self.house()
+        self.refused(script, imported(meshes, scale=54), "longer than 512")
+        self.assertEqual(self.trusses, [])
+        boxes, _, messages = self.run_script(
+            script, imported(meshes), before='FAIL = "TrussPart.Size"'
+        )
+        self.assertEqual(boxes + self.trusses, [])
+        self.assertIn(["finish", "Cancel"], messages)
+        plain = small()
+        self.assertIn("ladders={}", studio_script(plain))
+        _, _, messages = self.run_script(
+            studio_script(plain), imported(layer_meshes(plain))
+        )
+        self.assertNotIn("ladder", str(messages))
 
     def test_unknown_names(self):
         data = small()

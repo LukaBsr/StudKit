@@ -373,24 +373,58 @@ def proxies(model, params, built):
         raise ValueError(f"automatic collisions unavailable for {model}")
 
 
-def copy_boxes(target, boxes, transform):
-    if not boxes:
-        return
+def ladders(model, params):
+    """Yield what a climbing aid needs to know about each ladder.
+
+    A row holds the front of the foot, the point where the wall meets the upper
+    floor, and the distance from the foot to the room side of the wall.
+    """
+    if model == "adobe" and params.get("storeys") == 3:
+        blocks = desert.adobe_blocks(
+            3, params.get("width", 18), params.get("stairs", True)
+        )
+        x, y, z, rise = desert.adobe_ladder(blocks)
+        front = desert.LEAN + desert.POLE
+        # The wall box of the room is set at the middle of its layer.
+        inner = desert.WALL - desert.BATTER * (rise - DOOR_HEIGHT / 2)
+        yield (x + front, y, z), (x, y + rise, z), front + inner
+
+
+def _placed(transform):
+    """Return the turn of one copy and a function that moves its points."""
     dx, dy, dz, c, s, scale, co, si, axis = transform
     sx = -1 if axis == "x" else 1
     sz = -1 if axis == "z" else 1
     a, b = co * sx * c - si * sz * s, co * sx * s + si * sz * c
-    if min(abs(a), abs(b)) > scale * 1e-10:
-        raise ValueError("collision boxes require quarter turns")
-    for name, (x, y, z), (w, h, d) in boxes:
-        center = (
+
+    def place(point):
+        x, y, z = point
+        return (
             co * sx * dx + si * sz * dz + a * x + b * z,
             dy + scale * y,
             co * sz * dz - si * sx * dx + sx * sz * (a * z - b * x),
         )
+
+    return a, b, place
+
+
+def copy_ladders(target, rows, transform):
+    _, _, place = _placed(transform)
+    for foot, head, depth in rows:
+        target.append((place(foot), place(head), depth * transform[5]))
+
+
+def copy_boxes(target, boxes, transform):
+    if not boxes:
+        return
+    scale = transform[5]
+    a, b, place = _placed(transform)
+    if min(abs(a), abs(b)) > scale * 1e-10:
+        raise ValueError("collision boxes require quarter turns")
+    for name, center, (w, h, d) in boxes:
         size = (
             (w * scale, h * scale, d * scale)
             if abs(a) > abs(b)
             else (d * scale, h * scale, w * scale)
         )
-        target.append((name, center, size))
+        target.append((name, place(center), size))

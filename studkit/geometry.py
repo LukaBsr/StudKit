@@ -9,6 +9,7 @@ class Build:
         self.glow = set(glow)
         self.name = name
         self.collisions = []
+        self.ladders = []
         self.instances = []
         self.groups = [([], [], []) for _ in range(2)]
 
