@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Make the ladder of three-storey desert houses climbable. The Studio script adds an invisible TrussPart at the size Roblox accepts, and a wider parapet gap lets characters onto the upper terrace.
+
 ## 0.16.0 (2026-12-24)
 
 - Expect the half turn that Studio applies to GLB imports. The Studio script no longer warns about it, and boxes of symmetric models such as `stairs` face the right way. Checked in Roblox Studio.

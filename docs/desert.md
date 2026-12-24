@@ -53,8 +53,9 @@ and rear, and 1.1 studs for the portal of the dome. The base of the tower is
   and climb toward -Z. The rear landing meets the terrace at Y = 10.5 through a
   gap in the parapet. Doors of the same size open from the upper rooms onto the
   terraces.
-- A ladder leads to the terrace at Y = 20 of a three-storey house. It is visual
-  geometry. Add a TrussPart or another climbing aid in Studio.
+- A ladder leads to the terrace at Y = 20 of a three-storey house. The mesh cannot
+  be climbed by itself. With `collisions automatic`, the [Studio script](studio.md#ladders)
+  adds an invisible TrussPart in front of it.
 - The domed room is open up to the crown of the dome. The tower has one ground
   room below a closed shaft. Without stairs the roofs of a house are out of reach.
 
@@ -74,13 +75,14 @@ to add boxes. The bazaar uses them.
   stays within 0.3 studs of the visible face.
 - Square rings follow the drum and dome, up to 1.5 studs outside the curve at
   their corners. The room stays open to Y = 14.4 and into the lower dome.
-- The posts of a terrace cloth, ladders, beams, corner ornaments, goods, crates
+- Ladders are not in Collisions.json. Only the Studio script makes them climbable.
+- The posts of a terrace cloth, beams, corner ornaments, goods, crates
   and jars have no boxes. The way to the upper door is narrow next to the posts.
 
 The tests move a 2 by 5 by 2 stud volume through the entrances, up the flight,
 across the terrace and behind the counter. They cover whole-number widths over
 the accepted range. The bazaar was also [checked in Studio](studio.md#studio-check).
-Other sizes, the camera near walls and the third-storey terrace were not.
+Other sizes, the camera near walls and the ladder were not.
 
 ## Palette
 

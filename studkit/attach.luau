@@ -159,6 +159,29 @@ local function align(layers, measured, yaw)
 	return nil, #matches
 end
 
+--[[ Work out the TrussPart of one ladder. Its size must be 2 by 2 by an even
+length up to 512, so it cannot follow the scale of the model. The top stays level
+with the upper floor and any excess length goes into the lower one. The truss
+starts at the foot of the ladder, but it must also touch the wall at the top and
+stay out of the room behind it. Return the center and the length. ]]
+local TRUSS = 2
+
+local function truss(ladder, scale)
+	local out = { ladder[1] - ladder[4], ladder[3] - ladder[6] }
+	local run = math.sqrt(out[1] * out[1] + out[2] * out[2])
+	local rise = (ladder[5] - ladder[2]) * scale
+	local size = TRUSS * math.ceil((rise - 0.05) / TRUSS)
+	local wall = (ladder[7] - run) * scale
+	local front = math.max(math.min(run * scale, TRUSS), TRUSS - wall)
+	local shift = (front - TRUSS / 2) / run
+	local center = {
+		ladder[4] * scale + out[1] * shift,
+		ladder[5] * scale - size / 2,
+		ladder[6] * scale + out[2] * shift,
+	}
+	return center, size
+end
+
 --[[ Everything below reads or changes the Studio data model. ]]
 local function complain(message)
 	warn("StudKit: " .. message)
@@ -245,17 +268,25 @@ local function attach(root, visuals, previous, found, frame)
 	local folder = Instance.new("Folder")
 	folder.Name = "Collisions"
 	folder:SetAttribute("StudKit", true)
-	for _, box in DATA.boxes do
-		local p = moved(r, { box[2], box[3], box[4] }, found.scale, origin)
-		local part = Instance.new("Part")
-		part.Name = box[1]
-		part.Size = Vector3.new(box[5] * found.scale, box[6] * found.scale, box[7] * found.scale)
+	local function add(class, name, center, scale, size)
+		local p = moved(r, center, scale, origin)
+		local part = Instance.new(class)
+		part.Name = name
+		part.Size = Vector3.new(size[1], size[2], size[3])
 		part.CFrame = CFrame.new(p[1], p[2], p[3], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9])
 		part.Anchored = true
 		part.CanCollide = true
 		part.Transparency = 1
 		part.CastShadow = false
 		part.Parent = folder
+	end
+	for _, box in DATA.boxes do
+		local size = { box[5] * found.scale, box[6] * found.scale, box[7] * found.scale }
+		add("Part", box[1], { box[2], box[3], box[4] }, found.scale, size)
+	end
+	for _, ladder in DATA.ladders do
+		local center, size = truss(ladder, found.scale)
+		add("TrussPart", "ladder", center, 1, { TRUSS, size, TRUSS })
 	end
 	for _, visual in visuals do
 		local mesh = visual.mesh
@@ -336,6 +367,13 @@ local function main()
 		end
 	end
 
+	for _, ladder in DATA.ladders do
+		local _, size = truss(ladder, found.scale)
+		if size > 512 then
+			return complain("a ladder would need a TrussPart longer than 512 studs. Check the import scale.")
+		end
+	end
+
 	local history = game:GetService("ChangeHistoryService")
 	local recording = history:TryBeginRecording("StudKitCollisions", "Attach StudKit collisions")
 	local ok, problem = pcall(attach, root, visuals, previous, found, frame)
@@ -347,7 +385,10 @@ local function main()
 		return complain("failed, use Undo if anything changed: " .. tostring(problem))
 	end
 
-	print(string.format("StudKit: attached %d box(es) to %s at scale %.4g.", #DATA.boxes, root.Name, found.scale))
+	local ladders = if #DATA.ladders > 0 then string.format(" and %d ladder(s)", #DATA.ladders) else ""
+	print(
+		string.format("StudKit: attached %d box(es)%s to %s at scale %.4g.", #DATA.boxes, ladders, root.Name, found.scale)
+	)
 	if not recording then
 		print("StudKit: no separate undo recording was available, so Undo relies on the Command Bar's own.")
 	end

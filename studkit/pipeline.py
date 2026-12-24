@@ -145,6 +145,10 @@ def _build_scene(b, spec, registry, colors):
             dict(name=n, center=c, size=s) for n, c, s in b.collisions
         ]
         report["report"]["collision_boxes"] = len(b.collisions)
+    if b.ladders:
+        report["ladders"] = [
+            dict(foot=foot, head=head, depth=depth) for foot, head, depth in b.ladders
+        ]
     return report
 
 

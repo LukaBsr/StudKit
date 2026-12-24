@@ -513,6 +513,34 @@ class CollisionTests(unittest.TestCase):
                 with self.subTest(params):
                     self.assertEqual(walk(data, *path, feet=20), (20, set()))
 
+    def test_way_up_the_ladder(self):
+        """Stand on a truss in front of the wall and walk to the upper room."""
+        for stairs in (True, False):
+            for width in range(20 if stairs else 18, 27):
+                for shade in (False, True):
+                    params = dict(storeys=3, width=width, stairs=stairs, shade=shade)
+                    with self.subTest(params):
+                        data = scene(dict(model="adobe", params=params))
+                        (ladder,) = data["ladders"]
+                        front, floor, z = ladder["foot"]
+                        top = ladder["head"][1]
+                        self.assertEqual((floor, top), (10.5, 20))
+                        # A climber needs free space in front of the truss.
+                        low, high = (front, 10.5, z - 1), (front + 2, 25, z + 1)
+                        self.assertEqual(hits(data, low, high), [])
+                        truss = dict(
+                            name="ladder",
+                            center=(front - 1, 15, z),
+                            size=(2, 10, 2),
+                        )
+                        data["collisions"].append(truss)
+                        size = max(7.8, 0.42 * (width - 4 * stairs))
+                        door = -width / 2 + 1.8 + size / 2
+                        route = [(front - 0.5, z), (door, z), (door, -3)]
+                        self.assertEqual(walk(data, *route, feet=20), (20, set()))
+        plain = scene(dict(model="adobe", params=dict(storeys=2)))
+        self.assertNotIn("ladders", plain)
+
     def test_dome_stays_open(self):
         for width in (18, 23, 28):
             for rise in (0.6, 1, 1.4):

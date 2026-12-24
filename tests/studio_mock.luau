@@ -4,6 +4,7 @@ check property names and record values. They do not reproduce the engine. ]]
 local PART = "Name Parent Size CFrame Anchored CanCollide CanQuery CanTouch Transparency CastShadow Material"
 local CLASSES = {
 	Part = { PART, "BasePart PVInstance" },
+	TrussPart = { PART, "BasePart PVInstance" },
 	MeshPart = { PART, "BasePart PVInstance" },
 	Folder = { "Name Parent", "" },
 	Model = { "Name Parent", "PVInstance" },
@@ -54,7 +55,12 @@ end
 function META.__newindex(self, key, value)
 	local state = STATE[self]
 	assert(table.find(string.split(CLASSES[state.class][1], " "), key), "unknown property " .. key)
-	assert(FAIL ~= key, "simulated failure")
+	assert(FAIL ~= key and FAIL ~= state.class .. "." .. key, "simulated failure")
+	if state.class == "TrussPart" and key == "Size" then
+		--[[ The Roblox reference allows 2 by 2 by an even length up to 512. ]]
+		assert(value.X == 2 and value.Z == 2, "truss section")
+		assert(value.Y % 2 == 0 and value.Y >= 2 and value.Y <= 512, "truss length")
+	end
 	if key == "Parent" then
 		local old = state.values.Parent
 		if old then
@@ -176,7 +182,7 @@ function dump(root)
 		if item:IsA("BasePart") then
 			local size = item.Size
 			print(
-				if item:IsA("MeshPart") then "mesh" else "box",
+				if item:IsA("MeshPart") then "mesh" elseif item:IsA("TrussPart") then "truss" else "box",
 				item.Name,
 				item.Parent.Name,
 				table.concat({ size.X, size.Y, size.Z, item.CFrame:GetComponents() }, " "),

@@ -2,7 +2,7 @@
 
 import math
 
-from .collisions import copy_boxes, proxies
+from .collisions import copy_boxes, copy_ladders, ladders, proxies
 from .geometry import Build
 from .instances import ORIGIN, moved
 from .interior import INTERIORS, furnish, furnished
@@ -65,6 +65,7 @@ def placements(part):
 
 def append_copy(target, child, transform):
     copy_boxes(target.collisions, child.collisions, transform)
+    copy_ladders(target.ladders, child.ladders, transform)
     target.instances.extend(
         (model, groups, moved(placement, transform))
         for model, groups, placement in child.instances
@@ -154,6 +155,7 @@ def compose(
                             f"automatic collisions unavailable for {model} from a pack"
                         )
                     child.collisions.extend(proxies(model, params, child))
+                    child.ladders.extend(ladders(model, params))
                 instances = 1
             triangles += child.triangles() * count
             if triangles > budget:
