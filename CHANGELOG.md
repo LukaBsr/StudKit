@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.17.0 (2026-12-28)
 
-- Make the ladder of three-storey desert houses climbable. The Studio script adds an invisible TrussPart at the size Roblox accepts, and a wider parapet gap lets characters onto the upper terrace. Climbed in Roblox Studio on turned and enlarged houses.
-- Document why the default camera does not stay inside buildings and what a game can change.
+- Make the ladder of three-storey desert houses climbable. The Studio script adds an invisible TrussPart at the size Roblox accepts, and a wider parapet gap lets characters onto the upper terrace. Climbed in Roblox Studio on houses at their exported size, turned and enlarged.
+- Document a known limit. With default settings, the camera does not stay inside buildings. The Studio guide explains why and what a game can change.
 
 ## 0.16.0 (2026-12-24)
 
