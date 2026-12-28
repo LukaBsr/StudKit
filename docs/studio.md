@@ -96,8 +96,8 @@ therefore keeps its width when the model is scaled:
 - It stays upright while the ladder leans by about one stud.
 - A model that needs more than 512 studs is refused and nothing changes.
 
-The climb was [checked in Studio](#ladders-and-other-sizes) on turned and
-enlarged houses, but not yet on an unturned house at its exported size.
+The climb was [checked in Studio](#ladders-and-other-sizes) on houses at their
+exported size, turned and enlarged.
 
 ## Camera
 
@@ -112,9 +112,9 @@ game has to choose what suits its interiors:
 - Lower the maximum zoom distance of the player while they are inside. It must be
   shorter than the way to the nearest wall, about 4 studs in the wind tower.
 - Switch to first person inside.
-- Set `StarterPlayer.DevCameraOcclusionMode` to Invisicam, which fades what stands
-  in front of the character. This was not tried. The visual meshes ignore queries,
-  which may matter, and each one would fade as a whole.
+
+The Invisicam mode does not help. It [faded no mesh](#camera-inside-buildings) of
+an attached model.
 
 ## Glow
 
@@ -207,8 +207,8 @@ building Steps {
 
 ### Ladders and other sizes
 
-A second check followed between 2026-12-24 and 2026-12-28, with the ladders that
-come after version 0.16.0.
+The ladders and other sizes were checked in Studio 0.751.0.7511598 on 2026-12-24.
+The climb was repeated in Studio 0.751.0.7511605 on 2026-12-28. Both ran on Windows.
 
 Three-storey houses, one as exported, one turned by 90 degrees and one scaled by
 1.5 in the recipe:
@@ -220,12 +220,13 @@ Three-storey houses, one as exported, one turned by 90 degrees and one scaled by
   queries and touches. Two runs left one folder with 3 trusses.
 - On a copy turned by 37 degrees and scaled by 1.5, the trusses were 16, 16 and 22
   studs long. The script warned about the scale, as expected.
-- An avatar climbed from the foot of the ladder through the parapet gap to the
-  upper room. This worked on the turned and the enlarged house, and on the copies
-  of the unturned and the enlarged house. The way up the outside stairs to the
-  ladder was a separate run.
-- No result was recorded for the unturned house at scale 1 or for the copy of the
-  turned house. Climbing down was not tried.
+- An avatar went up the outside stairs and the ladder, through the parapet gap,
+  into the upper room and back onto its terrace in one run. This worked on the house
+  as exported, three times in a row, on the turned house and on the copies of both.
+  The enlarged house and its copy were climbed from the foot of the ladder. One
+  earlier run stopped before the stairs as the playtest started. It did not recur.
+- The avatar also left the upper terrace and reached the lower one at full health.
+  It was not seen climbing down rung by rung.
 
 One-storey and two-storey `adobe`, `dome width=28 rise=1.4`, `windtower height=44`
 and `stall width=14`:
@@ -243,13 +244,22 @@ everything.
 
 ### Camera inside buildings
 
-The camera was turned once around with the arrow keys in the default Zoom mode.
-It stayed about 12.5 studs away. It was outside the walls all the time in the house
-and the tower, and 71% of the time near the side of the dome. The section on the
-[camera](#camera) explains why.
+The camera was turned once around with the arrow keys on 2026-12-28, in the default
+Zoom mode, with the avatar in the middle of the room and the zoom at 12.5 studs.
+Each row holds about 60 frames.
 
-Making the boxes opaque on the client gave nearly the same result, which the camera
-script does not explain. The cause was not found.
+| Room | Distance in studs | Frames outside |
+| --- | ---: | ---: |
+| Closed room of opaque Parts, 16 by 16 by 12 studs | 8.3 to 11.4 | 0% |
+| Same room with a door of 5 by 7.8 studs | 8.3 to 12.4 | 13% |
+| House with its invisible boxes | 12.3 to 12.6 | 100% |
+| House with opaque boxes | 7.1 to 12.5 | 24% |
+| House with opaque boxes, camera starting inside | 7.1 to 12.4 | 12% |
+| House with its invisible boxes, Invisicam mode | 12.4 to 12.5 | 100% |
+
+Invisicam faded no mesh. Opaque boxes hold the camera most of the time, but they
+would show, so the boxes stay invisible. The dome and the tower were not measured
+with this method.
 
 ## Python
 
