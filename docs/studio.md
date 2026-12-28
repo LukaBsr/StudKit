@@ -12,8 +12,8 @@ The script is `build/Wayfarer/Wayfarer.studio.luau`. The MCP export writes it
 too. To write only the script, run `python -m studkit.studio` with the recipe
 and the same `--out`, `--pack` and `--variant`.
 
-The script was run in Roblox Studio with the Wayfarer and bazaar examples and a
-single flight of stairs. See the [results](#studio-check). Its calculations are also tested in the Luau
+The script was run in Roblox Studio with the Wayfarer and bazaar examples, a
+single flight of stairs and two scenes of desert models. See the [results](#studio-check). Its calculations are also tested in the Luau
 command-line runtime against small stand-ins for the Studio API. Work through
 the checklist below for other models.
 
@@ -96,8 +96,25 @@ therefore keeps its width when the model is scaled:
 - It stays upright while the ladder leans by about one stud.
 - A model that needs more than 512 studs is refused and nothing changes.
 
-The climb was not tested in Studio yet. See
-[issue 149](https://github.com/LukaBsr/StudKit/issues/149).
+The climb was [checked in Studio](#ladders-and-other-sizes) on turned and
+enlarged houses, but not yet on an unturned house at its exported size.
+
+## Camera
+
+With the default camera settings, the camera does not stay inside a StudKit
+building. It keeps its distance and looks through the walls from outside.
+
+In the default Zoom mode, the Roblox camera script only reacts to parts that
+collide and have a transparency below 0.25. The collision boxes are fully
+transparent and the visual meshes do not collide, so neither can hold it. The
+game has to choose what suits its interiors:
+
+- Lower the maximum zoom distance of the player while they are inside. It must be
+  shorter than the way to the nearest wall, about 4 studs in the wind tower.
+- Switch to first person inside.
+- Set `StarterPlayer.DevCameraOcclusionMode` to Invisicam, which fades what stands
+  in front of the character. This was not tried. The visual meshes ignore queries,
+  which may matter, and each one would fade as a whole.
 
 ## Glow
 
@@ -134,8 +151,8 @@ Use the Wayfarer example and record your Studio version.
 9. Export a three-storey `adobe` with `collisions automatic`. Run the script and
    climb the ladder to the second terrace. Repeat with the model turned and scaled
    by 1.5, and run the script twice. Expect one folder and one TrussPart per ladder.
-10. Playtest. Walk through the door and up the stairs. Check the camera near
-    walls, since the solid boxes are fully transparent.
+10. Playtest. Walk through the door and up the stairs. Expect the
+    [camera](#camera) to stay outside unless the game limits it.
 
 ## Studio check
 
@@ -186,11 +203,53 @@ building Steps {
   four outside flights led to their terraces and, in the three houses that have
   one, to the upper room. A wall and a counter stopped it.
 - One cloth post stood in front of a landing, and the avatar passed through it.
-  That cloth has since moved 2.5 studs forward. The new place was not checked in
-  Studio.
+  That cloth has since moved 2.5 studs forward and was checked again below.
 
-The camera near walls, the terrace behind the ladder and other sizes were not
-checked. Undo was only tried with Wayfarer.
+### Ladders and other sizes
+
+A second check followed between 2026-12-24 and 2026-12-28, with the ladders that
+come after version 0.16.0.
+
+Three-storey houses, one as exported, one turned by 90 degrees and one scaled by
+1.5 in the recipe:
+
+- The import gave 6 MeshParts. The script placed 171 boxes and 3 ladders at scale
+  1 without a warning. The trusses were 10, 10 and 16 studs long and ended at the
+  terraces, at Y = 20, 20 and 30.
+- One Undo removed the folder and restored materials, anchoring, collisions,
+  queries and touches. Two runs left one folder with 3 trusses.
+- On a copy turned by 37 degrees and scaled by 1.5, the trusses were 16, 16 and 22
+  studs long. The script warned about the scale, as expected.
+- An avatar climbed from the foot of the ladder through the parapet gap to the
+  upper room. This worked on the turned and the enlarged house, and on the copies
+  of the unturned and the enlarged house. The way up the outside stairs to the
+  ladder was a separate run.
+- No result was recorded for the unturned house at scale 1 or for the copy of the
+  turned house. Climbing down was not tried.
+
+One-storey and two-storey `adobe`, `dome width=28 rise=1.4`, `windtower height=44`
+and `stall width=14`:
+
+- The import gave 10 MeshParts and the script placed 137 boxes.
+- An avatar entered both houses, the dome and the tower, reached both terraces and
+  the upper room of the two-storey house, 26 studs wide, and walked behind the
+  counter. The front of the counter and a wall of the dome stopped it.
+- The way off the landing of the one-storey house was free from Z = -6.1 to -3.7,
+  with the first cloth post at Z = -2.2. That house was 18 studs wide. The posts
+  keep the same place next to the landing at every width.
+
+On the bazaar, the script placed 279 boxes and 1 ladder. One Undo restored
+everything.
+
+### Camera inside buildings
+
+The camera was turned once around with the arrow keys in the default Zoom mode.
+It stayed about 12.5 studs away. It was outside the walls all the time in the house
+and the tower, and 71% of the time near the side of the dome. The section on the
+[camera](#camera) explains why.
+
+Making the boxes opaque on the client gave nearly the same result, which the camera
+script does not explain. The cause was not found.
 
 ## Python
 

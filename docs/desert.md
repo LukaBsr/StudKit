@@ -81,8 +81,9 @@ to add boxes. The bazaar uses them.
 
 The tests move a 2 by 5 by 2 stud volume through the entrances, up the flight,
 across the terrace and behind the counter. They cover whole-number widths over
-the accepted range. The bazaar was also [checked in Studio](studio.md#studio-check).
-Other sizes, the camera near walls and the ladder were not.
+the accepted range. The bazaar, the ladder and some other sizes were also
+[checked in Studio](studio.md#studio-check). With default settings, the
+[camera](studio.md#camera) does not stay inside the buildings.
 
 ## Palette
 
