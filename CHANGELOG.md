@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Record a first upload with `studkit-publish` to the live Roblox service. Shape, scale, colors and collisions match a manual import. The emissive texture of glow meshes is broken, so models with glow colors still need the Studio Importer.
+- Explain who can use the mesh and image assets that an upload creates.
+
 ## 0.17.0 (2026-12-28)
 
 - Make the ladder of three-storey desert houses climbable. The Studio script adds an invisible TrussPart at the size Roblox accepts, and a wider parapet gap lets characters onto the upper terrace. Climbed in Roblox Studio on houses at their exported size, turned and enlarged.

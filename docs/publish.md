@@ -4,10 +4,12 @@ This optional command creates one Roblox model from one GLB through the Open
 Cloud Assets API. It is separate from every other command. Checking, building,
 previewing and the MCP server never call it.
 
-**This command has not been run against the live Roblox service.** It follows
-the public API documentation and is tested against a local stand-in server.
-Try it first with a small model you can afford to archive. The endpoints are
-marked beta and can change.
+One small model was [uploaded to the live service](#live-check) on 2026-12-29. The
+automated tests only use a local stand-in server. Start with a model you can afford
+to archive. The endpoints are marked beta and can change.
+
+**Models with glow colors lose their emissive texture in an upload.** Use the
+[Studio Importer](studio.md) for them for now. See [Glow](#glow).
 
 ```sh
 python -m studkit examples/inns/wayfarer.stud --mode native --out build
@@ -78,8 +80,51 @@ Find the model under Development Items in the
 Inventory > My Packages in the Studio Toolbox. Roblox stores it as a package.
 
 The API has no import settings, unlike the Studio Importer. Check scale and
-orientation in Studio. The [collision script](studio.md) remains a separate
-step and has not been tried on a model uploaded this way.
+orientation in Studio. The [collision script](studio.md) remains a separate step. It
+worked on the model of the live check.
+
+## Who can use the assets
+
+An upload also creates mesh and image assets. According to the
+[Roblox privacy guide](https://create.roblox.com/docs/projects/assets/privacy), new
+images, decals and meshes are Open Use by default. Any creator can then use them, and
+this cannot be undone.
+
+The Asset Privacy setting in the Creator Dashboard, under Settings > Advanced, makes
+new ones Restricted. It only applies to assets created after it is enabled. The guide
+does not say whether it covers uploads through Open Cloud, and this was not checked.
+Look at the privacy of the new assets after the first upload.
+
+## Glow
+
+In the live check, the glow mesh arrived with a color map but with an emissive mask
+that points to `rbxassetid://7`, which does not exist. Studio reports that the asset
+was not found and that PBR textures may not be visible in the game. From a distance,
+the lantern panes looked gray instead of yellow.
+
+The same file imported by hand in Studio is correct, so import models with glow
+colors that way for now. The collision script still sets the glow meshes of an upload
+to Neon. How they look with the broken mask was not checked.
+
+## Live check
+
+The upload ran on Windows on 2026-12-29 with version 0.17.0. It was compared with a
+manual import of the same file in Studio 0.751.0.7511605. The model had 688 triangles
+in a file of 52,472 bytes, with a flight of stairs, a street lamp and two chairs.
+
+- The dry run sent nothing. One upload was accepted, returned an asset ID and was
+  reported as Approved.
+- The model was loaded with InsertService. Its scale, size, 5 MeshParts, names,
+  hierarchy, positions and orientations matched the manual import. The colors of the
+  stairs, roof and post looked the same.
+- The emissive mask was broken, as described under [Glow](#glow).
+- The Asset Manager lists the dependencies of the upload as `image` and `mesh`. After
+  a manual import they keep names such as `StreetlampMesh1Glow`.
+- The collision script placed 7 boxes at scale 1 without a warning and set the glow
+  mesh to Neon.
+
+The Toolbox, Undo on the uploaded model, a later change of the moderation state and
+the privacy of the new assets were not checked.
 
 ## Limits
 
