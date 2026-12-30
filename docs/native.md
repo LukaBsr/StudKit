@@ -16,8 +16,8 @@ This command writes the following files under `build/Wayfarer/`.
 | Collisions.json | Local boxes for recipes that request automatic collisions |
 | Wayfarer.studio.luau | [Studio script](studio.md) that attaches those boxes |
 
-A single model has one mesh per occupied layer. A scene keeps its instances
-apart, as described below. Glow uses an emissive texture. Shapes hold the
+A single model has one Stone mesh and one Glow mesh per glow color. A scene keeps its
+instances apart, as described below. Glow uses an emissive texture. Shapes hold the
 whole model in world coordinates. They retain the two layer slots even when one is empty. Shape triangles
 store three one-based vertex indices and a one-based palette index.
 Palette entries start in the lower left. Native shape positions retain
@@ -39,7 +39,7 @@ per model instance instead of one large mesh. After the usual summary, the
 command prints a line such as
 
 ```text
-18 meshes placed 30 times, largest 4944 triangles
+23 meshes placed 35 times, largest 4944 triangles
 ```
 
 - `Table_2` is an empty node with the position, turn around Y and uniform scale
@@ -48,6 +48,9 @@ command prints a line such as
 - Instances of one model with the same geometry and paint share their meshes,
   named `TableMesh1Stone`, `TableMesh2Stone` and so on. A different accent
   changes the paint, so it needs another mesh.
+- Glow colors never share a mesh, because Studio lights a mesh as a whole. A model
+  with one color keeps the plain name, such as `StreetlampMesh1Glow`. With several,
+  the palette key comes first, as in `HallMesh1AmberGlow` and `HallMesh1VioletGlow`.
 - Mirrored instances use a mesh with mirrored vertices and corrected winding.
   No node has a negative scale.
 - A mesh above the limit is cut into parts such as `Table_1Part1Stone`.
@@ -55,19 +58,19 @@ command prints a line such as
   also applies to single models.
 
 Placed nodes match the coordinates in Shapes.json within float32 precision.
-Studio 0.751 imported Wayfarer as 20 MeshParts with 20 different MeshIds, so it
-did not keep shared meshes as one asset. The limit applies to each mesh. The
+Studio 0.751 imported Wayfarer from version 0.16.0 as 20 MeshParts with 20 different
+MeshIds, so it did not keep shared meshes as one asset. The limit applies to each mesh. The
 recipe's triangle budget still covers the whole scene, and many separate meshes
 have their own cost.
 
 | Scene | Triangles | Meshes | Placed | Largest mesh | GLB bytes | Export (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Arcade, single model | 1,620 | 1 | 1 | 1,620 | 157,040 | 28 |
-| Wayfarer | 10,748 | 15 | 20 | 6,236 | 969,172 | 182 |
-| Port | 21,176 | 18 | 30 | 4,944 | 1,920,204 | 371 |
+| Wayfarer | 10,748 | 17 | 22 | 6,236 | 970,420 | 182 |
+| Port | 21,176 | 23 | 35 | 4,944 | 1,923,336 | 371 |
 | Cloister | 23,744 | 2 | 12 | 4,016 | 481,372 | 112 |
-| District, pairs=4 floors=3 | 55,708 | 14 | 38 | 8,920 | 2,721,568 | 563 |
-| Market, inn=8 | 65,452 | 22 | 38 | 7,164 | 6,059,228 | 1,232 |
+| District, pairs=4 floors=3 | 55,708 | 20 | 50 | 8,920 | 2,725,572 | 563 |
+| Market, inn=8 | 65,452 | 33 | 49 | 7,164 | 6,066,000 | 1,232 |
 
 The same scenes with one mesh per layer had these values.
 
@@ -129,13 +132,13 @@ meant as a hollow room.
 | Example | Triangles | Trimmed | Removed | GLB bytes | Trimmed GLB | Export (ms) | Trimmed (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Arcade | 1,620 | 1,141 | 30% | 157,040 | 111,056 | 13 | 51 |
-| Hall | 3,392 | 2,418 | 29% | 327,908 | 234,404 | 28 | 111 |
-| Wayfarer | 10,748 | 7,914 | 26% | 969,172 | 710,352 | 83 | 287 |
-| Port | 21,176 | 15,240 | 28% | 1,920,204 | 1,363,972 | 175 | 574 |
+| Hall | 3,392 | 2,418 | 29% | 328,520 | 235,016 | 28 | 111 |
+| Wayfarer | 10,748 | 7,914 | 26% | 970,420 | 711,600 | 83 | 287 |
+| Port | 21,176 | 15,240 | 28% | 1,923,336 | 1,367,104 | 175 | 574 |
 | Cloister | 23,744 | 16,320 | 31% | 481,372 | 329,304 | 40 | 180 |
 | Adobe | 3,340 | 2,996 | 10% | 322,912 | 289,888 | 27 | 71 |
 | Bazaar | 14,436 | 12,503 | 13% | 1,303,840 | 1,128,628 | 112 | 276 |
-| Market, inn=8 | 65,452 | 47,734 | 27% | 6,059,228 | 4,390,724 | 607 | 2,252 |
+| Market, inn=8 | 65,452 | 47,734 | 27% | 6,066,000 | 4,397,508 | 607 | 2,252 |
 
 Triangles count every placed instance. Times are medians in memory on a shared
 Linux machine with Python 3.13 and are not comparable with the tables above.

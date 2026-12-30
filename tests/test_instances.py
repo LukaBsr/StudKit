@@ -105,6 +105,13 @@ class InstanceTests(unittest.TestCase):
         # Triangulate the same geometry again, without instances.
         flat = {key: value for key, value in data.items() if key != "scene"}
         layers = prepare(flat)[1][0]
+        # Each instance stores its glow by color, in palette order.
+        meshes, glow = prepare(data)[1], []
+        for item in data["scene"]["instances"]:
+            count = len(meshes[item["mesh"]][1][1])
+            part = layers[1][1][len(glow) : len(glow) + count]
+            glow.extend(sorted(part, key=lambda triangle: triangle[3]))
+        layers = [layers[0], (layers[1][0], glow)]
         extent = max(abs(v) for points, _ in layers for p in points for v in p)
         for corners, (points, triangles) in zip(world(glb), layers, strict=True):
             self.assertEqual(len(corners), 3 * len(triangles))
@@ -201,6 +208,40 @@ class InstanceTests(unittest.TestCase):
         self.assertEqual([item["mesh"] for item in twice["instances"]], [0, 1, 1, 0])
         self.assertEqual(twice["instances"][3]["rotation"], [0, 1, 0, 0])
 
+    def test_glow_colors_have_their_own_meshes(self):
+        lamp = dict(model="streetlamp")
+        parts = [dict(model="hall", at=[0, 0, 30]), lamp, dict(lamp, at=[9, 0, 0])]
+        data = build(dict(name="Lit", parts=parts, require={"triangles": 20000}))
+        for trim_hidden in (False, True):
+            asset, binary = read(model_glb(data, trim_hidden=trim_hidden))
+            # One color keeps the plain name. Several add the palette key.
+            self.assertEqual(
+                [mesh["name"] for mesh in asset["meshes"]],
+                [
+                    *("HallMesh1Stone", "HallMesh1AmberGlow", "HallMesh1VioletGlow"),
+                    *("StreetlampMesh1Stone", "StreetlampMesh1Glow"),
+                ],
+            )
+            self.assertEqual(
+                [node["name"] for node in asset["nodes"] if "mesh" in node][1:3],
+                ["Hall_1AmberGlow", "Hall_1VioletGlow"],
+            )
+            self.assertEqual(len(asset["materials"]), 2)
+            for index, mesh in enumerate(asset["meshes"]):
+                if mesh["name"].endswith("Glow"):
+                    tiles = {
+                        (int(u * 4), int(v * 4))
+                        for _, _, (u, v) in vertices(asset, binary, index)
+                    }
+                    self.assertEqual(len(tiles), 1, mesh["name"])
+
+        single = build(load_recipe(Path("examples/hall.stud")))
+        asset, _ = read(model_glb(single))
+        self.assertEqual(
+            [node["name"] for node in asset["nodes"]],
+            ["hallStone", "hallAmberGlow", "hallVioletGlow"],
+        )
+
     def test_names_are_unique_and_end_in_their_layer(self):
         data = build(NESTED)
         asset, _ = read(model_glb(data))
@@ -221,7 +262,11 @@ class InstanceTests(unittest.TestCase):
         asset, _ = read(model_glb(hall))
         self.assertEqual(
             asset["nodes"],
-            [{"name": "HallStone", "mesh": 0}, {"name": "HallGlow", "mesh": 1}],
+            [
+                {"name": "HallStone", "mesh": 0},
+                {"name": "HallAmberGlow", "mesh": 1},
+                {"name": "HallVioletGlow", "mesh": 2},
+            ],
         )
 
     def test_changed_groups_are_rejected(self):
@@ -282,6 +327,18 @@ class SplitTests(unittest.TestCase):
                     triangles=count,
                 ),
             )
+
+    def test_large_glow_is_cut_within_each_color(self):
+        points, faces = self.grid(12000)
+        triangles = [(a, b, c, 0, (0, 1, 0)) for a, b, c, _ in faces]
+        triangles += [(a, c, d, 0, (0, 1, 0)) for a, _, c, d in faces]
+        triangles.append((*triangles[0][:3], 1, (0, 1, 0)))
+        glb = glb_bytes("Big", [([], []), (points, triangles)], b"", ("amber", "white"))
+        asset, _ = read(glb)
+        self.assertEqual(
+            [node["name"] for node in asset["nodes"]],
+            ["BigAmberPart1Glow", "BigAmberPart2Glow", "BigWhiteGlow"],
+        )
 
     def test_large_generator_in_a_scene(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -138,11 +138,12 @@ def encode(data, meshes, png):
     """Write prepared meshes to a GLB, with shared meshes for a scene."""
     from .glb import glb_bytes, scene_bytes
 
+    keys = tuple(data["palette"])
     if "scene" not in data:
-        return glb_bytes(data["name"], meshes[0], png)
+        return glb_bytes(data["name"], meshes[0], png, keys)
     scene = data["scene"]
     named = [(mesh["name"], layers) for mesh, layers in zip(scene["meshes"], meshes)]
-    return scene_bytes(data["name"], named, scene["instances"], png)
+    return scene_bytes(data["name"], named, scene["instances"], png, keys)
 
 
 def model_glb(data, *, worker=None, trim_hidden=False):

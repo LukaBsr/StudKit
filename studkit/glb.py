@@ -51,10 +51,29 @@ def split_mesh(triangles, limit=MESH_TRIANGLES):
     return [part for part in parts if part]
 
 
+def split_colors(triangles, keys):
+    """Give each palette color its own (label, triangles) pair.
+
+    Studio lights a mesh as a whole, so glow colors need separate meshes. One
+    color keeps an empty label.
+    """
+    colors = {}
+    for triangle in triangles:
+        colors.setdefault(triangle[3], []).append(triangle)
+    if len(colors) == 1:
+        return [("", triangles)]
+    return [(glow_label(keys[index]), colors[index]) for index in sorted(colors)]
+
+
+def glow_label(key):
+    return key[:1].upper() + key[1:]
+
+
 class _Writer:
     """Collect meshes, then assemble the binary file around them."""
 
-    def __init__(self):
+    def __init__(self, keys):
+        self.keys = keys
         self.binary = bytearray()
         self.views, self.accessors = [], []
         self.meshes, self.materials, self.nodes = [], [], []
@@ -67,12 +86,18 @@ class _Writer:
             if not triangles:
                 continue
             material = self._material(layer)
-            parts = split_mesh(triangles)
-            for i, part in enumerate(parts, 1):
-                suffix = f"Part{i}{layer}" if len(parts) > 1 else layer
-                result.append((suffix, len(self.meshes)))
-                primitive = self._primitive(points, part, material)
-                self.meshes.append({"name": name + suffix, "primitives": [primitive]})
+            colors = [("", triangles)]
+            if layer == "Glow":
+                colors = split_colors(triangles, self.keys)
+            for label, group in colors:
+                parts = split_mesh(group)
+                for i, part in enumerate(parts, 1):
+                    suffix = label + (f"Part{i}{layer}" if len(parts) > 1 else layer)
+                    result.append((suffix, len(self.meshes)))
+                    primitive = self._primitive(points, part, material)
+                    self.meshes.append(
+                        {"name": name + suffix, "primitives": [primitive]}
+                    )
         return result
 
     def node(self, **fields):
@@ -180,9 +205,12 @@ class _Writer:
         return _HEADER.pack(b"glTF", 2, length) + b"".join(chunks)
 
 
-def glb_bytes(name, layers, png):
-    """Return a Y-up GLB with stud coordinates and an embedded palette PNG."""
-    writer = _Writer()
+def glb_bytes(name, layers, png, keys=()):
+    """Return a Y-up GLB with stud coordinates and an embedded palette PNG.
+
+    The palette keys name the meshes of a glow layer with several colors.
+    """
+    writer = _Writer(keys)
     roots = [
         writer.node(name=name + suffix, mesh=mesh)
         for suffix, mesh in writer.add(name, layers)
@@ -190,9 +218,9 @@ def glb_bytes(name, layers, png):
     return writer.file(name, roots, png)
 
 
-def scene_bytes(name, meshes, instances, png):
+def scene_bytes(name, meshes, instances, png, keys=()):
     """Return a GLB with one node per instance and each (name, layers) mesh once."""
-    writer = _Writer()
+    writer = _Writer(keys)
     stored = [writer.add(*mesh) for mesh in meshes]
     roots = []
     for item in instances:
