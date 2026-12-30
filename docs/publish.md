@@ -92,8 +92,12 @@ this cannot be undone.
 
 The Asset Privacy setting in the Creator Dashboard, under Settings > Advanced, makes
 new ones Restricted. It only applies to assets created after it is enabled. The guide
-does not say whether it covers uploads through Open Cloud, and this was not checked.
-Look at the privacy of the new assets after the first upload.
+does not say whether it covers uploads through Open Cloud.
+
+The model has its own access setting, apart from its meshes and images. On 2026-12-30,
+the Creator Dashboard showed the first uploaded model as Restricted. That says nothing
+about its meshes and images, whose access was not checked. Look at each of them after an
+upload.
 
 ## Glow
 
@@ -140,8 +144,11 @@ texture. It was accepted within seconds and reported as Approved. Size and color
 were right and all five emissive masks were broken. The collision script repaired all
 five and one Undo restored them. A manual import of the same file was correct.
 
-The Toolbox, a later change of the moderation state and
-the privacy of the new assets were not checked.
+On 2026-12-30 the first model was still in the Creator Dashboard, in version 1. The part
+of the page that was read did not show its moderation state.
+
+The Toolbox, a later change of the moderation state and the access of the meshes and
+images were not checked.
 
 ## Limits
 
