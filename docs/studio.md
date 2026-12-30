@@ -118,8 +118,8 @@ an attached model.
 
 ## Glow
 
-Neon applies to a whole mesh. The glow colors of one model instance share a
-mesh, so they glow together and strength cannot be set per color. The script keeps
+Neon applies to a whole mesh. Each glow color of a model instance has its own mesh, so
+you can change or switch off one color alone. The script keeps
 TextureID, Color and any SurfaceAppearance, so the palette stays assigned.
 The Roblox material and mesh guides do not say how Neon displays a textured
 mesh. In Studio 0.751 the Wayfarer palette colors stayed visible. The script
@@ -130,14 +130,21 @@ a TextureID stays dull, even as Neon. A manual import creates the mask, so its g
 shines.
 
 After an [Open Cloud upload](publish.md#glow) the mask is broken and the mesh is gray.
-The script recognizes it by its impossible asset ID. It removes the surface, then sets
-the palette color on a mesh with one glow color, or the texture on a mesh with several.
-It counts both cases in the Output window. A valid mask is never touched.
+The script recognizes it by its impossible asset ID. It removes the surface and sets the
+palette color of that mesh. A mesh from an older export, or with a changed name, matches
+no color and gets its texture back without light. The Output window counts both cases. A
+valid mask is never touched.
 
 The script was run on an uploaded row of five lamps in Studio 0.751.0.7511608 on
 2026-12-30. All five shone in the palette color, and one Undo restored the masks,
-material, color and anchoring and removed the boxes. A mesh with several glow colors, a
-second run and another `GLOW_MATERIAL` were only tested outside Studio.
+material, color and anchoring and removed the boxes.
+
+A shop with two glow colors and a street lamp was imported by hand in the same version.
+All panes shone in their own color before and after the script, which left the valid
+masks alone, and one Undo restored everything. With a broken mask set by hand on the three
+glow meshes, Studio showed the same error as after an upload. The script repaired all
+three and both colors shone. A model with several glow colors was not uploaded. A second
+run and another `GLOW_MATERIAL` were only tested outside Studio.
 
 If a command loads the model from the network, for example with InsertService, call
 `game:GetService("ChangeHistoryService"):SetWaypoint("Loaded")` before you run the
@@ -152,7 +159,7 @@ It needs an uploaded grayscale image, which StudKit does not generate.
 
 Use the Wayfarer example and record your Studio version.
 
-1. Import with the settings above. Expect 20 MeshParts for 19 instances. Note
+1. Import with the settings above. Expect 22 MeshParts for 19 instances. Note
    whether they are nested in Models such as `Table_1`, what their names end in
    and whether the eight chairs share MeshIds by color.
 2. Run the script. Expect 59 boxes, scale 1 and no warning.
@@ -179,7 +186,8 @@ with the import settings above.
 
 ### Wayfarer
 
-- The import gave 19 instances and 20 MeshParts, each with its own MeshId. The
+- The import gave 19 instances and 20 MeshParts, each with its own MeshId. The three
+  glow colors of the lodge still shared one mesh, so expect 22 since then. The
   eight chairs do not share meshes.
 - The importer turned the vertices by 180 degrees around Y. The script found
   the turn and placed 59 boxes at scale 1. The furniture boxes and meshes had

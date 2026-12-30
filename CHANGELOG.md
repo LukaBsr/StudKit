@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Record a first upload with `studkit-publish` to the live Roblox service. Shape, scale, colors and collisions match a manual import. The service breaks the emissive texture of glow meshes.
-- Repair the glow of uploaded models in the Studio script. Meshes with one glow color shine again. Meshes with several get their colors back without light. Manual imports do not change.
+- Repair the glow of uploaded models in the Studio script. Manual imports do not change.
+- Store each glow color in its own mesh of the native GLB, so that uploads with several colors can shine and each color can be changed alone. Models with several glow colors gain meshes with names such as `HallMesh1AmberGlow`. Other mesh names do not change.
 - Explain who can use the mesh and image assets that an upload creates.
 
 ## 0.17.0 (2026-12-28)

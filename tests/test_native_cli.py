@@ -41,7 +41,7 @@ class NativeCLI(unittest.TestCase):
             lines = output.getvalue().splitlines()
             self.assertEqual(lines[0], "Wayfarer 10748 triangles")
             self.assertEqual(
-                lines[2], "15 meshes placed 20 times, largest 6236 triangles"
+                lines[2], "17 meshes placed 22 times, largest 6236 triangles"
             )
             self.assertEqual((folder / "Wayfarer.glb").read_bytes()[:4], b"glTF")
             self.assertEqual(

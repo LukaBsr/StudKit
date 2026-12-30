@@ -234,7 +234,8 @@ local function broken_surface(mesh)
 	return if id and id < 1000 then surface else nil
 end
 
---[[ Return the only glow color of a mesh, or nil when it has several. ]]
+--[[ Each glow mesh of this export holds one color. Return nil for a mesh of an
+older export or with a changed name. ]]
 local function glow_color(mesh, root)
 	local item = mesh
 	while item and item ~= root do
@@ -251,8 +252,8 @@ local function glow_color(mesh, root)
 	return nil
 end
 
---[[ Replace a broken surface. A plain colored mesh can glow as Neon. A mesh with
-several colors needs its texture, which Neon does not light up. ]]
+--[[ Replace a broken surface. A plain colored mesh can glow as Neon. An unknown
+color needs the texture, which Neon does not light up. ]]
 local function repair(mesh, surface, root)
 	local color = glow_color(mesh, root)
 	mesh.TextureID = if color then "" else surface.ColorMapContent.Uri
@@ -444,8 +445,8 @@ local function main()
 	end
 	if result[false] > 0 then
 		complain(
-			string.format("%d glow mesh(es) with several colors lost their light in the upload. ", result[false])
-				.. "Their colors are back. Import the GLB by hand in Studio to keep the light."
+			string.format("%d glow mesh(es) lost their light in the upload and match no color of this ", result[false])
+				.. "script. Their texture is back. Export and upload the model again with this script."
 		)
 	end
 	if math.abs(found.scale - 1) > 0.001 then

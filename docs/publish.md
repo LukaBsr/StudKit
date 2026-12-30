@@ -9,7 +9,7 @@ automated tests only use a local stand-in server. Start with a model you can aff
 to archive. The endpoints are marked beta and can change.
 
 **Models with glow colors lose their emissive texture in an upload.** The collision
-script repairs meshes with a single glow color. See [Glow](#glow).
+script repairs them. See [Glow](#glow).
 
 ```sh
 python -m studkit examples/inns/wayfarer.stud --mode native --out build
@@ -106,11 +106,10 @@ Five ways to store the texture in the GLB were uploaded on 2026-12-30: shared wi
 color, as a second entry, as a copy, as a copy with another encoding and as a slightly
 different image. All five arrived broken, so a change of the export does not help.
 
-The [collision script](studio.md#glow) repairs what it can:
-
-- A mesh with one glow color gets that color and the Neon material, and shines.
-- A mesh with several glow colors, such as a hall, gets its texture back. The colors
-  are right but do not shine. Import the GLB by hand in Studio to keep the light.
+The [collision script](studio.md#glow) repairs this. Every glow mesh holds one color, so
+the script can give it that color and the Neon material, and it shines. Use a GLB and a
+script from the same export. Files from version 0.17.0 or earlier can hold several colors
+in one mesh. Those get their texture back, but no light.
 
 Without `collisions automatic` there is no script, so import such a model by hand.
 

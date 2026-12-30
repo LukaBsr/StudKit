@@ -5,6 +5,8 @@ import math
 from numbers import Real
 from pathlib import Path
 
+from .glb import glow_label
+
 
 def _string(value):
     """Quote text for Luau. Escape every byte that is not a plain character."""
@@ -52,31 +54,30 @@ def _reference(data):
 
 
 def _glow(data):
-    """Give the color of each glow mesh, or only its name when it has several.
+    """Give the color of each glow mesh by its name in the GLB, without the suffix.
 
-    Names follow the GLB, for meshes and for instances. One row without a name
-    is enough when the whole model glows in a single color.
+    One row without a name is enough when the whole model glows in one color.
     """
-    palette, rows = data.get("palette", {}), {}
-    scene = data.get("scene")
-    if scene:
-        paints = [set(mesh["groups"][1][2]) for mesh in scene["meshes"]]
-        for item in (*scene["meshes"], *scene["instances"]):
-            index = item.get("mesh")
-            paint = set(item["groups"][1][2]) if index is None else paints[index]
-            if paint:
-                rows[item["name"]] = paint
-    elif data["groups"][1][1]:
-        rows[data["name"]] = set(data["groups"][1][2])
-    if len(set().union(*rows.values())) == 1:
-        rows = {None: next(iter(rows.values()))}
-    result = []
-    for name, paint in rows.items():
-        row = ['""' if name is None else _string(name)]
-        if len(paint) == 1 and (color := palette.get(*paint)):
-            row.extend(map(str, bytes.fromhex(color)))
-        result.append(_row(*row))
-    return _row(*result)
+    palette = data.get("palette", {})
+    scene = data.get("scene", dict(meshes=[data], instances=[]))
+    paints = [sorted(set(mesh["groups"][1][2])) for mesh in scene["meshes"]]
+    named = [(mesh["name"], paint) for mesh, paint in zip(scene["meshes"], paints)]
+    # An importer may name a MeshPart after its node instead of its mesh.
+    named += [(item["name"], paints[item["mesh"]]) for item in scene["instances"]]
+    rows = []
+    for name, paint in named:
+        for key in paint:
+            label = glow_label(key) if len(paint) > 1 else ""
+            rows.append((name + label, palette.get(key)))
+    if len({color for _, color in rows}) == 1:
+        rows = [("", rows[0][1])]
+    return _row(
+        *(
+            _row(_string(name) if name else '""', *map(str, bytes.fromhex(color)))
+            for name, color in rows
+            if color
+        )
+    )
 
 
 def studio_script(data) -> str:

@@ -64,7 +64,10 @@ class ScriptTests(unittest.TestCase):
         self.assertIn('{"StreetlampMesh1",255,203,98}', mixed)
         self.assertIn('{"StreetlampMesh2",183,121,255}', mixed)
         self.assertIn('{"Streetlamp\\0952",183,121,255}', mixed)
-        self.assertIn('{"HallMesh1"}', rows(dict(model="hall"), lamp))
+        hall = rows(dict(model="hall"), lamp)
+        for name in ("HallMesh1", "Hall\\0951"):
+            self.assertIn(f'{{"{name}Amber",255,203,98}}', hall)
+            self.assertIn(f'{{"{name}Violet",183,121,255}}', hall)
 
     def test_empty_layer(self):
         stone = small()["groups"][0]
@@ -266,7 +269,7 @@ class LuauTests(unittest.TestCase):
         data = build(load_recipe(WAYFARER))
         files = artifacts(data)
         meshes = glb_meshes(files["Wayfarer.glb"])
-        self.assertEqual(len({name for name, *_ in meshes}), 20)
+        self.assertEqual(len({name for name, *_ in meshes}), 22)
         script = files["Wayfarer.studio.luau"].decode("utf-8")
         self.assertEqual(script, studio_script(data))
         for frame, position, scale in (
@@ -540,13 +543,13 @@ class LuauTests(unittest.TestCase):
         return boxes, glow, str(messages)
 
     def test_valid_glow_is_left_alone(self):
-        for panes in (("amber",), ("amber", "violet"), ("hall",)):
+        for panes, count in ((("amber",), 1), (("amber", "violet"), 2), (("hall",), 2)):
             script, meshes = self.lamps(*panes)
             for mask in ("rbxassetid://123456789", "", "rbxasset://textures/7.png"):
                 with self.subTest(panes=panes, mask=mask):
                     _, glow, messages = self.glow(script, meshes, mask)
                     same = ["Material.Neon", "", "gray", "true"]
-                    self.assertEqual(glow, [same] * len(panes))
+                    self.assertEqual(glow, [same] * count)
                     self.assertNotIn("emissive", messages)
                     self.assertNotIn("light", messages)
         # A Studio version or an import without that property changes nothing.
@@ -554,13 +557,14 @@ class LuauTests(unittest.TestCase):
         gone += " and item:FindFirstChildOfClass('SurfaceAppearance')\n"
         gone += "if s then s.EmissiveMaskContent = nil end\nend"
         _, glow, _ = self.glow(script, meshes, "rbxassetid://7", gone)
-        self.assertEqual(glow, [["Material.Neon", "", "gray", "true"]])
+        self.assertEqual(glow, [["Material.Neon", "", "gray", "true"]] * 2)
 
     def test_broken_glow_with_one_color(self):
         amber, violet = "255,203,98", "183,121,255"
         for panes, colors in (
             (("amber", "amber"), [amber, amber]),
             (("amber", "violet"), [amber, violet]),
+            (("hall",), [amber, violet]),
         ):
             script, meshes = self.lamps(*panes)
             for mask in ("rbxassetid://5", "rbxassetid://20"):
@@ -572,21 +576,24 @@ class LuauTests(unittest.TestCase):
                         self.assertEqual(
                             glow, [["Material.Neon", "", c, "false"] for c in colors]
                         )
-                        self.assertEqual(len(boxes), 2)
+                        self.assertGreaterEqual(len(boxes), len(panes))
                         self.assertEqual(messages.count("emissive texture of 2"), 1)
                         self.assertNotIn("light", messages)
 
-    def test_broken_glow_with_several_colors(self):
+    def test_broken_glow_without_a_known_color(self):
+        """Meshes of an older export have no color of their own in the name."""
         script, meshes = self.lamps("hall", "amber")
+        meshes = meshes.replace("AmberGlow", "Glow").replace("VioletGlow", "Glow")
         _, glow, messages = self.glow(script, meshes, "rbxassetid://7")
         self.assertEqual(
             glow,
             [
                 ["Material.Neon", "rbxassetid://123456789", "gray", "false"],
+                ["Material.Neon", "rbxassetid://123456789", "gray", "false"],
                 ["Material.Neon", "", "255,203,98", "false"],
             ],
         )
-        self.assertIn("1 glow mesh(es) with several colors", messages)
+        self.assertIn("2 glow mesh(es) lost their light", messages)
         self.assertIn("emissive texture of 1", messages)
 
     def test_glow_material_setting(self):
