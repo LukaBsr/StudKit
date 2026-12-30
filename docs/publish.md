@@ -133,9 +133,10 @@ in a file of 52,472 bytes, with a flight of stairs, a street lamp and two chairs
 
 A second upload on 2026-12-30 held five street lamps that only differed in their glow
 texture. It was accepted within seconds and reported as Approved. Size and color maps
-were right and all five emissive masks were broken.
+were right and all five emissive masks were broken. The collision script repaired all
+five and one Undo restored them. A manual import of the same file was correct.
 
-The Toolbox, Undo on the uploaded model, a later change of the moderation state and
+The Toolbox, a later change of the moderation state and
 the privacy of the new assets were not checked.
 
 ## Limits
