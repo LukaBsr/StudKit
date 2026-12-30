@@ -222,6 +222,47 @@ local function find_visuals(root)
 	return others, 0, false
 end
 
+--[[ An Open Cloud upload can leave an emissive mask that names a small internal
+number instead of an asset. The whole surface then turns gray. Asset IDs are far
+larger, so a manual import never matches. ]]
+local function broken_surface(mesh)
+	local surface = mesh:FindFirstChildOfClass("SurfaceAppearance")
+	local ok, uri = pcall(function()
+		return surface.EmissiveMaskContent.Uri
+	end)
+	local id = if ok and uri then tonumber(string.match(uri, "(%d+)$")) else nil
+	return if id and id < 1000 then surface else nil
+end
+
+--[[ Return the only glow color of a mesh, or nil when it has several. ]]
+local function glow_color(mesh, root)
+	local item = mesh
+	while item and item ~= root do
+		local name = string.gsub(item.Name, "_Node$", "")
+		name = string.gsub(name, "[%d_%. ]*$", "")
+		name = string.gsub(string.gsub(name, "Glow$", ""), "Part%d+$", "")
+		for _, row in DATA.glow do
+			if row[1] == "" or row[1] == name or row[1] == item.Name then
+				return if row[2] then Color3.fromRGB(row[2], row[3], row[4]) else nil
+			end
+		end
+		item = item.Parent
+	end
+	return nil
+end
+
+--[[ Replace a broken surface. A plain colored mesh can glow as Neon. A mesh with
+several colors needs its texture, which Neon does not light up. ]]
+local function repair(mesh, surface, root)
+	local color = glow_color(mesh, root)
+	mesh.TextureID = if color then "" else surface.ColorMapContent.Uri
+	if color then
+		mesh.Color = color
+	end
+	surface.Parent = nil
+	return color ~= nil
+end
+
 local function components(cframe)
 	local x, y, z, a, b, c, d, e, f, g, h, i = cframe:GetComponents()
 	return { x, y, z }, { a, b, c, d, e, f, g, h, i }
@@ -288,8 +329,13 @@ local function attach(root, visuals, previous, found, frame)
 		local center, size = truss(ladder, found.scale)
 		add("TrussPart", "ladder", center, 1, { TRUSS, size, TRUSS })
 	end
+	local repaired = { [true] = 0, [false] = 0 }
 	for _, visual in visuals do
 		local mesh = visual.mesh
+		local surface = if visual.layer == "Glow" then broken_surface(mesh) else nil
+		if surface then
+			repaired[repair(mesh, surface, root)] += 1
+		end
 		mesh.Anchored = true
 		mesh.CanCollide = false
 		mesh.CanQuery = false
@@ -303,6 +349,7 @@ local function attach(root, visuals, previous, found, frame)
 		item.Parent = nil
 	end
 	folder.Parent = root
+	return repaired
 end
 
 local function main()
@@ -376,13 +423,13 @@ local function main()
 
 	local history = game:GetService("ChangeHistoryService")
 	local recording = history:TryBeginRecording("StudKitCollisions", "Attach StudKit collisions")
-	local ok, problem = pcall(attach, root, visuals, previous, found, frame)
+	local ok, result = pcall(attach, root, visuals, previous, found, frame)
 	if recording then
 		local operation = Enum.FinishRecordingOperation
 		history:FinishRecording(recording, if ok then operation.Commit else operation.Cancel)
 	end
 	if not ok then
-		return complain("failed, use Undo if anything changed: " .. tostring(problem))
+		return complain("failed, use Undo if anything changed: " .. tostring(result))
 	end
 
 	local ladders = if #DATA.ladders > 0 then string.format(" and %d ladder(s)", #DATA.ladders) else ""
@@ -391,6 +438,15 @@ local function main()
 	)
 	if not recording then
 		print("StudKit: no separate undo recording was available, so Undo relies on the Command Bar's own.")
+	end
+	if result[true] > 0 then
+		print(string.format("StudKit: replaced the broken emissive texture of %d glow mesh(es).", result[true]))
+	end
+	if result[false] > 0 then
+		complain(
+			string.format("%d glow mesh(es) with several colors lost their light in the upload. ", result[false])
+				.. "Their colors are back. Import the GLB by hand in Studio to keep the light."
+		)
 	end
 	if math.abs(found.scale - 1) > 0.001 then
 		complain("the model is not at its exported size. Set Scale Unit to Studs unless this is intended.")

@@ -8,8 +8,8 @@ One small model was [uploaded to the live service](#live-check) on 2026-12-29. T
 automated tests only use a local stand-in server. Start with a model you can afford
 to archive. The endpoints are marked beta and can change.
 
-**Models with glow colors lose their emissive texture in an upload.** Use the
-[Studio Importer](studio.md) for them for now. See [Glow](#glow).
+**Models with glow colors lose their emissive texture in an upload.** The collision
+script repairs meshes with a single glow color. See [Glow](#glow).
 
 ```sh
 python -m studkit examples/inns/wayfarer.stud --mode native --out build
@@ -97,14 +97,22 @@ Look at the privacy of the new assets after the first upload.
 
 ## Glow
 
-In the live check, the glow mesh arrived with a color map but with an emissive mask
-that points to `rbxassetid://7`, which does not exist. Studio reports that the asset
-was not found and that PBR textures may not be visible in the game. From a distance,
-the lantern panes looked gray instead of yellow.
+The service breaks the emissive texture of glow meshes. The SurfaceAppearance keeps
+its color map, but its emissive mask names a small number such as `rbxassetid://7`
+that is no asset. Studio reports missing textures, and the mesh turns gray even with
+the Neon material. The same file imported by hand in Studio is correct.
 
-The same file imported by hand in Studio is correct, so import models with glow
-colors that way for now. The collision script still sets the glow meshes of an upload
-to Neon. How they look with the broken mask was not checked.
+Five ways to store the texture in the GLB were uploaded on 2026-12-30: shared with the
+color, as a second entry, as a copy, as a copy with another encoding and as a slightly
+different image. All five arrived broken, so a change of the export does not help.
+
+The [collision script](studio.md#glow) repairs what it can:
+
+- A mesh with one glow color gets that color and the Neon material, and shines.
+- A mesh with several glow colors, such as a hall, gets its texture back. The colors
+  are right but do not shine. Import the GLB by hand in Studio to keep the light.
+
+Without `collisions automatic` there is no script, so import such a model by hand.
 
 ## Live check
 
@@ -123,7 +131,12 @@ in a file of 52,472 bytes, with a flight of stairs, a street lamp and two chairs
 - The collision script placed 7 boxes at scale 1 without a warning and set the glow
   mesh to Neon.
 
-The Toolbox, Undo on the uploaded model, a later change of the moderation state and
+A second upload on 2026-12-30 held five street lamps that only differed in their glow
+texture. It was accepted within seconds and reported as Approved. Size and color maps
+were right and all five emissive masks were broken. The collision script repaired all
+five and one Undo restored them. A manual import of the same file was correct.
+
+The Toolbox, a later change of the moderation state and
 the privacy of the new assets were not checked.
 
 ## Limits

@@ -39,7 +39,7 @@ changing the recipe.
 | One Part per box | Anchored, CanCollide on, Transparency 1, CastShadow off |
 | One TrussPart per ladder | Same settings, in the same folder |
 | Visual MeshParts | Anchored, CanCollide, CanQuery and CanTouch off |
-| Glow MeshParts | Material set to Neon |
+| Glow MeshParts | Material set to Neon. Broken emissive textures of an [upload](publish.md#glow) are replaced |
 
 Raycasts and Touched events reach the boxes, not the visual meshes. Running
 the script again replaces its own folder, including manual edits to the
@@ -124,6 +124,24 @@ TextureID, Color and any SurfaceAppearance, so the palette stays assigned.
 The Roblox material and mesh guides do not say how Neon displays a textured
 mesh. In Studio 0.751 the Wayfarer palette colors stayed visible. The script
 does not add lights.
+
+Neon only lights up a mesh through its Color or its emissive mask. A mesh that only has
+a TextureID stays dull, even as Neon. A manual import creates the mask, so its glow
+shines.
+
+After an [Open Cloud upload](publish.md#glow) the mask is broken and the mesh is gray.
+The script recognizes it by its impossible asset ID. It removes the surface, then sets
+the palette color on a mesh with one glow color, or the texture on a mesh with several.
+It counts both cases in the Output window. A valid mask is never touched.
+
+The script was run on an uploaded row of five lamps in Studio 0.751.0.7511608 on
+2026-12-30. All five shone in the palette color, and one Undo restored the masks,
+material, color and anchoring and removed the boxes. A mesh with several glow colors, a
+second run and another `GLOW_MATERIAL` were only tested outside Studio.
+
+If a command loads the model from the network, for example with InsertService, call
+`game:GetService("ChangeHistoryService"):SetWaypoint("Loaded")` before you run the
+script. Otherwise Undo can remove the model as well.
 
 Change `GLOW_MATERIAL` at the top to `Enum.Material.SmoothPlastic` for ordinary
 shading, or to `nil` to leave materials untouched. For finer control use a
