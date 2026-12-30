@@ -51,6 +51,34 @@ def _reference(data):
     return f"\n\treference={_row(_string(name), str(turn))},"
 
 
+def _glow(data):
+    """Give the color of each glow mesh, or only its name when it has several.
+
+    Names follow the GLB, for meshes and for instances. One row without a name
+    is enough when the whole model glows in a single color.
+    """
+    palette, rows = data.get("palette", {}), {}
+    scene = data.get("scene")
+    if scene:
+        paints = [set(mesh["groups"][1][2]) for mesh in scene["meshes"]]
+        for item in (*scene["meshes"], *scene["instances"]):
+            index = item.get("mesh")
+            paint = set(item["groups"][1][2]) if index is None else paints[index]
+            if paint:
+                rows[item["name"]] = paint
+    elif data["groups"][1][1]:
+        rows[data["name"]] = set(data["groups"][1][2])
+    if len(set().union(*rows.values())) == 1:
+        rows = {None: next(iter(rows.values()))}
+    result = []
+    for name, paint in rows.items():
+        row = ['""' if name is None else _string(name)]
+        if len(paint) == 1 and (color := palette.get(*paint)):
+            row.extend(map(str, bytes.fromhex(color)))
+        result.append(_row(*row))
+    return _row(*result)
+
+
 def studio_script(data) -> str:
     """Return self-contained Luau for the result of build()."""
     if not data.get("collisions"):
@@ -73,12 +101,13 @@ def studio_script(data) -> str:
         for row in data.get("ladders", ())
     ]
     literal = (
-        "{\n\tname=%s,\n\tlayers=%s,%s\n\tladders=%s,\n\tboxes={\n\t\t%s\n\t}\n}"
+        "{\n\tname=%s,\n\tlayers=%s,%s\n\tladders=%s,\n\tglow=%s,\n\tboxes={\n\t\t%s\n\t}\n}"
         % (
             _string(data["name"]),
             _row(*layers),
             _reference(data),
             _row(*ladders),
+            _glow(data),
             ",\n\t\t".join(boxes),
         )
     )

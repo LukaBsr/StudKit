@@ -5,7 +5,8 @@ local PART = "Name Parent Size CFrame Anchored CanCollide CanQuery CanTouch Tran
 local CLASSES = {
 	Part = { PART, "BasePart PVInstance" },
 	TrussPart = { PART, "BasePart PVInstance" },
-	MeshPart = { PART, "BasePart PVInstance" },
+	MeshPart = { PART .. " TextureID Color", "BasePart PVInstance" },
+	SurfaceAppearance = { "Name Parent ColorMapContent EmissiveMaskContent", "" },
 	Folder = { "Name Parent", "" },
 	Model = { "Name Parent", "PVInstance" },
 	Workspace = { "Name Parent", "Model WorldRoot PVInstance" },
@@ -20,6 +21,15 @@ end
 
 function METHODS.GetChildren(self)
 	return table.clone(STATE[self].children)
+end
+
+function METHODS.FindFirstChildOfClass(self, class)
+	for _, child in STATE[self].children do
+		if STATE[child].class == class then
+			return child
+		end
+	end
+	return nil
 end
 
 function METHODS.GetDescendants(self)
@@ -101,6 +111,12 @@ CFrame = {
 	end,
 }
 
+Color3 = {
+	fromRGB = function(r, g, b)
+		return string.format("%d,%d,%d", r, g, b)
+	end,
+}
+
 local function names(prefix)
 	return setmetatable({}, {
 		__index = function(_, key)
@@ -171,10 +187,24 @@ function import(name, meshes)
 		mesh.Size = Vector3.new(item[2], item[3], item[4])
 		mesh.CFrame = CFrame.new(table.unpack(item, 5))
 		mesh.Material = "Material.Plastic"
+		mesh.TextureID = ""
+		mesh.Color = "gray"
 		mesh.Parent = node
 	end
 	select_items(root)
 	return root
+end
+
+--[[ Give every glow mesh the surface that an import or an upload creates. ]]
+function add_surfaces(root, mask)
+	for _, item in root:GetDescendants() do
+		if item:IsA("MeshPart") and string.match(item.Name, "Glow") then
+			local surface = Instance.new("SurfaceAppearance")
+			surface.ColorMapContent = { Uri = "rbxassetid://123456789" }
+			surface.EmissiveMaskContent = { Uri = mask }
+			surface.Parent = item
+		end
+	end
 end
 
 function dump(root)
@@ -191,7 +221,10 @@ function dump(root)
 				item.CanQuery,
 				item.CanTouch,
 				item.Transparency,
-				item.Material
+				item.Material,
+				if item:IsA("MeshPart") then item.TextureID else nil,
+				if item:IsA("MeshPart") then item.Color else nil,
+				item:FindFirstChildOfClass("SurfaceAppearance") ~= nil
 			)
 		end
 	end

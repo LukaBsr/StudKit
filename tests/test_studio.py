@@ -50,6 +50,22 @@ class ScriptTests(unittest.TestCase):
         self.assertNotIn("@@DATA@@", script)
         self.assertEqual(script, studio_script(small()))
 
+    def test_glow_colors(self):
+        def rows(*parts):
+            spec = dict(name="G", collisions="automatic", parts=list(parts))
+            script = studio_script(build({**spec, "require": {"triangles": 40000}}))
+            return re.search(r"glow=(.*),\n", script)[1]
+
+        lamp = dict(model="streetlamp")
+        violet = dict(model="streetlamp", params={"pane": "violet"})
+        self.assertEqual(rows(dict(model="stairs")), "{}")
+        self.assertEqual(rows(lamp, dict(model="stairs")), '{{"",255,203,98}}')
+        mixed = rows(lamp, violet)
+        self.assertIn('{"StreetlampMesh1",255,203,98}', mixed)
+        self.assertIn('{"StreetlampMesh2",183,121,255}', mixed)
+        self.assertIn('{"Streetlamp\\0952",183,121,255}', mixed)
+        self.assertIn('{"HallMesh1"}', rows(dict(model="hall"), lamp))
+
     def test_empty_layer(self):
         stone = small()["groups"][0]
         script = studio_script(small(groups=[stone, ([], [], [])]))
@@ -500,6 +516,104 @@ class LuauTests(unittest.TestCase):
             studio_script(plain), imported(layer_meshes(plain))
         )
         self.assertNotIn("ladder", str(messages))
+
+    def lamps(self, *panes):
+        """Export one street lamp per pane color. Halls have two glow colors."""
+        parts = [
+            dict(model="hall", at=[0, 0, 9 * i])
+            if pane == "hall"
+            else dict(model="streetlamp", params={"pane": pane}, at=[0, 0, 9 * i])
+            for i, pane in enumerate(panes)
+        ]
+        require = {"triangles": 40000}
+        spec = dict(name="Lamps", collisions="automatic", parts=parts, require=require)
+        data = build(spec)
+        files = artifacts(data)
+        script = files["Lamps.studio.luau"].decode("utf-8")
+        return script, imported(glb_meshes(files["Lamps.glb"]))
+
+    def glow(self, script, meshes, mask, before="", **options):
+        before = f'add_surfaces(ROOT, "{mask}")\n{before}'
+        boxes, visuals, messages = self.run_script(script, meshes, before, **options)
+        glow = [line[9:13] for line in visuals if line[1].endswith("Glow")]
+        self.assertTrue(all(line[12] == "false" for line in visuals if "Stone" in line))
+        return boxes, glow, str(messages)
+
+    def test_valid_glow_is_left_alone(self):
+        for panes in (("amber",), ("amber", "violet"), ("hall",)):
+            script, meshes = self.lamps(*panes)
+            for mask in ("rbxassetid://123456789", "", "rbxasset://textures/7.png"):
+                with self.subTest(panes=panes, mask=mask):
+                    _, glow, messages = self.glow(script, meshes, mask)
+                    same = ["Material.Neon", "", "gray", "true"]
+                    self.assertEqual(glow, [same] * len(panes))
+                    self.assertNotIn("emissive", messages)
+                    self.assertNotIn("light", messages)
+        # A Studio version or an import without that property changes nothing.
+        gone = "for _, item in ROOT:GetDescendants() do\nlocal s = item:IsA('MeshPart')"
+        gone += " and item:FindFirstChildOfClass('SurfaceAppearance')\n"
+        gone += "if s then s.EmissiveMaskContent = nil end\nend"
+        _, glow, _ = self.glow(script, meshes, "rbxassetid://7", gone)
+        self.assertEqual(glow, [["Material.Neon", "", "gray", "true"]])
+
+    def test_broken_glow_with_one_color(self):
+        amber, violet = "255,203,98", "183,121,255"
+        for panes, colors in (
+            (("amber", "amber"), [amber, amber]),
+            (("amber", "violet"), [amber, violet]),
+        ):
+            script, meshes = self.lamps(*panes)
+            for mask in ("rbxassetid://5", "rbxassetid://20"):
+                for runs in (1, 2):
+                    with self.subTest(panes=panes, mask=mask, runs=runs):
+                        boxes, glow, messages = self.glow(
+                            script, meshes, mask, runs=runs
+                        )
+                        self.assertEqual(
+                            glow, [["Material.Neon", "", c, "false"] for c in colors]
+                        )
+                        self.assertEqual(len(boxes), 2)
+                        self.assertEqual(messages.count("emissive texture of 2"), 1)
+                        self.assertNotIn("light", messages)
+
+    def test_broken_glow_with_several_colors(self):
+        script, meshes = self.lamps("hall", "amber")
+        _, glow, messages = self.glow(script, meshes, "rbxassetid://7")
+        self.assertEqual(
+            glow,
+            [
+                ["Material.Neon", "rbxassetid://123456789", "gray", "false"],
+                ["Material.Neon", "", "255,203,98", "false"],
+            ],
+        )
+        self.assertIn("1 glow mesh(es) with several colors", messages)
+        self.assertIn("emissive texture of 1", messages)
+
+    def test_glow_material_setting(self):
+        script, meshes = self.lamps("amber")
+        for setting, material in (
+            ("nil", "Material.Plastic"),
+            ("Enum.Material.SmoothPlastic", "Material.SmoothPlastic"),
+        ):
+            changed = script.replace(
+                "GLOW_MATERIAL = Enum.Material.Neon", f"GLOW_MATERIAL = {setting}"
+            )
+            self.assertNotEqual(changed, script)
+            _, glow, _ = self.glow(changed, meshes, "rbxassetid://7")
+            self.assertEqual(glow, [[material, "", "255,203,98", "false"]])
+
+    def test_failed_repair_is_cancelled(self):
+        script, meshes = self.lamps("amber")
+        boxes, _, messages = self.glow(
+            script,
+            meshes,
+            "rbxassetid://7",
+            'FAIL = "MeshPart.Color"',
+            after="FAIL = nil",
+        )
+        self.assertEqual(boxes, [])
+        self.assertIn("'finish', 'Cancel'", messages)
+        self.assertNotIn("replaced the broken", messages)
 
     def test_unknown_names(self):
         data = small()

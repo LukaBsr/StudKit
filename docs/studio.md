@@ -39,7 +39,7 @@ changing the recipe.
 | One Part per box | Anchored, CanCollide on, Transparency 1, CastShadow off |
 | One TrussPart per ladder | Same settings, in the same folder |
 | Visual MeshParts | Anchored, CanCollide, CanQuery and CanTouch off |
-| Glow MeshParts | Material set to Neon |
+| Glow MeshParts | Material set to Neon. Broken emissive textures of an [upload](publish.md#glow) are replaced |
 
 Raycasts and Touched events reach the boxes, not the visual meshes. Running
 the script again replaces its own folder, including manual edits to the
@@ -124,6 +124,16 @@ TextureID, Color and any SurfaceAppearance, so the palette stays assigned.
 The Roblox material and mesh guides do not say how Neon displays a textured
 mesh. In Studio 0.751 the Wayfarer palette colors stayed visible. The script
 does not add lights.
+
+Neon only lights up a mesh through its Color or its emissive mask. A mesh that only has
+a TextureID stays dull, even as Neon. A manual import creates the mask, so its glow
+shines.
+
+After an [Open Cloud upload](publish.md#glow) the mask is broken and the mesh is gray.
+The script recognizes it by its impossible asset ID. It removes the surface, then sets
+the palette color on a mesh with one glow color, or the texture on a mesh with several.
+It counts both cases in the Output window. A valid mask is never touched. This repair
+was tried by hand in Studio, but the script itself was not run on an upload yet.
 
 Change `GLOW_MATERIAL` at the top to `Enum.Material.SmoothPlastic` for ordinary
 shading, or to `nil` to leave materials untouched. For finer control use a
