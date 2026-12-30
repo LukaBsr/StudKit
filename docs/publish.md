@@ -104,12 +104,17 @@ the Neon material. The same file imported by hand in Studio is correct.
 
 Five ways to store the texture in the GLB were uploaded on 2026-12-30: shared with the
 color, as a second entry, as a copy, as a copy with another encoding and as a slightly
-different image. All five arrived broken, so a change of the export does not help.
+different image. All five arrived broken, so storing it differently does not help. The
+defect is on the side of Roblox and was still there on 2026-12-30.
 
 The [collision script](studio.md#glow) repairs this. Every glow mesh holds one color, so
 the script can give it that color and the Neon material, and it shines. Use a GLB and a
 script from the same export. Files from version 0.17.0 or earlier can hold several colors
-in one mesh. Those get their texture back, but no light.
+in one mesh. Those get their texture back, but no light. Export and upload such a model
+again to repair it. A model with one glow color per mesh only needs the new script.
+
+No model with several glow colors has been uploaded yet. Its repair was only tried in
+Studio with a broken mask set by hand.
 
 Without `collisions automatic` there is no script, so import such a model by hand.
 

@@ -1,10 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.18.0 (2026-12-30)
 
-- Record a first upload with `studkit-publish` to the live Roblox service. Shape, scale, colors and collisions match a manual import. The service breaks the emissive texture of glow meshes.
-- Repair the glow of uploaded models in the Studio script. Manual imports do not change.
-- Store each glow color in its own mesh of the native GLB, so that uploads with several colors can shine and each color can be changed alone. Models with several glow colors gain meshes with names such as `HallMesh1AmberGlow`. Other mesh names do not change.
+### Before you update
+
+**Some mesh names change.** This affects models with several glow colors, such as halls, inns and shops.
+
+- The old glow mesh is replaced by one mesh per color. `HallMesh1Glow` no longer exists and becomes `HallMesh1AmberGlow` and `HallMesh1VioletGlow`. Node names change the same way, from `Hall_1Glow` to `Hall_1AmberGlow` and `Hall_1VioletGlow`.
+- Adapt any game script that looks for the old names.
+- Nothing changes for models with a single glow color, or for Stone meshes.
+- Use a GLB and a Studio script from the same export.
+
+To repair a model that was already uploaded with `studkit-publish`:
+
+- With one glow color per mesh, generate the Studio script again and run it on the uploaded model.
+- With several glow colors in a mesh, export the model again, upload the new GLB and run the new script.
+
+### Changes
+
+- Store each glow color in its own mesh of the native GLB, so that each color can shine after an upload and be changed alone.
+- Repair the glow of uploaded models in the Studio script. The Roblox service breaks the emissive texture of glow meshes, which turns them gray. Manual imports do not change.
+- Record the first uploads with `studkit-publish` to the live Roblox service. Shape, scale, color maps and collisions match a manual import. No model with several glow colors has been uploaded yet.
 - Explain who can use the mesh and image assets that an upload creates.
 
 ## 0.17.0 (2026-12-28)
