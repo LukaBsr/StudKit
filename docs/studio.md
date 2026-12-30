@@ -137,9 +137,14 @@ valid mask is never touched.
 
 The script was run on an uploaded row of five lamps in Studio 0.751.0.7511608 on
 2026-12-30. All five shone in the palette color, and one Undo restored the masks,
-material, color and anchoring and removed the boxes. A model with
-several glow colors, a second run and another `GLOW_MATERIAL` were only tested outside
-Studio.
+material, color and anchoring and removed the boxes.
+
+A shop with two glow colors and a street lamp was imported by hand in the same version.
+All panes shone in their own color before and after the script, which left the valid
+masks alone, and one Undo restored everything. With a broken mask set by hand on the three
+glow meshes, Studio showed the same error as after an upload. The script repaired all
+three and both colors shone. A model with several glow colors was not uploaded. A second
+run and another `GLOW_MATERIAL` were only tested outside Studio.
 
 If a command loads the model from the network, for example with InsertService, call
 `game:GetService("ChangeHistoryService"):SetWaypoint("Loaded")` before you run the
