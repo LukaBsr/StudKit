@@ -32,7 +32,7 @@ Issues = "https://github.com/LukaBsr/StudKit/issues"
 [project.optional-dependencies]
 solids = ["manifold3d==3.5.5", "numpy>=1.26,<3"]
 capture = ["playwright>=1.48,<2"]
-mcp = ["mcp>=1.26,<2"]
+mcp = ["mcp>=1.26,<3"]
 dev = ["ruff==0.17.8"]
 benchmark = ["tiktoken==0.14.0"]
 
