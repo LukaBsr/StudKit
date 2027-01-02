@@ -1,0 +1,5 @@
+building Boolean {
+  solid op=difference w=6 h=4 d=1 tool_w=2 tool_h=2 tool_d=3 tool_material=amber
+  solid op=union w=2 h=2 d=2 tool_w=1 tool_h=4 tool_d=1 tool_y=1 at 8 0 0
+  solid op=intersection w=2 h=2 d=2 tool_x=1 tool_bevel=0.1 tool_segments=2 at 14 0 0
+}

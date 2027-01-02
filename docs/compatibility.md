@@ -86,7 +86,7 @@ names, the arguments of a model function and the documented drawing methods of `
 New geometry can change a triangle count. These rules keep recipes valid:
 
 - A model stays within its default budget for every accepted parameter value that fits
-  today. The reference recipes check this.
+  today. The [reference recipes](../CONTRIBUTING.md#reference-recipes) check this.
 - Within version 1, new geometry adds at most 10% to the triangle count that the same
   recipe had in version 1.0.0, or in the version that introduced its models.
 - **If you set your own budget, leave at least 10% above the count that StudKit reports.**

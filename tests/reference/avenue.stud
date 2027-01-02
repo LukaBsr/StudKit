@@ -1,0 +1,5 @@
+scene Avenue {
+  detail low
+  district pairs=2 gap=8 width=14 floors=3 pane=amber
+  require triangles <= 60000
+}

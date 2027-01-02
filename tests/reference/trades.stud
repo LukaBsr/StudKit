@@ -1,0 +1,11 @@
+building Trades {
+  detail low
+  collisions automatic
+  shop interior=retail seed=3 awning=true timber=true
+  forge interior=workshop seed=4 chimney=true at 30 0 0
+  tower interior=guard seed=5 at 60 0 0 rotate 90
+  inn accent=purple sign=false at 90 0 0
+  mirror x shop interior=retail at 30 0 40
+  market shop=1 inn=1 seed=2 theme=harbor at 0 0 -90
+  require triangles <= 80000
+}

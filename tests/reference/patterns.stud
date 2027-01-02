@@ -1,0 +1,21 @@
+scene Patterns {
+  detail low
+  repeat 3 step 4 0 0 chair at -4 0 0
+  radial 4 bench at 0 0 12 rotate 180
+  mirror x column at 9 0 0 scale 1.5
+  mirror z window at 0 0 20
+  group at 30 0 0 rotate 90 scale 2 {
+    table
+    radial 2 group at 0 0 5 {
+      chair accent=purple
+      mirror x barrel at 2 0 0
+    }
+  }
+  repeat 2 step 0 0 6 group at -30 0 0 {
+    counter high
+    shelf at 0 0 -3
+  }
+  require triangles <= 30000
+  require materials <= 16
+  require no_degenerate_faces
+}

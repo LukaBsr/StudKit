@@ -20,6 +20,16 @@ Use a virtual environment with Python 3.10 or later. Once the package lands, run
 
 For geometry, compare low, high and max detail. Include a small original example and render. Check scale in studs, orientation, materials and mobile triangle count. Record Blender version and whether Studio was tested.
 
+## Reference recipes
+
+The recipes in `tests/reference` must build with the same names in every 1.x version, as the [compatibility policy](docs/compatibility.md) promises. The tests also try every model at the limits of its parameters, compare triangle counts and check the default budgets.
+
+After you add a model, a parameter, an accepted value or a directive, add a recipe if needed and record the new entries.
+
+    python -m tests.test_reference --record
+
+The command never changes an existing entry. If a reference fails, fix the code instead. Before version 1.0.0, a change that the changelog explains can use `--reset`, which writes all entries again. Review the difference of the JSON files line by line.
+
 ## Ownership and privacy
 
 Submit only work you can redistribute under MIT. Credit upstream sources and include required notices. Keep game-specific assets, identifiers, private paths, credentials and generated exports out of Git. Review the staged diff and file list before committing. Never execute an unfamiliar Python pack to review a recipe.

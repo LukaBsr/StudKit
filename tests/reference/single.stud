@@ -1,0 +1,5 @@
+# A single model with a detail level, a parameter and its own settings.
+streetlamp max height=6 pane=violet
+name Lamp
+budget 2000
+palette iron=3a3a44 violet=a070ff

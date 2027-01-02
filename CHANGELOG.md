@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add the [compatibility policy](docs/compatibility.md) for version 1. It applies from 1.0.0.
+- Check reference recipes and every model at the limits of its parameters, so that a later version cannot refuse a recipe or change a mesh name unnoticed.
+- Use manifold3d 4.0.0 for boolean operations. Volumes do not change, but triangles can come in another order.
+- Fail the Windows checks when any of their commands fails.
+
 ## 0.18.0 (2026-12-30)
 
 ### Before you update

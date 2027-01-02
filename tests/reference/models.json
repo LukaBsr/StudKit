@@ -1,0 +1,790 @@
+{
+ "details": ["low", "high", "max"],
+ "palette": ["amber", "brass", "edge", "ember", "frost", "gold", "ink", "iron", "light", "purple", "red", "slate", "tile", "violet", "white"],
+ "glow": ["amber", "ember", "frost", "violet", "white"],
+ "models": {
+  "adobe": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"storeys": 2, "width": 18, "wall": "gold", "accent": "purple", "pane": "amber", "stairs": true, "shade": false},
+   "cases": [
+    {"params": {}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"storeys": 1}, "triangles": [1120, 1536, 1804], "names": ["f6d9da64bf9f"]},
+    {"params": {"storeys": 2}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"storeys": 3, "width": 26}, "triangles": [2544, 3632, 4412], "names": ["f6d9da64bf9f"]},
+    {"params": {"width": 18}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"width": 26}, "triangles": [1892, 2740, 3324], "names": ["f6d9da64bf9f"]},
+    {"params": {"wall": "gold"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"wall": "light"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"wall": "brass"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"accent": "purple"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"accent": "red"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"accent": "slate"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"accent": "edge"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"accent": "iron"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"accent": "tile"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"pane": "amber"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"pane": "ember"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"pane": "frost"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"pane": "violet"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"pane": "white"}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"stairs": false}, "triangles": [1504, 2316, 2876], "names": ["f6d9da64bf9f"]},
+    {"params": {"stairs": true}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"shade": false}, "triangles": [1608, 2228, 2668], "names": ["f6d9da64bf9f"]},
+    {"params": {"shade": true}, "triangles": [1700, 2408, 2968], "names": ["f6d9da64bf9f"]}
+   ],
+   "heaviest": [
+    {"params": {"storeys": 3, "width": 26, "stairs": false, "shade": true}, "detail": "max", "triangles": 4988},
+    {"params": {"storeys": 3, "width": 26, "stairs": true, "shade": true}, "detail": "max", "triangles": 4712},
+    {"params": {"storeys": 3, "width": 26, "stairs": false, "shade": false}, "detail": "max", "triangles": 4688}
+   ]
+  },
+  "arcade": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"bays": 2},
+   "cases": [
+    {"params": {}, "triangles": [876, 1620, 2136], "names": ["6e162a55bb14"]},
+    {"params": {"bays": 1}, "triangles": [508, 912, 1196], "names": ["6e162a55bb14"]},
+    {"params": {"bays": 2}, "triangles": [876, 1620, 2136], "names": ["6e162a55bb14"]},
+    {"params": {"bays": 3}, "triangles": [1244, 2328, 3076], "names": ["6e162a55bb14"]},
+    {"params": {"bays": 4}, "triangles": [1612, 3036, 4016], "names": ["6e162a55bb14"]},
+    {"params": {"bays": 5}, "triangles": [1980, 3744, 4956], "names": ["6e162a55bb14"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 2136},
+    {"params": {}, "detail": "high", "triangles": 1620},
+    {"params": {}, "detail": "low", "triangles": 876}
+   ]
+  },
+  "arch": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {},
+   "cases": [
+    {"params": {}, "triangles": [400, 708, 932], "names": ["fdf9b28c8029"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 932},
+    {"params": {}, "detail": "high", "triangles": 708},
+    {"params": {}, "detail": "low", "triangles": 400}
+   ]
+  },
+  "barrel": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "slate"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "edge"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "iron"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "ink"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "brass"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "gold"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "light"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "red"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "tile"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "purple"}, "triangles": [232, 424, 656], "names": ["f4efcf53ff28"]},
+    {"params": {"accent": "amber"}, "triangles": [232, 424, 656], "names": ["e8a3ce4e0d00"]},
+    {"params": {"accent": "ember"}, "triangles": [232, 424, 656], "names": ["e8a3ce4e0d00"]},
+    {"params": {"accent": "violet"}, "triangles": [232, 424, 656], "names": ["e8a3ce4e0d00"]},
+    {"params": {"accent": "frost"}, "triangles": [232, 424, 656], "names": ["e8a3ce4e0d00"]},
+    {"params": {"accent": "white"}, "triangles": [232, 424, 656], "names": ["e8a3ce4e0d00"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 656},
+    {"params": {}, "detail": "high", "triangles": 424},
+    {"params": {}, "detail": "low", "triangles": 232}
+   ]
+  },
+  "bed": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "slate"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "edge"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "iron"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "ink"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "brass"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "gold"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "light"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "red"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "tile"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "purple"}, "triangles": [204, 240, 300], "names": ["4f6e584f83ff"]},
+    {"params": {"accent": "amber"}, "triangles": [204, 240, 300], "names": ["558f070082f1"]},
+    {"params": {"accent": "ember"}, "triangles": [204, 240, 300], "names": ["558f070082f1"]},
+    {"params": {"accent": "violet"}, "triangles": [204, 240, 300], "names": ["558f070082f1"]},
+    {"params": {"accent": "frost"}, "triangles": [204, 240, 300], "names": ["558f070082f1"]},
+    {"params": {"accent": "white"}, "triangles": [204, 240, 300], "names": ["558f070082f1"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 300},
+    {"params": {}, "detail": "high", "triangles": 240},
+    {"params": {}, "detail": "low", "triangles": 204}
+   ]
+  },
+  "bench": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"width": 5},
+   "cases": [
+    {"params": {}, "triangles": [120, 168, 192], "names": ["b265c5061358"]},
+    {"params": {"width": 3}, "triangles": [120, 168, 192], "names": ["b265c5061358"]},
+    {"params": {"width": 12}, "triangles": [120, 168, 192], "names": ["b265c5061358"]}
+   ],
+   "heaviest": [
+    {"params": {"width": 12}, "detail": "max", "triangles": 192},
+    {"params": {"width": 3}, "detail": "max", "triangles": 192},
+    {"params": {"width": 12}, "detail": "high", "triangles": 168}
+   ]
+  },
+  "block": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {},
+   "cases": [
+    {"params": {}, "triangles": [12, 12, 12], "names": ["ac6579a851b1"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "high", "triangles": 12},
+    {"params": {}, "detail": "low", "triangles": 12},
+    {"params": {}, "detail": "max", "triangles": 12}
+   ]
+  },
+  "chair": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "slate"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "edge"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "iron"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "ink"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "brass"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "gold"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "light"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "red"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "tile"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "purple"}, "triangles": [156, 180, 204], "names": ["66878c366b1a"]},
+    {"params": {"accent": "amber"}, "triangles": [156, 180, 204], "names": ["5d77776cbc74"]},
+    {"params": {"accent": "ember"}, "triangles": [156, 180, 204], "names": ["5d77776cbc74"]},
+    {"params": {"accent": "violet"}, "triangles": [156, 180, 204], "names": ["5d77776cbc74"]},
+    {"params": {"accent": "frost"}, "triangles": [156, 180, 204], "names": ["5d77776cbc74"]},
+    {"params": {"accent": "white"}, "triangles": [156, 180, 204], "names": ["5d77776cbc74"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 204},
+    {"params": {}, "detail": "high", "triangles": 180},
+    {"params": {}, "detail": "low", "triangles": 156}
+   ]
+  },
+  "column": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {},
+   "cases": [
+    {"params": {}, "triangles": [116, 156, 196], "names": ["d9f9b9b6252a"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 196},
+    {"params": {}, "detail": "high", "triangles": 156},
+    {"params": {}, "detail": "low", "triangles": 116}
+   ]
+  },
+  "counter": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "slate"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "edge"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "iron"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "ink"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "brass"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "gold"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "light"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "red"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "tile"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "purple"}, "triangles": [156, 192, 240], "names": ["f379b665c393"]},
+    {"params": {"accent": "amber"}, "triangles": [156, 192, 240], "names": ["47fd8805e2d9"]},
+    {"params": {"accent": "ember"}, "triangles": [156, 192, 240], "names": ["47fd8805e2d9"]},
+    {"params": {"accent": "violet"}, "triangles": [156, 192, 240], "names": ["47fd8805e2d9"]},
+    {"params": {"accent": "frost"}, "triangles": [156, 192, 240], "names": ["47fd8805e2d9"]},
+    {"params": {"accent": "white"}, "triangles": [156, 192, 240], "names": ["47fd8805e2d9"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 240},
+    {"params": {}, "detail": "high", "triangles": 192},
+    {"params": {}, "detail": "low", "triangles": 156}
+   ]
+  },
+  "district": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"pairs": 3, "gap": 10, "width": 20, "floors": 2, "pane": "frost"},
+   "cases": [
+    {"params": {}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"pairs": 1}, "triangles": [8472, 13808, 17240], "names": ["325946b26c79"]},
+    {"params": {"pairs": 2}, "triangles": [15228, 23972, 28612], "names": ["2550d9f190ba", "fa4a5a257284", "fa4a5a257284"]},
+    {"params": {"pairs": 3}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"pairs": 4}, "triangles": [28740, 44300, 51356], "names": ["e07b588c448d", "45d26b144928", "45d26b144928"]},
+    {"params": {"gap": 6}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"gap": 7}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"gap": 8}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"gap": 9}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"gap": 10}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"gap": 11}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"gap": 12}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"gap": 13}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"gap": 14}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"width": 12}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"width": 28}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"floors": 1}, "triangles": [15732, 25580, 30636], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"floors": 2}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"floors": 3}, "triangles": [28236, 42692, 49332], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"pane": "amber"}, "triangles": [21984, 34136, 39984], "names": ["f03e9ad9d314"]},
+    {"params": {"pane": "ember"}, "triangles": [21984, 34136, 39984], "names": ["26a4b2d366ee", "e764a09190ba", "e764a09190ba"]},
+    {"params": {"pane": "frost"}, "triangles": [21984, 34136, 39984], "names": ["51674460d674", "1939b9569e30", "1939b9569e30"]},
+    {"params": {"pane": "violet"}, "triangles": [21984, 34136, 39984], "names": ["22c90d6b35fd", "f03e9ad9d314", "f03e9ad9d314"]},
+    {"params": {"pane": "white"}, "triangles": [21984, 34136, 39984], "names": ["a1b86af95b8a", "cbea9841d212", "cbea9841d212"]}
+   ],
+   "heaviest": []
+  },
+  "dome": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"width": 18, "rise": 1, "wall": "light", "accent": "purple", "pane": "amber"},
+   "cases": [
+    {"params": {}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"width": 18}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"width": 28}, "triangles": [2076, 3144, 4000], "names": ["08910e915e52"]},
+    {"params": {"rise": 0.6}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"rise": 1.4}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"wall": "gold"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"wall": "light"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"wall": "brass"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"accent": "purple"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"accent": "red"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"accent": "slate"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"accent": "edge"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"accent": "iron"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"accent": "tile"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"pane": "amber"}, "triangles": [1956, 2952, 3760], "names": ["08910e915e52"]},
+    {"params": {"pane": "ember"}, "triangles": [1956, 2952, 3760], "names": ["bec04a698858"]},
+    {"params": {"pane": "frost"}, "triangles": [1956, 2952, 3760], "names": ["a4f393228539"]},
+    {"params": {"pane": "violet"}, "triangles": [1956, 2952, 3760], "names": ["c07b795bcd7c"]},
+    {"params": {"pane": "white"}, "triangles": [1956, 2952, 3760], "names": ["8d706bc9b323"]}
+   ],
+   "heaviest": [
+    {"params": {"width": 28, "rise": 0.6}, "detail": "max", "triangles": 4000},
+    {"params": {"width": 28, "rise": 1.4}, "detail": "max", "triangles": 4000},
+    {"params": {"width": 18, "rise": 0.6}, "detail": "max", "triangles": 3760}
+   ]
+  },
+  "forge": {
+   "budget": 10000,
+   "collisions": true,
+   "defaults": {"pane": "amber", "pitch": 1, "sign": true, "awning": false, "chimney": false, "timber": false, "accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"pane": "amber"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"pane": "ember"}, "triangles": [2120, 2960, 3224], "names": ["e1d7eff66c6f", "b8a9b09953e0", "b8a9b09953e0"]},
+    {"params": {"pane": "frost"}, "triangles": [2120, 2960, 3224], "names": ["0150f9432bc0", "cd9cc45e5411", "cd9cc45e5411"]},
+    {"params": {"pane": "violet"}, "triangles": [2120, 2960, 3224], "names": ["8a2e944637b0", "6cdc35883db0", "6cdc35883db0"]},
+    {"params": {"pane": "white"}, "triangles": [2120, 2960, 3224], "names": ["af7e1232503a", "37db556958ca", "37db556958ca"]},
+    {"params": {"pitch": 0.6}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"pitch": 1.5}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"sign": false}, "triangles": [1972, 2788, 3052], "names": ["b8a9b09953e0"]},
+    {"params": {"sign": true}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"awning": false}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"awning": true}, "triangles": [2272, 3160, 3448], "names": ["b8a9b09953e0"]},
+    {"params": {"chimney": false}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"chimney": true}, "triangles": [2204, 3080, 3344], "names": ["b8a9b09953e0"]},
+    {"params": {"timber": false}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"timber": true}, "triangles": [2264, 3200, 3464], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "red"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "purple"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "slate"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "tile"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "iron"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "brass"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "gold"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "edge"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"accent": "ink"}, "triangles": [2120, 2960, 3224], "names": ["b8a9b09953e0"]},
+    {"params": {"interior": "workshop", "seed": 0}, "triangles": [2584, 3808, 4536], "names": ["1b9dd90e88c6"]},
+    {"params": {"interior": "workshop", "seed": 1}, "triangles": [2584, 3808, 4536], "names": ["1b9dd90e88c6"]},
+    {"params": {"interior": "workshop", "seed": 7}, "triangles": [2584, 3808, 4536], "names": ["1b9dd90e88c6"]},
+    {"params": {"interior": "workshop", "seed": 4294967295}, "triangles": [2584, 3808, 4536], "names": ["1b9dd90e88c6"]}
+   ],
+   "heaviest": [
+    {"params": {"pitch": 0.6, "sign": true, "awning": true, "chimney": true, "timber": true}, "detail": "max", "triangles": 3808},
+    {"params": {"pitch": 1.5, "sign": true, "awning": true, "chimney": true, "timber": true}, "detail": "max", "triangles": 3808},
+    {"params": {"pitch": 0.6, "sign": true, "awning": true, "chimney": false, "timber": true}, "detail": "max", "triangles": 3688}
+   ]
+  },
+  "hall": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"bays": 3, "depth": 16, "eaves": 12, "pitch": 1, "spire": false, "furnished": false, "pane": "amber", "floors": 1, "balcony": false},
+   "cases": [
+    {"params": {}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"bays": 3}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"bays": 5}, "triangles": [2672, 4128, 4648], "names": ["f9067f6a30c7"]},
+    {"params": {"bays": 7}, "triangles": [3216, 4864, 5480], "names": ["f9067f6a30c7"]},
+    {"params": {"depth": 12}, "triangles": [1856, 3024, 3400], "names": ["f9067f6a30c7"]},
+    {"params": {"depth": 32}, "triangles": [2944, 4496, 5064], "names": ["f9067f6a30c7"]},
+    {"params": {"eaves": 10}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"eaves": 18}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"pitch": 0.6}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"pitch": 1.5}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"spire": false}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"spire": true}, "triangles": [2320, 3720, 4224], "names": ["f9067f6a30c7"]},
+    {"params": {"furnished": false}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"furnished": true}, "triangles": [2284, 3680, 4128], "names": ["f9067f6a30c7"]},
+    {"params": {"pane": "amber"}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"pane": "ember"}, "triangles": [2128, 3392, 3816], "names": ["3ee8053a0eeb", "3524e893919e", "3524e893919e"]},
+    {"params": {"pane": "frost"}, "triangles": [2128, 3392, 3816], "names": ["9d26d7af45d1", "7b6810b1d1cc", "7b6810b1d1cc"]},
+    {"params": {"pane": "violet"}, "triangles": [2128, 3392, 3816], "names": ["2b8396d4b7e7", "f9067f6a30c7", "f9067f6a30c7"]},
+    {"params": {"pane": "white"}, "triangles": [2128, 3392, 3816], "names": ["e6a3c8b1cead", "3bc0b3075681", "3bc0b3075681"]},
+    {"params": {"floors": 1}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"floors": 2}, "triangles": [3868, 5804, 6516], "names": ["f9067f6a30c7"]},
+    {"params": {"floors": 3}, "triangles": [5608, 8216, 9216], "names": ["f9067f6a30c7"]},
+    {"params": {"balcony": false}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]},
+    {"params": {"balcony": true}, "triangles": [2128, 3392, 3816], "names": ["f9067f6a30c7"]}
+   ],
+   "heaviest": [
+    {"params": {"bays": 3, "depth": 12, "eaves": 10, "pitch": 0.6, "spire": true, "furnished": false, "floors": 3, "balcony": false}, "detail": "low", "triangles": 4984},
+    {"params": {"bays": 3, "depth": 12, "eaves": 10, "pitch": 1.5, "spire": true, "furnished": false, "floors": 3, "balcony": false}, "detail": "low", "triangles": 4984},
+    {"params": {"bays": 3, "depth": 12, "eaves": 18, "pitch": 0.6, "spire": true, "furnished": false, "floors": 3, "balcony": false}, "detail": "low", "triangles": 4984}
+   ]
+  },
+  "inn": {
+   "budget": 10000,
+   "collisions": true,
+   "defaults": {"pane": "amber", "pitch": 1, "sign": true, "awning": false, "chimney": false, "timber": false, "accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"pane": "amber"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"pane": "ember"}, "triangles": [5008, 7256, 7944], "names": ["534401015476", "1e982c60c420", "1e982c60c420"]},
+    {"params": {"pane": "frost"}, "triangles": [5008, 7256, 7944], "names": ["fe49de89fa59", "cc9b6b1ce5cd", "cc9b6b1ce5cd"]},
+    {"params": {"pane": "violet"}, "triangles": [5008, 7256, 7944], "names": ["3323a9b85b5f", "a1b55c58deef", "a1b55c58deef"]},
+    {"params": {"pane": "white"}, "triangles": [5008, 7256, 7944], "names": ["399c7246d8db", "eb2988f70bc3", "eb2988f70bc3"]},
+    {"params": {"pitch": 0.6}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"pitch": 1.5}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"sign": false}, "triangles": [4816, 7040, 7728], "names": ["a1b55c58deef"]},
+    {"params": {"sign": true}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"awning": false}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"awning": true}, "triangles": [5160, 7456, 8168], "names": ["a1b55c58deef"]},
+    {"params": {"chimney": false}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"chimney": true}, "triangles": [5092, 7376, 8064], "names": ["a1b55c58deef"]},
+    {"params": {"timber": false}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"timber": true}, "triangles": [5152, 7496, 8184], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "red"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "purple"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "slate"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "tile"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "iron"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "brass"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "gold"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "edge"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"accent": "ink"}, "triangles": [5008, 7256, 7944], "names": ["a1b55c58deef"]},
+    {"params": {"interior": "tavern", "bedrooms": 1, "seed": 0}, "triangles": [10340, 13972, 16560], "names": ["d8b6dc229bba"]},
+    {"params": {"interior": "tavern", "bedrooms": 1, "seed": 1}, "triangles": [10340, 13972, 16560], "names": ["571496180eeb"]},
+    {"params": {"interior": "tavern", "bedrooms": 1, "seed": 7}, "triangles": [10340, 13972, 16560], "names": ["bb1387336098"]},
+    {"params": {"interior": "tavern", "bedrooms": 1, "seed": 4294967295}, "triangles": [10340, 13972, 16560], "names": ["a77b6ae7d09f"]},
+    {"params": {"interior": "tavern", "bedrooms": 2, "seed": 0}, "triangles": [10748, 14440, 17112], "names": ["b599ba5a9179"]},
+    {"params": {"interior": "tavern", "bedrooms": 2, "seed": 1}, "triangles": [10748, 14440, 17112], "names": ["9bb8b0dd9863"]},
+    {"params": {"interior": "tavern", "bedrooms": 2, "seed": 7}, "triangles": [10748, 14440, 17112], "names": ["b9dd31fb9d3f"]},
+    {"params": {"interior": "tavern", "bedrooms": 2, "seed": 4294967295}, "triangles": [10748, 14440, 17112], "names": ["53cd01a735eb"]},
+    {"params": {"interior": "tavern", "bedrooms": 3, "seed": 0}, "triangles": [11156, 14908, 17664], "names": ["5c080cd5ac71"]},
+    {"params": {"interior": "tavern", "bedrooms": 3, "seed": 1}, "triangles": [11156, 14908, 17664], "names": ["1fc66a2195ad"]},
+    {"params": {"interior": "tavern", "bedrooms": 3, "seed": 7}, "triangles": [11156, 14908, 17664], "names": ["b683b117f0b1"]},
+    {"params": {"interior": "tavern", "bedrooms": 3, "seed": 4294967295}, "triangles": [11156, 14908, 17664], "names": ["fc5a50cb1919"]}
+   ],
+   "heaviest": [
+    {"params": {"pitch": 0.6, "sign": true, "awning": true, "chimney": true, "timber": true}, "detail": "max", "triangles": 8528},
+    {"params": {"pitch": 1.5, "sign": true, "awning": true, "chimney": true, "timber": true}, "detail": "max", "triangles": 8528},
+    {"params": {"pitch": 0.6, "sign": true, "awning": true, "chimney": false, "timber": true}, "detail": "max", "triangles": 8408}
+   ]
+  },
+  "lodge": {
+   "budget": 40000,
+   "collisions": true,
+   "defaults": {"bedrooms": 3, "pane": "amber", "pitch": 0.8},
+   "cases": [
+    {"params": {}, "triangles": [6888, 9728, 10904], "names": ["1f499b8a1bcf"]},
+    {"params": {"bedrooms": 1}, "triangles": [6792, 9632, 10808], "names": ["1f499b8a1bcf"]},
+    {"params": {"bedrooms": 2}, "triangles": [6840, 9680, 10856], "names": ["1f499b8a1bcf"]},
+    {"params": {"bedrooms": 3}, "triangles": [6888, 9728, 10904], "names": ["1f499b8a1bcf"]},
+    {"params": {"pane": "amber"}, "triangles": [6888, 9728, 10904], "names": ["1f499b8a1bcf"]},
+    {"params": {"pane": "ember"}, "triangles": [6888, 9728, 10904], "names": ["c036393ab9ea"]},
+    {"params": {"pane": "frost"}, "triangles": [6888, 9728, 10904], "names": ["16887ff1d3e1"]},
+    {"params": {"pane": "violet"}, "triangles": [6888, 9728, 10904], "names": ["1f499b8a1bcf"]},
+    {"params": {"pane": "white"}, "triangles": [6888, 9728, 10904], "names": ["a55059ad6008"]},
+    {"params": {"pitch": 0.6}, "triangles": [6888, 9728, 10904], "names": ["1f499b8a1bcf"]},
+    {"params": {"pitch": 1.5}, "triangles": [6888, 9728, 10904], "names": ["1f499b8a1bcf"]}
+   ],
+   "heaviest": [
+    {"params": {"bedrooms": 3, "pitch": 0.6}, "detail": "max", "triangles": 10904},
+    {"params": {"bedrooms": 3, "pitch": 1.5}, "detail": "max", "triangles": 10904},
+    {"params": {"bedrooms": 2, "pitch": 0.6}, "detail": "max", "triangles": 10856}
+   ]
+  },
+  "market": {
+   "budget": 100000,
+   "collisions": true,
+   "defaults": {"inn": 0, "forge": 0, "shop": 0, "tower": 0, "seed": 0, "theme": "dark_fantasy", "variation": "high", "gap": 6, "width": 20},
+   "cases": [
+    {"params": {"shop": 1}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "seed": 0}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "seed": 4294967295}, "triangles": [4400, 7408, 9968], "names": ["86b071c221ff", "b61607715afd", "b61607715afd"]},
+    {"params": {"shop": 1, "variation": "low"}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "variation": "high"}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 6}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 7}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 8}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 9}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 10}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 11}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 12}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 13}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "gap": 14}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "width": 12}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"shop": 1, "width": 28}, "triangles": [4256, 7168, 9728], "names": ["81a49274801e"]},
+    {"params": {"inn": 1}, "triangles": [6672, 10556, 13356], "names": ["bfe75868bcdd"]},
+    {"params": {"inn": 8}, "triangles": [44572, 65452, 73356], "names": ["00fc427f6071", "5a2c8506c2bc", "5a2c8506c2bc"]},
+    {"params": {"forge": 1}, "triangles": [3640, 6020, 8396], "names": ["bda856f6adf4"]},
+    {"params": {"forge": 8}, "triangles": [20316, 29164, 33676], "names": ["fc4f456ea964", "73dca356d3c0", "73dca356d3c0"]},
+    {"params": {"shop": 8}, "triangles": [25820, 39308, 45292], "names": ["6e6d3938a2ce", "28c5f7df215c", "28c5f7df215c"]},
+    {"params": {"tower": 1}, "triangles": [4156, 6680, 9056], "names": ["7d7c2af35fd5"]},
+    {"params": {"tower": 8}, "triangles": [24444, 34444, 38956], "names": ["3dae3614324a", "cf13f5085789", "cf13f5085789"]},
+    {"params": {"inn": 2, "forge": 1, "shop": 3, "tower": 2, "seed": 0}, "triangles": [29260, 43000, 48912], "names": ["bcaaac9ece24", "382e848be974", "382e848be974"]},
+    {"params": {"inn": 2, "forge": 1, "shop": 3, "tower": 2, "seed": 1}, "triangles": [29548, 43480, 49392], "names": ["3fda423ea521", "8b6a83db5025", "8b6a83db5025"]},
+    {"params": {"inn": 2, "forge": 1, "shop": 3, "tower": 2, "seed": 7}, "triangles": [29548, 43480, 49392], "names": ["aadc97022d8a", "f5d197ac9442", "f5d197ac9442"]},
+    {"params": {"inn": 2, "forge": 1, "shop": 3, "tower": 2, "seed": 4294967295}, "triangles": [29548, 43480, 49392], "names": ["9b6929b53e31", "16d19fca6676", "16d19fca6676"]}
+   ],
+   "heaviest": []
+  },
+  "plaza": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"width": 16, "depth": 16},
+   "cases": [
+    {"params": {}, "triangles": [312, 600, 984], "names": ["ce49e8b467b6"]},
+    {"params": {"width": 4}, "triangles": [312, 600, 984], "names": ["ce49e8b467b6"]},
+    {"params": {"width": 64}, "triangles": [312, 600, 984], "names": ["ce49e8b467b6"]},
+    {"params": {"depth": 4}, "triangles": [312, 600, 984], "names": ["ce49e8b467b6"]},
+    {"params": {"depth": 64}, "triangles": [312, 600, 984], "names": ["ce49e8b467b6"]}
+   ],
+   "heaviest": [
+    {"params": {"width": 4, "depth": 4}, "detail": "max", "triangles": 984},
+    {"params": {"width": 4, "depth": 64}, "detail": "max", "triangles": 984},
+    {"params": {"width": 64, "depth": 4}, "detail": "max", "triangles": 984}
+   ]
+  },
+  "road": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"width": 12, "length": 16},
+   "cases": [
+    {"params": {}, "triangles": [156, 492, 1020], "names": ["34bf6208647a"]},
+    {"params": {"width": 4}, "triangles": [156, 492, 1020], "names": ["34bf6208647a"]},
+    {"params": {"width": 64}, "triangles": [156, 492, 1020], "names": ["34bf6208647a"]},
+    {"params": {"length": 4}, "triangles": [156, 492, 1020], "names": ["34bf6208647a"]},
+    {"params": {"length": 128}, "triangles": [156, 492, 1020], "names": ["34bf6208647a"]}
+   ],
+   "heaviest": [
+    {"params": {"width": 4, "length": 128}, "detail": "max", "triangles": 1020},
+    {"params": {"width": 4, "length": 4}, "detail": "max", "triangles": 1020},
+    {"params": {"width": 64, "length": 128}, "detail": "max", "triangles": 1020}
+   ]
+  },
+  "shelf": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "slate"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "edge"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "iron"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "ink"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "brass"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "gold"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "light"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "red"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "tile"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "purple"}, "triangles": [144, 192, 288], "names": ["87a7237c1a06"]},
+    {"params": {"accent": "amber"}, "triangles": [144, 192, 288], "names": ["30c999ec838e"]},
+    {"params": {"accent": "ember"}, "triangles": [144, 192, 288], "names": ["30c999ec838e"]},
+    {"params": {"accent": "violet"}, "triangles": [144, 192, 288], "names": ["30c999ec838e"]},
+    {"params": {"accent": "frost"}, "triangles": [144, 192, 288], "names": ["30c999ec838e"]},
+    {"params": {"accent": "white"}, "triangles": [144, 192, 288], "names": ["30c999ec838e"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 288},
+    {"params": {}, "detail": "high", "triangles": 192},
+    {"params": {}, "detail": "low", "triangles": 144}
+   ]
+  },
+  "shop": {
+   "budget": 10000,
+   "collisions": true,
+   "defaults": {"pane": "amber", "pitch": 1, "sign": true, "awning": false, "chimney": false, "timber": false, "accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"pane": "amber"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"pane": "ember"}, "triangles": [2668, 4028, 4452], "names": ["4860822d8b0a", "e8da24a5337a", "e8da24a5337a"]},
+    {"params": {"pane": "frost"}, "triangles": [2668, 4028, 4452], "names": ["3c3b2d925672", "fad2e851d518", "fad2e851d518"]},
+    {"params": {"pane": "violet"}, "triangles": [2668, 4028, 4452], "names": ["e41b6e1bd0c8", "e088609dde67", "e088609dde67"]},
+    {"params": {"pane": "white"}, "triangles": [2668, 4028, 4452], "names": ["0d351b5b601f", "6157ecfbc534", "6157ecfbc534"]},
+    {"params": {"pitch": 0.6}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"pitch": 1.5}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"sign": false}, "triangles": [2464, 3800, 4224], "names": ["e088609dde67"]},
+    {"params": {"sign": true}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"awning": false}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"awning": true}, "triangles": [2820, 4228, 4676], "names": ["e088609dde67"]},
+    {"params": {"chimney": false}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"chimney": true}, "triangles": [2752, 4148, 4572], "names": ["e088609dde67"]},
+    {"params": {"timber": false}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"timber": true}, "triangles": [2812, 4268, 4692], "names": ["e088609dde67"]},
+    {"params": {"accent": "red"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"accent": "purple"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"accent": "slate"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"accent": "tile"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"accent": "iron"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"accent": "brass"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"accent": "gold"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"accent": "edge"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"accent": "ink"}, "triangles": [2668, 4028, 4452], "names": ["e088609dde67"]},
+    {"params": {"interior": "retail", "seed": 0}, "triangles": [3044, 4644, 5396], "names": ["dff6f296538f"]},
+    {"params": {"interior": "retail", "seed": 1}, "triangles": [3044, 4644, 5396], "names": ["dff6f296538f"]},
+    {"params": {"interior": "retail", "seed": 7}, "triangles": [3044, 4644, 5396], "names": ["dff6f296538f"]},
+    {"params": {"interior": "retail", "seed": 4294967295}, "triangles": [3044, 4644, 5396], "names": ["dff6f296538f"]}
+   ],
+   "heaviest": [
+    {"params": {"pitch": 0.6, "sign": true, "awning": true, "chimney": true, "timber": true}, "detail": "max", "triangles": 5036},
+    {"params": {"pitch": 1.5, "sign": true, "awning": true, "chimney": true, "timber": true}, "detail": "max", "triangles": 5036},
+    {"params": {"pitch": 0.6, "sign": true, "awning": true, "chimney": false, "timber": true}, "detail": "max", "triangles": 4916}
+   ]
+  },
+  "solid": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"w": 2, "h": 2, "d": 2, "x": 0, "y": 0, "z": 0, "material": "slate", "bevel": 0, "segments": 1, "op": null, "tool_w": 1, "tool_h": 1, "tool_d": 3, "tool_x": 0, "tool_y": 0, "tool_z": 0, "tool_material": "edge", "tool_bevel": 0, "tool_segments": 1},
+   "cases": [
+    {"params": {}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "slate"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "edge"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "iron"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "ink"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "brass"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "gold"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "light"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "red"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "tile"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "purple"}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"material": "amber"}, "triangles": [12, 12, 12], "names": ["763affac10f2"]},
+    {"params": {"material": "ember"}, "triangles": [12, 12, 12], "names": ["763affac10f2"]},
+    {"params": {"material": "violet"}, "triangles": [12, 12, 12], "names": ["763affac10f2"]},
+    {"params": {"material": "frost"}, "triangles": [12, 12, 12], "names": ["763affac10f2"]},
+    {"params": {"material": "white"}, "triangles": [12, 12, 12], "names": ["763affac10f2"]},
+    {"params": {"w": 5}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"h": 0.5}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"d": 9}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"x": 1, "y": 2, "z": -3}, "triangles": [12, 12, 12], "names": ["19fd9cac3c9d"]},
+    {"params": {"bevel": 0.3, "segments": 1}, "triangles": [44, 44, 44], "names": ["19fd9cac3c9d"]},
+    {"params": {"bevel": 0.3, "segments": 2}, "triangles": [92, 92, 92], "names": ["19fd9cac3c9d"]},
+    {"params": {"bevel": 0.3, "segments": 4}, "triangles": [236, 236, 236], "names": ["19fd9cac3c9d"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "high", "triangles": 12},
+    {"params": {}, "detail": "low", "triangles": 12},
+    {"params": {}, "detail": "max", "triangles": 12}
+   ]
+  },
+  "stairs": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"width": 8, "steps": 4, "rise": 0.5, "tread": 1.5},
+   "cases": [
+    {"params": {}, "triangles": [48, 64, 64], "names": ["33b448db596e"]},
+    {"params": {"width": 3}, "triangles": [48, 64, 64], "names": ["33b448db596e"]},
+    {"params": {"width": 32}, "triangles": [48, 64, 64], "names": ["33b448db596e"]},
+    {"params": {"steps": 1}, "triangles": [12, 16, 16], "names": ["33b448db596e"]},
+    {"params": {"steps": 24}, "triangles": [288, 384, 384], "names": ["33b448db596e"]},
+    {"params": {"rise": 0.125}, "triangles": [48, 64, 64], "names": ["33b448db596e"]},
+    {"params": {"rise": 1}, "triangles": [48, 64, 64], "names": ["33b448db596e"]},
+    {"params": {"tread": 0.5}, "triangles": [48, 64, 64], "names": ["33b448db596e"]},
+    {"params": {"tread": 4}, "triangles": [48, 64, 64], "names": ["33b448db596e"]}
+   ],
+   "heaviest": [
+    {"params": {"width": 3, "steps": 24, "rise": 0.125, "tread": 0.5}, "detail": "high", "triangles": 384},
+    {"params": {"width": 3, "steps": 24, "rise": 0.125, "tread": 4}, "detail": "high", "triangles": 384},
+    {"params": {"width": 3, "steps": 24, "rise": 1, "tread": 0.5}, "detail": "high", "triangles": 384}
+   ]
+  },
+  "stall": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"width": 8, "accent": "purple", "pane": "amber"},
+   "cases": [
+    {"params": {}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"width": 6}, "triangles": [440, 696, 904], "names": ["ab12878a1807"]},
+    {"params": {"width": 14}, "triangles": [688, 1024, 1312], "names": ["ab12878a1807"]},
+    {"params": {"accent": "purple"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"accent": "red"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"accent": "slate"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"accent": "edge"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"accent": "iron"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"accent": "tile"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"pane": "amber"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"pane": "ember"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"pane": "frost"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"pane": "violet"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]},
+    {"params": {"pane": "white"}, "triangles": [492, 764, 988], "names": ["ab12878a1807"]}
+   ],
+   "heaviest": [
+    {"params": {"width": 14}, "detail": "max", "triangles": 1312},
+    {"params": {"width": 14}, "detail": "high", "triangles": 1024},
+    {"params": {"width": 6}, "detail": "max", "triangles": 904}
+   ]
+  },
+  "streetlamp": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"height": 8, "pane": "amber"},
+   "cases": [
+    {"params": {}, "triangles": [208, 264, 312], "names": ["a41ea1ed6d22"]},
+    {"params": {"height": 4}, "triangles": [208, 264, 312], "names": ["a41ea1ed6d22"]},
+    {"params": {"height": 16}, "triangles": [208, 264, 312], "names": ["a41ea1ed6d22"]},
+    {"params": {"pane": "amber"}, "triangles": [208, 264, 312], "names": ["a41ea1ed6d22"]},
+    {"params": {"pane": "ember"}, "triangles": [208, 264, 312], "names": ["a41ea1ed6d22"]},
+    {"params": {"pane": "frost"}, "triangles": [208, 264, 312], "names": ["a41ea1ed6d22"]},
+    {"params": {"pane": "violet"}, "triangles": [208, 264, 312], "names": ["a41ea1ed6d22"]},
+    {"params": {"pane": "white"}, "triangles": [208, 264, 312], "names": ["a41ea1ed6d22"]}
+   ],
+   "heaviest": [
+    {"params": {"height": 16}, "detail": "max", "triangles": 312},
+    {"params": {"height": 4}, "detail": "max", "triangles": 312},
+    {"params": {"height": 16}, "detail": "high", "triangles": 264}
+   ]
+  },
+  "table": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "slate"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "edge"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "iron"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "ink"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "brass"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "gold"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "light"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "red"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "tile"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "purple"}, "triangles": [448, 472, 632], "names": ["9fd13af84234"]},
+    {"params": {"accent": "amber"}, "triangles": [448, 472, 632], "names": ["4adff5b76b88"]},
+    {"params": {"accent": "ember"}, "triangles": [448, 472, 632], "names": ["4adff5b76b88"]},
+    {"params": {"accent": "violet"}, "triangles": [448, 472, 632], "names": ["4adff5b76b88"]},
+    {"params": {"accent": "frost"}, "triangles": [448, 472, 632], "names": ["4adff5b76b88"]},
+    {"params": {"accent": "white"}, "triangles": [448, 472, 632], "names": ["4adff5b76b88"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 632},
+    {"params": {}, "detail": "high", "triangles": 472},
+    {"params": {}, "detail": "low", "triangles": 448}
+   ]
+  },
+  "tower": {
+   "budget": 10000,
+   "collisions": true,
+   "defaults": {"pane": "amber", "pitch": 1, "sign": true, "awning": false, "chimney": false, "timber": false, "accent": "red"},
+   "cases": [
+    {"params": {}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"pane": "amber"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"pane": "ember"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7", "09e778509fa5", "09e778509fa5"]},
+    {"params": {"pane": "frost"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7", "7ee11945cd92", "7ee11945cd92"]},
+    {"params": {"pane": "violet"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7", "8f718722e6e2", "8f718722e6e2"]},
+    {"params": {"pane": "white"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7", "4d79dc76cd14", "4d79dc76cd14"]},
+    {"params": {"pitch": 0.6}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"pitch": 1.5}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"sign": false}, "triangles": [2576, 3572, 3836], "names": ["61bcd1837ef7"]},
+    {"params": {"sign": true}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"awning": false}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"awning": true}, "triangles": [2872, 3940, 4228], "names": ["61bcd1837ef7"]},
+    {"params": {"chimney": false}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"chimney": true}, "triangles": [2804, 3860, 4124], "names": ["61bcd1837ef7"]},
+    {"params": {"timber": false}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"timber": true}, "triangles": [2864, 3980, 4244], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "red"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "purple"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "slate"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "tile"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "iron"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "brass"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "gold"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "edge"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"accent": "ink"}, "triangles": [2720, 3740, 4004], "names": ["61bcd1837ef7"]},
+    {"params": {"interior": "guard", "seed": 0}, "triangles": [3020, 4112, 4496], "names": ["580bcf4c1c1a"]},
+    {"params": {"interior": "guard", "seed": 1}, "triangles": [3020, 4112, 4496], "names": ["580bcf4c1c1a"]},
+    {"params": {"interior": "guard", "seed": 7}, "triangles": [3020, 4112, 4496], "names": ["580bcf4c1c1a"]},
+    {"params": {"interior": "guard", "seed": 4294967295}, "triangles": [3020, 4112, 4496], "names": ["580bcf4c1c1a"]}
+   ],
+   "heaviest": [
+    {"params": {"pitch": 0.6, "sign": true, "awning": true, "chimney": true, "timber": true}, "detail": "max", "triangles": 4588},
+    {"params": {"pitch": 1.5, "sign": true, "awning": true, "chimney": true, "timber": true}, "detail": "max", "triangles": 4588},
+    {"params": {"pitch": 0.6, "sign": true, "awning": true, "chimney": false, "timber": true}, "detail": "max", "triangles": 4468}
+   ]
+  },
+  "window": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {},
+   "cases": [
+    {"params": {}, "triangles": [408, 756, 960], "names": ["5ef9255bb588"]}
+   ],
+   "heaviest": [
+    {"params": {}, "detail": "max", "triangles": 960},
+    {"params": {}, "detail": "high", "triangles": 756},
+    {"params": {}, "detail": "low", "triangles": 408}
+   ]
+  },
+  "windtower": {
+   "budget": 5000,
+   "collisions": true,
+   "defaults": {"height": 32, "wall": "gold", "accent": "purple", "pane": "amber"},
+   "cases": [
+    {"params": {}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"height": 24}, "triangles": [932, 1288, 1540], "names": ["5dee6e670c1c"]},
+    {"params": {"height": 44}, "triangles": [1316, 2248, 2500], "names": ["5dee6e670c1c"]},
+    {"params": {"wall": "gold"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"wall": "light"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"wall": "brass"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"accent": "purple"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"accent": "red"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"accent": "slate"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"accent": "edge"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"accent": "iron"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"accent": "tile"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"pane": "amber"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"pane": "ember"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"pane": "frost"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"pane": "violet"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]},
+    {"params": {"pane": "white"}, "triangles": [1124, 1768, 2020], "names": ["5dee6e670c1c"]}
+   ],
+   "heaviest": [
+    {"params": {"height": 44}, "detail": "max", "triangles": 2500},
+    {"params": {"height": 44}, "detail": "high", "triangles": 2248},
+    {"params": {"height": 24}, "detail": "max", "triangles": 1540}
+   ]
+  }
+ }
+}
