@@ -119,7 +119,7 @@ The second line registers it with Codex. In other clients, use `studkit-mcp` wit
 - StudKit makes scenery, not scripts, NPCs or working seats.
 - Python packs run as code on your machine, even during a check. Only load packs you trust, and keep production art in separate packs.
 
-Nothing is published automatically and no Roblox login is needed. The optional [upload command](docs/publish.md) sends one GLB with your own API key, only when you run it. It has not been tried against the live Roblox service.
+Nothing is published automatically and no Roblox login is needed. The optional [upload command](docs/publish.md) sends one GLB with your own API key, only when you run it. Two small models were [uploaded to the live service](docs/publish.md#live-check), and glow colors need the Studio script afterwards.
 
 ## Development
 
