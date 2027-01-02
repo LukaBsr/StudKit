@@ -4,6 +4,8 @@
 
 - Add the [compatibility policy](docs/compatibility.md) for version 1. It applies from 1.0.0.
 - Check reference recipes and every model at the limits of its parameters, so that a later version cannot refuse a recipe or change a mesh name unnoticed.
+- Describe the options, files and exit codes of the command in the [command line guide](docs/cli.md), and test them.
+- Refuse a JSON recipe that is nested too deeply instead of showing a Python error.
 - Use manifold3d 4.0.0 for boolean operations. Volumes do not change, but triangles can come in another order.
 - Fail the Windows checks when any of their commands fails.
 
