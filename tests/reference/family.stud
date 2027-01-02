@@ -1,0 +1,17 @@
+building Gate {
+  let gap=3 height=1
+  mirror x column at $gap 0 0 scale $height
+  arch
+  require triangles <= 5000
+}
+variant Courtyard extends Copper {
+  detail low
+  radial 4 group {
+    window at 0 0 9
+  }
+}
+variant Copper extends Gate {
+  let gap=4
+  palette slate=724d39
+  require triangles <= 6000
+}

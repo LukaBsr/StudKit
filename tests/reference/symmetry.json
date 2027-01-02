@@ -1,0 +1,1 @@
+{"name": "Symmetry", "parts": [{"mirror": "x", "model": "block", "at": [3, 0, 0]}], "require": {"symmetry": "x", "triangles": 24}}

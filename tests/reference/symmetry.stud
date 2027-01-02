@@ -1,0 +1,5 @@
+building Symmetry {
+  mirror x block at 3 0 0
+  require symmetry x
+  require triangles <= 24
+}

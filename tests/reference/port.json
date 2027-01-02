@@ -1,0 +1,1 @@
+{"name": "Port", "parts": [{"model": "market", "params": {"seed": 17, "theme": "autumn", "variation": "low", "inn": 2, "forge": 1, "shop": 2, "tower": 1, "gap": 8, "width": 16}}], "detail": "low", "palette": {"slate": "806954"}, "collisions": "automatic", "require": {"materials": 16, "triangles": 100000}}

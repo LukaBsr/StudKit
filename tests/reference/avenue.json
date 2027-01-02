@@ -1,0 +1,1 @@
+{"name": "Avenue", "parts": [{"model": "district", "params": {"pairs": 2, "gap": 8, "width": 14, "floors": 3, "pane": "amber"}}], "detail": "low", "require": {"triangles": 60000}}

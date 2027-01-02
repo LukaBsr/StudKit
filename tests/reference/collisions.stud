@@ -1,0 +1,18 @@
+building Collisions {
+  detail low
+  collisions automatic
+  hall furnished=true spire=true
+  stairs width=4 steps=6 at 0 0 14 rotate 180
+  arch at 20 0 0
+  arcade bays=2 at 20 0 10 rotate 90
+  road width=8 length=12 at -20 0 0
+  plaza width=12 depth=8 at -20 0 14
+  adobe storeys=3 width=20 shade=true at 50 0 0 rotate 90
+  dome at 80 0 0
+  windtower at 110 0 0 rotate -90
+  stall at 130 0 0
+  lodge at 0 0 -50
+  bed at 160 0 0
+  solid w=3 h=1 d=2 bevel=0.2 segments=2 material=tile at 170 0 0
+  require triangles <= 40000
+}
