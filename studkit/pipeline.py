@@ -33,8 +33,9 @@ from .studscript import parse
 from .variables import resolve
 
 
-def load_recipe(path: Path):
+def load_recipe(path: Path | str):
     """Preserve v0.1 JSON handling for every suffix except .stud."""
+    path = Path(path)
     text = path.read_text(encoding="utf-8-sig")
     if path.suffix.lower() == ".stud":
         return parse(text)

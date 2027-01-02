@@ -36,4 +36,4 @@ Counts are triangles. Each detail level is a separate build. Set `bays` from 1 t
 
 ## Local packs
 
-Only run trusted code. Even check mode executes the file passed to --pack. Define MODELS mapping names to functions taking a Build instance, a detail index (0, 1, 2) and optional keyword parameters. Optional COLORS maps material names to hex colors. Built-in and custom colors share a 16-entry limit. Packs can override built-ins. Keep these files outside the checkout.
+`--pack pack.py` adds your own models from a Python file. Only run trusted code. Even check mode executes the file. The [Python guide](python.md#packs) describes the file and the drawing methods. Keep these files outside the checkout.

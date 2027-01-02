@@ -104,6 +104,7 @@ The second line registers it with Codex. In other clients, use `studkit-mcp` wit
 | Recipes | [StudScript](docs/studscript.md), [JSON fields and Python packs](docs/recipes.md), [models and parameters](docs/catalog.md) |
 | Composition | [Scenes](docs/scenes.md), [families and variants](docs/families.md) |
 | Buildings | [Halls](docs/halls.md), [inns and furniture](docs/interiors.md), [shops, forges, towers and markets](docs/markets.md), [districts and streets](docs/districts.md), [desert buildings](docs/desert.md) |
+| Python | [API and packs](docs/python.md) |
 | Shapes | [Bevels and boolean operations](docs/solids.md) |
 | Output | [Command line](docs/cli.md), [names and files](docs/files.md), [native export and Blender modes](docs/native.md), [offline preview](docs/preview.md), [collisions in Studio](docs/studio.md), [upload to Roblox](docs/publish.md) |
 | Tools and measurements | [MCP server](docs/mcp.md), [Rust worker](docs/rust.md), [recipe length in tokens](docs/tokens.md) |

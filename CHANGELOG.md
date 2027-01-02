@@ -4,6 +4,8 @@
 
 - Add the [compatibility policy](docs/compatibility.md) for version 1. It applies from 1.0.0.
 - Check reference recipes and every model at the limits of its parameters, so that a later version cannot refuse a recipe or change a mesh name unnoticed.
+- Import `load_recipe`, `build`, `artifacts`, `model_glb`, `studio_script` and `Build` directly from `studkit`. Earlier import paths still work. The [Python guide](docs/python.md) also describes packs and the drawing methods.
+- Accept a path as text in `load_recipe`.
 - Describe the names in the GLB and the fields of Shapes.json and Collisions.json in the [guide to names and files](docs/files.md), and test them.
 - Run the Studio script tests in the Linux checks, with Luau 0.751.
 - Describe the options, files and exit codes of the command in the [command line guide](docs/cli.md), and test them.

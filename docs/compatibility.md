@@ -62,7 +62,7 @@ stay. The [command line guide](cli.md) lists them.
 
 ### Python
 
-These names can be imported from `studkit`:
+These names can be imported from `studkit`. The [Python guide](python.md) describes them.
 
 | Name | Use |
 | --- | --- |
@@ -80,7 +80,7 @@ above keep working too, in `studkit.pipeline`, `studkit.native`, `studkit.studio
 The result of `build` is opaque. Pass it to `artifacts`, `model_glb` or `studio_script`,
 but do not read or change its content.
 
-A [pack](recipes.md#local-packs) keeps working. This covers the `MODELS` and `COLORS`
+A [pack](python.md#packs) keeps working. This covers the `MODELS` and `COLORS`
 names, the arguments of a model function and the documented drawing methods of `Build`.
 
 ## Triangles and budgets

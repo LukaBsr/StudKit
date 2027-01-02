@@ -18,7 +18,7 @@ This page is part of the [compatibility policy](compatibility.md).
 | `--mode MODE` | One of the modes below, `check` by default |
 | `--out FOLDER` | Where the folder of the model goes, `build` by default |
 | `--variant NAME` | One member of a [family](families.md). Without it, the base is built |
-| `--pack FILE` | A trusted Python [pack](recipes.md#local-packs). Every mode runs its code, including `check` |
+| `--pack FILE` | A trusted Python [pack](python.md#packs). Every mode runs its code, including `check` |
 | `--trim-hidden` | Leave [hidden faces](native.md#leave-out-hidden-faces) out of the GLB, for `native` and `preview` |
 | `--no-open` | Write the preview without opening a browser |
 | `--models [MODEL]` | List the [models](catalog.md), or the parameters of one. It takes no recipe and accepts `--pack` |
