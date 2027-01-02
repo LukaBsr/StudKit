@@ -31,7 +31,7 @@ The same recipe gives the same node and mesh names in every 1.x version.
 - New geometry therefore never adds or removes a layer, a glow color or an instance in an
   existing recipe.
 
-The numbers follow the order of the recipe. If you add a hall before another one, `Hall_1`
+The [guide to names and files](files.md) lists every rule. The numbers follow the order of the recipe. If you add a hall before another one, `Hall_1`
 becomes `Hall_2`. Place new parts at the end when a game depends on the names.
 
 Names with `Part1`, `Part2` and so on are not covered. They come from cutting a mesh above
@@ -49,6 +49,8 @@ the Roblox limit of 20,000 triangles, so they depend on the geometry.
 
 Use a GLB and a Studio script from the same export. The script holds the boxes, names and
 colors of that export.
+
+The [guide to names and files](files.md) describes their fields.
 
 The files have no format number. A change that breaks one of them needs a new major
 version.
