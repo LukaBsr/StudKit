@@ -47,6 +47,9 @@ the Roblox limit of 20,000 triangles, so they depend on the geometry.
 | Palette.png | A grid of four by four colors that matches the texture coordinates of the GLB |
 | Studio script | It creates one Collisions folder, replaces it on a second run and keeps the `GLOW_MATERIAL` and `YAW` settings |
 
+Use a GLB and a Studio script from the same export. The script holds the boxes, names and
+colors of that export.
+
 The files have no format number. A change that breaks one of them needs a new major
 version.
 
