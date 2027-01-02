@@ -31,6 +31,14 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Check public files
         run: python .github/check_public.py
+      - name: Install Luau for the Studio script tests
+        if: runner.os == 'Linux'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o luau.zip https://github.com/luau-lang/luau/releases/download/0.751/luau-ubuntu.zip
+          echo "5078ded062b0fbc9a9250974b4bcaa6cd10886c24ca4cefa75ef6ab6bd4af1e9  luau.zip" | sha256sum --check
+          unzip -q luau.zip luau
+          echo "STUDKIT_TEST_LUAU=$RUNNER_TEMP/luau" >> "$GITHUB_ENV"
       - if: hashFiles('pyproject.toml') != ''
         run: |
           python -m pip install ".[dev,mcp,solids]"

@@ -4,6 +4,8 @@
 
 - Add the [compatibility policy](docs/compatibility.md) for version 1. It applies from 1.0.0.
 - Check reference recipes and every model at the limits of its parameters, so that a later version cannot refuse a recipe or change a mesh name unnoticed.
+- Describe the names in the GLB and the fields of Shapes.json and Collisions.json in the [guide to names and files](docs/files.md), and test them.
+- Run the Studio script tests in the Linux checks, with Luau 0.751.
 - Describe the options, files and exit codes of the command in the [command line guide](docs/cli.md), and test them.
 - Refuse a JSON recipe that is nested too deeply instead of showing a Python error.
 - Use manifold3d 4.0.0 for boolean operations. Volumes do not change, but triangles can come in another order.

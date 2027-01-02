@@ -105,7 +105,7 @@ The second line registers it with Codex. In other clients, use `studkit-mcp` wit
 | Composition | [Scenes](docs/scenes.md), [families and variants](docs/families.md) |
 | Buildings | [Halls](docs/halls.md), [inns and furniture](docs/interiors.md), [shops, forges, towers and markets](docs/markets.md), [districts and streets](docs/districts.md), [desert buildings](docs/desert.md) |
 | Shapes | [Bevels and boolean operations](docs/solids.md) |
-| Output | [Command line](docs/cli.md), [native export and Blender modes](docs/native.md), [offline preview](docs/preview.md), [collisions in Studio](docs/studio.md), [upload to Roblox](docs/publish.md) |
+| Output | [Command line](docs/cli.md), [names and files](docs/files.md), [native export and Blender modes](docs/native.md), [offline preview](docs/preview.md), [collisions in Studio](docs/studio.md), [upload to Roblox](docs/publish.md) |
 | Tools and measurements | [MCP server](docs/mcp.md), [Rust worker](docs/rust.md), [recipe length in tokens](docs/tokens.md) |
 | Project | [Changelog](CHANGELOG.md), [compatibility](docs/compatibility.md), [releases](docs/releasing.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md) |
 

@@ -16,6 +16,8 @@ This command writes the following files under `build/Wayfarer/`.
 | Collisions.json | Local boxes for recipes that request automatic collisions |
 | Wayfarer.studio.luau | [Studio script](studio.md) that attaches those boxes |
 
+The [guide to names and files](files.md) describes each name and field.
+
 A single model has one Stone mesh and one Glow mesh per glow color. A scene keeps its
 instances apart, as described below. Glow uses an emissive texture. Shapes hold the
 whole model in world coordinates. They retain the two layer slots even when one is empty. Shape triangles

@@ -49,6 +49,8 @@ A `native` export replaces its earlier files. Without `collisions automatic` it 
 removes `Collisions.json` and `NAME.studio.luau` of an earlier export, because they no
 longer match. It leaves every other file in the folder alone.
 
+The [guide to names and files](files.md) describes what is inside them.
+
 When a recipe or an option is refused, nothing is written or removed.
 
 ## Exit codes
