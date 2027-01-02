@@ -6,6 +6,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# PowerShell only reports the last command of a step, so a failed test could pass.
+defaults:
+  run:
+    shell: bash
 jobs:
   worker:
     strategy:
