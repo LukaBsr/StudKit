@@ -107,7 +107,7 @@ The second line registers it with Codex. In other clients, use `studkit-mcp` wit
 | Shapes | [Bevels and boolean operations](docs/solids.md) |
 | Output | [Native export and Blender modes](docs/native.md), [offline preview](docs/preview.md), [collisions in Studio](docs/studio.md), [upload to Roblox](docs/publish.md) |
 | Tools and measurements | [MCP server](docs/mcp.md), [Rust worker](docs/rust.md), [recipe length in tokens](docs/tokens.md) |
-| Project | [Changelog](CHANGELOG.md), [releases](docs/releasing.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md) |
+| Project | [Changelog](CHANGELOG.md), [compatibility](docs/compatibility.md), [releases](docs/releasing.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md) |
 
 ## Requirements and limits
 
