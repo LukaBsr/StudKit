@@ -36,7 +36,12 @@ from .variables import resolve
 def load_recipe(path: Path):
     """Preserve v0.1 JSON handling for every suffix except .stud."""
     text = path.read_text(encoding="utf-8-sig")
-    return parse(text) if path.suffix.lower() == ".stud" else json.loads(text)
+    if path.suffix.lower() == ".stud":
+        return parse(text)
+    try:
+        return json.loads(text)
+    except RecursionError:
+        raise ValueError("the JSON is nested too deeply") from None
 
 
 def build(spec, pack=None, *, variant=None):

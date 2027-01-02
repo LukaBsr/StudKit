@@ -56,7 +56,7 @@ version.
 ### Command line
 
 The options and modes of `studkit`, the names of the files it writes and its exit codes
-stay. It returns 0 on success and another number on failure.
+stay. The [command line guide](cli.md) lists them.
 
 ### Python
 
@@ -105,7 +105,7 @@ These parts have no guarantee at all in version 1:
 - `studkit-mcp`, its tools and their answers.
 - `studkit-publish`, because the Roblox service is in beta.
 - `--rust-worker` and the worker itself.
-- The HTML page of the preview.
+- The content of the HTML page of the preview. Its file name stays.
 - The files of the Blender modes `render`, `export` and `all`.
 
 ## Deprecations

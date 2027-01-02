@@ -26,7 +26,7 @@ def _trimmed(data, glb):
     print(f"hidden faces removed, {left} of {total} triangles left")
 
 
-def main():
+def _parser():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "recipe",
@@ -64,6 +64,11 @@ def main():
         action="store_true",
         help="leave faces enclosed by other parts out of the GLB in native or preview mode",
     )
+    return parser
+
+
+def main():
+    parser = _parser()
     a = parser.parse_args()
     if a.models is not None:
         if a.recipe:
