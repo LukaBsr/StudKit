@@ -92,8 +92,12 @@ this cannot be undone.
 
 The Asset Privacy setting in the Creator Dashboard, under Settings > Advanced, makes
 new ones Restricted. It only applies to assets created after it is enabled. The guide
-does not say whether it covers uploads through Open Cloud, and this was not checked.
-Look at the privacy of the new assets after the first upload.
+does not say whether it covers uploads through Open Cloud.
+
+On 2027-01-02, an image of the first upload and a mesh of the second were Restricted. So
+was the first model, which has its own setting. Asset Privacy was enabled on that account,
+but the date it was enabled is not known. An upload with the setting disabled was not
+tested. Enable it before your first upload, then look at the access of the new assets.
 
 ## Glow
 
@@ -105,7 +109,8 @@ the Neon material. The same file imported by hand in Studio is correct.
 Five ways to store the texture in the GLB were uploaded on 2026-12-30: shared with the
 color, as a second entry, as a copy, as a copy with another encoding and as a slightly
 different image. All five arrived broken, so storing it differently does not help. The
-defect is on the side of Roblox and was still there on 2026-12-30.
+defect is on the side of Roblox and was still there on 2026-12-30. It was not reported to
+Roblox. This warning stays until an upload arrives with a valid mask.
 
 The [collision script](studio.md#glow) repairs this. Every glow mesh holds one color, so
 the script can give it that color and the Neon material, and it shines. Use a GLB and a
@@ -140,8 +145,10 @@ texture. It was accepted within seconds and reported as Approved. Size and color
 were right and all five emissive masks were broken. The collision script repaired all
 five and one Undo restored them. A manual import of the same file was correct.
 
-The Toolbox, a later change of the moderation state and
-the privacy of the new assets were not checked.
+On 2027-01-02 the first model was still in the Creator Dashboard, without a moderation
+warning on its page. The page did not show the Approved state.
+
+The Toolbox was not checked.
 
 ## Limits
 
