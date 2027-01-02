@@ -1,7 +1,8 @@
 # Compatibility
 
 This policy applies from version 1.0.0. Before that, a minor version can still break
-something, and the [changelog](../CHANGELOG.md) says so.
+something, and the [changelog](../CHANGELOG.md) says so. The [migration guide](migration.md)
+explains what to do.
 
 ## Version numbers
 

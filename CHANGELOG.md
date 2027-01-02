@@ -1,7 +1,10 @@
 # Changelog
 
+The [migration guide](docs/migration.md) lists only the changes that can affect your project.
+
 ## Unreleased
 
+- Collect the changes since 0.13 that can affect a project in a [migration guide](docs/migration.md).
 - Add the [compatibility policy](docs/compatibility.md) for version 1. It applies from 1.0.0.
 - Check reference recipes and every model at the limits of its parameters, so that a later version cannot refuse a recipe or change a mesh name unnoticed.
 - Import `load_recipe`, `build`, `artifacts`, `model_glb`, `studio_script` and `Build` directly from `studkit`. Earlier import paths still work. The [Python guide](docs/python.md) also describes packs and the drawing methods.
